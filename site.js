@@ -1,13 +1,27 @@
 const cards = [...document.querySelectorAll('article')];
 const filters = [...document.querySelectorAll('[data-filter]')];
-function filterProjects(category) {
+const search = document.querySelector('#project-search');
+let category = 'All';
+
+function filterProjects() {
+  const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   filters.forEach(button => button.setAttribute('aria-pressed', button.dataset.filter === category));
-  cards.forEach(card => { card.hidden = category !== 'All' && category !== card.dataset.category; });
+  cards.forEach(card => {
+    const inCategory = category === 'All' || category === card.dataset.category;
+    const text = card.textContent.toLowerCase();
+    card.hidden = !inCategory || !terms.every(term => text.includes(term));
+  });
   const visible = cards.filter(card => !card.hidden).length;
   document.querySelector('#count').textContent = `${visible} of ${cards.length} projects`;
+  document.querySelector('#empty').hidden = visible !== 0;
 }
-filters.forEach(button => button.addEventListener('click', () => filterProjects(button.dataset.filter)));
-filterProjects('All');
+
+filters.forEach(button => button.addEventListener('click', () => {
+  category = button.dataset.filter;
+  filterProjects();
+}));
+search.addEventListener('input', filterProjects);
+filterProjects();
 
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');

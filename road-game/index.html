@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Optimize an Eastern Conference basketball road trip and compare an exact route with a greedy baseline.">
+<title>Road Game — Basketball travel lab</title><link rel="stylesheet" href="style.css">
+<header><strong>ROAD GAME</strong><a href="https://aveeks-dev.github.io/website/">Portfolio ↗</a></header>
+<main>
+<section class="hero"><p class="eyebrow">BASKETBALL TRAVEL LAB</p><h1>Build a better<br>road trip.</h1><p>Pick your stops. See how many miles an exact route optimizer can save over the next-closest-city strategy.</p></section>
+<div class="workspace">
+<section class="settings" aria-labelledby="settings-title"><h2 id="settings-title">Trip setup</h2>
+<label for="home">Starting arena</label><select id="home"></select>
+<fieldset><legend>Visiting arenas</legend><div class="stops" id="stops"></div></fieldset>
+<label class="end"><input id="return" type="checkbox" checked> Return to start</label>
+<button id="preset" type="button">Restore example trip</button>
+</section>
+<section class="results" aria-labelledby="results-title">
+<h2 id="results-title">Route comparison</h2>
+<div id="summary" class="summary" aria-live="polite"></div>
+<div class="map-toolbar"><label for="route">Map layer</label><select id="route"><option value="both">Both routes</option><option value="exact">Exact only</option><option value="greedy">Greedy only</option></select></div>
+<canvas id="map" role="img" aria-label="Schematic map of selected arena routes"></canvas>
+<div class="sequences"><div><h3>Exact route</h3><p id="exact" class="exact"></p><details class="legs"><summary>Exact legs</summary><table aria-label="Exact route legs"><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Miles</th></tr></thead><tbody id="exact-legs"></tbody></table></details></div><div><h3>Greedy route</h3><p id="greedy" class="greedy"></p><details class="legs"><summary>Greedy legs</summary><table aria-label="Greedy route legs"><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Miles</th></tr></thead><tbody id="greedy-legs"></tbody></table></details></div></div>
+</section>
+</div>
+<details><summary>How the routes are calculated</summary><p>The exact solver uses Held–Karp dynamic programming. For each visited subset and endpoint, it records the shortest path from the starting arena. Adding the return leg after the final visit gives the shortest closed tour when that option is selected. The greedy comparator always picks the nearest unvisited arena.</p><p>Leg distances are great-circle estimates between approximate arena coordinates. The schematic uses an equirectangular projection. The model has no game dates, traffic, airport logistics, or rest constraints.</p></details>
+</main><script type="module" src="app.mjs"></script>
