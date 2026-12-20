@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Aveek Sarkar’s Noted hackathon case study. Explore a sample smart-glasses lecture timeline and the design behind it.">
+<title>Noted · Aveek Sarkar</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="noted.css">
+</head>
+<body>
+<header><a class="brand" href="../"><i></i> AVEEK SARKAR</a><a href="../#noted">← Projects</a></header>
+<main>
+<section class="lead">
+<div><p class="eyebrow">MHACKS 2025 / TEAM PROJECT</p><h1>Noted<em>.</em></h1></div>
+<div><h2>What did the professor mean by “this edge”?</h2>
+<p>At MHacks, we built a way to search a lecture and ask questions about it using recordings from Mentra Live smart glasses by <a href="https://www.ycombinator.com/companies/mentra">Mentra (YC W25)</a>.</p>
+<div class="case-links" style="margin-top:18px"><a href="https://devpost.com/software/noted-j96sqv">MHacks submission ↗</a><a href="https://github.com/Movenanter/Noted">Team repository ↗</a></div></div>
+</section>
+<section class="viewer" aria-label="Illustrative session">
+<div class="toolbar"><b>Dijkstra’s algorithm</b><span>Design concept · Sample lesson</span></div>
+<div class="split">
+<div class="rail">
+<p class="eyebrow">SELECT A MOMENT</p>
+<button aria-pressed="true"><time>00:18</time> Direct route</button>
+<button aria-pressed="false"><time>01:26</time> A shorter path</button>
+<button aria-pressed="false"><time>02:41</time> Final distance</button>
+</div>
+<div id="moment" aria-live="polite">
+<div class="board">
+<svg viewBox="0 0 400 170" role="img" aria-label="Graph with edge weights A to B two, B to C three, A to C eight.">
+<path d="M50 130L200 32L350 130Z" stroke="#9bafaa" stroke-width="3" fill="none"/>
+<path id="route" d="M50 130H350" stroke="#176f52" stroke-width="5" fill="none"/>
+<g fill="#172e2c"><circle cx="50" cy="130" r="22"/><circle cx="200" cy="32" r="22"/><circle cx="350" cy="130" r="22"/></g>
+<g fill="white"><text x="50" y="137">A</text><text x="200" y="39">B</text><text x="350" y="137">C</text></g>
+<g fill="#172e2c"><text x="110" y="70">2</text><text x="290" y="70">3</text><text x="200" y="156">8</text></g>
+<text id="cost" x="200" y="108" fill="#176f52">A → C = 8</text>
+</svg>
+</div>
+<blockquote>“This edge gets us to C in one hop. Does that make it the cheapest route?”</blockquote>
+<p id="note">From A, the first tentative distances are 2 for B and 8 for C. Visit B next because its distance is smaller.</p>
+</div></div>
+</section>
+<p class="caption">I built this interactive sketch for the case study. It pairs a fictional transcript with custom graph diagrams to explore visual review beyond the original audio prototype.</p>
+<section class="details"><div><p class="eyebrow">MY ROLE</p><h2>Frontend developer</h2><p>React · TypeScript · Vite</p></div>
+<div><h3>From recording to question</h3>
+<p>I worked on the React interface where students upload a recording and ask questions about the transcript. The team’s FastAPI service connects the recording to Gemini for transcription and answers.</p>
+<h3>Where audio falls short</h3>
+<p>A transcript preserves the words “this edge” but loses the gesture. In the sketch above, select 01:26. The highlighted path switches from the direct edge to the cheaper route through B. That single visual change explains why the lecturer revises the cost from 8 to 5.</p>
+<h3>What I’d test next</h3>
+<p>Can a student get back to the right explanation faster with a synchronized diagram than with search alone? I’d compare time to a correct answer across both versions and count how often students return to the recording to verify it.</p></div>
+</section>
+</main>
+<footer>AVEEK SARKAR <a href="../#projects">All projects →</a></footer>
+<script src="noted.js"></script>
+</body></html>
