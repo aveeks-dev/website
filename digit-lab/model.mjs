@@ -1,0 +1,19 @@
+export function classify(model, pixels) {
+  if (pixels.length !== 64 || pixels.some(pixel => !Number.isFinite(pixel) || pixel < 0 || pixel > 16)) {
+    throw new RangeError('Provide 64 pixel intensities from 0 to 16.');
+  }
+  let values = pixels.map((pixel, index) => (pixel - model.mean[index]) * model.scale[index]);
+  const activations = [];
+  for (const [index, layer] of model.layers.entries()) {
+    const hidden = index < model.layers.length - 1;
+    values = layer.biases.map((bias, unit) => {
+      const value = values.reduce((sum, input, feature) => sum + input * layer.weights[feature][unit], bias);
+      return hidden ? Math.max(0, value) : value;
+    });
+    if (hidden) activations.push(values.filter(value => value > 0).length);
+  }
+  const peak = Math.max(...values);
+  const exponents = values.map(value => Math.exp(value - peak));
+  const total = exponents.reduce((sum, value) => sum + value, 0);
+  return { logits: values, activations, scores: exponents.map(value => value / total) };
+}
