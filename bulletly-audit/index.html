@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bulletly — Metric Audit</title><link rel="stylesheet" href="style.css">
+<main>
+<header><a href="../#bulletly">← Portfolio</a><a href="https://github.com/aveeks-dev/Bulletly">CLI source ↗</a></header>
+<p class="kicker">RÉSUMÉ EDITING · LOCAL CHECK</p><h1>Metric Audit</h1>
+<p class="intro">Compare a source bullet with your rewrite. Highlight changed figures before a draft turns a count into a percentage or adds an outcome you didn’t measure.</p>
+<div class="panels">
+<section><label for="source">Source bullet</label><textarea id="source" rows="5" maxlength="2000"></textarea><p id="source-review" class="review"></p></section>
+<section><label for="revision">Draft rewrite</label><textarea id="revision" rows="5" maxlength="2000"></textarea><p id="revision-review" class="review"></p></section>
+</div>
+<div class="actions"><p id="summary" role="status"></p><button id="sample">Restore example</button></div>
+<p class="note">Highlighted numbers are literal comparisons. The check cannot verify whether a figure is accurate or whether its context stayed the same. Entered text stays in this browser tab.</p>
+</main><script type="module" src="audit.mjs"></script></html>
