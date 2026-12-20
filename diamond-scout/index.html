@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diamond Scout — Matchup Lab</title><link rel="stylesheet" href="lab.css">
+<main>
+<header><a href="../#diamondscout">← Portfolio</a><a href="https://github.com/aveeks-dev/diamondscout">Diamond Scout source ↗</a></header>
+<p class="kicker">FANTASY BASEBALL · SIMULATED SLATE</p><h1>Matchup Lab</h1>
+<p class="intro">Change the scoring weights to see which starters rise, which fall, and which picks depend on one assumption.</p>
+<div class="workspace">
+<section class="panel"><h2>Model weights</h2><p>Weights are normalized to 100%.</p><div id="controls"></div><button id="reset">Restore defaults</button></section>
+<section class="panel"><h2>Starter rankings</h2><p id="summary" role="status"></p><table><thead><tr><th scope="col">Pitcher</th><th scope="col">Score</th><th scope="col">Move</th></tr></thead><tbody id="rankings"></tbody></table></section>
+</div>
+<section class="panel sensitivity"><h2>One-factor stress test</h2><p>Set one factor’s share while preserving the relative weights of the other three. See where the top-ranked starter changes.</p><label for="factor">Factor to stress</label><select id="factor"><option value="0">Pitcher skill</option><option value="1">Opponent matchup</option><option value="2">Recent form</option><option value="3">Park / home</option></select><ol id="ranges"></ol></section>
+<p class="note">The sample uses fictional pitchers and illustrative component scores. This demo runs entirely in your browser.</p>
+</main><script type="module" src="lab.mjs"></script></html>
