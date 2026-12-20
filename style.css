@@ -23,3 +23,5 @@
 .search-label input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:690px){.case-grid{grid-template-columns:1fr}}
 @media(max-width:410px){header{padding-inline:4vw}nav{gap:9px;font-size:.77rem}}
+
+article{scroll-margin-top:24px}article:target{outline:2px solid var(--accent);outline-offset:4px}
