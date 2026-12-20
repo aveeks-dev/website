@@ -25,3 +25,8 @@
 @media(max-width:410px){header{padding-inline:4vw}nav{gap:9px;font-size:.77rem}}
 
 article{scroll-margin-top:24px}article:target{outline:2px solid var(--accent);outline-offset:4px}
+
+.hero-secondary{display:inline-block;margin:10px 0 0 .85rem;color:var(--muted)}
+.case-links{display:flex;gap:8px 20px;flex-wrap:wrap}
+.case-links a:first-child{color:var(--accent);font-weight:600}
+@media(max-width:390px){.brand{font-size:.66rem;letter-spacing:.03em}.brand i{margin-right:3px;width:7px;height:7px}.hero-secondary{margin-left:0;display:table}}

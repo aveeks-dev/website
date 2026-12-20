@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Tandem’s collaborative text engine and its reproducible convergence tests.">
+<title>Tandem — Engineering notes by Aveek Sarkar</title><link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../notes.css">
+<a class="skip" href="#content">Skip to notes</a>
+<header><a class="brand" href="../../"><i></i> AVEEK</a><nav aria-label="Main"><a href="../../#engineering">Engineering</a><a href="../../#projects">Projects</a></nav></header>
+<main class="note-page" id="content">
+<div class="note-hero"><p class="eyebrow">TYPESCRIPT · CRDT · NETWORK SIMULATION</p><h1>Tandem</h1><p class="intro">Three replicas can edit independently over a broken network. When messages arrive, every replica must produce the same document.</p><div class="note-actions"><a class="button" href="https://tandem-seven-gilt.vercel.app/">Open the network simulator ↗</a><a href="https://github.com/aveeks-dev/tandem">Source code ↗</a></div></div>
+<figure><img src="../media/tandem.png" width="1050" height="670" alt="Tandem’s network controls and three text replicas linked across a simulated network"><figcaption>The simulator lets you cut links, adjust packet delivery, and compare the replica text as messages arrive.</figcaption></figure>
+<section><h2>Make concurrent edits converge</h2><ol class="note-steps"><li><h3>Name characters</h3><p>Each insert refers to stable character IDs so the operation survives independent edits to nearby text.</p></li><li><h3>Buffer dependencies</h3><p>When an edit arrives before the one it depends on, the replica holds it until its dependency arrives.</p></li><li><h3>Exchange missing edits</h3><p>Replicas exchange version vectors and resend missing operations when communication resumes.</p></li></ol><p>In the demo, choose “Same spot, same time.” The CRDT keeps concurrent runs intact. Try the index-based mode to see positions drift as the replicas apply the edits in different orders.</p></section>
+<section><h2>Test the network</h2><div class="comparison"><div><strong>2,000</strong><small>Random network scenarios</small></div><div><strong>40%</strong><small>Configured packet-loss ceiling</small></div></div><p>The convergence test exercises loss, duplication, reordering, and partitions, then checks agreement after recovery. These are simulated transport conditions.</p><p><a href="https://github.com/aveeks-dev/tandem/blob/main/test/doc.test.ts">Read the convergence tests ↗</a></p></section>
+<section><h2>Reproduce locally</h2><pre><code>npm ci
+npm test
+npm run dev</code></pre><p>The transport is simulated, and deleted characters remain in each replica as tombstones.</p></section>
+</main><footer>AVEEK <a href="../burrow/">Read the Burrow case study →</a></footer></html>

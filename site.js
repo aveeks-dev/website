@@ -23,6 +23,15 @@ filters.forEach(button => button.addEventListener('click', () => {
 search.addEventListener('input', filterProjects);
 filterProjects();
 
+addEventListener('hashchange', () => {
+  const target = cards.find(card => `#${card.id}` === location.hash);
+  if (!target?.hidden) return;
+  category = 'All';
+  search.value = '';
+  filterProjects();
+  target.scrollIntoView();
+});
+
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');

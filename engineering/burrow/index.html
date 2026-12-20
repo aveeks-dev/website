@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="How Burrow measures SQL query work and recovers database transactions after simulated power loss.">
+<title>Burrow — Engineering notes by Aveek Sarkar</title><link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../notes.css">
+<a class="skip" href="#content">Skip to notes</a>
+<header><a class="brand" href="../../"><i></i> AVEEK</a><nav aria-label="Main"><a href="../../#engineering">Engineering</a><a href="../../#projects">Projects</a></nav></header>
+<main class="note-page" id="content">
+<div class="note-hero"><p class="eyebrow">RUST · SQL · WEBASSEMBLY</p><h1>Burrow</h1><p class="intro">A database engine that lets you see where a query spends its work and what a transaction leaves behind after a power cut.</p><div class="note-actions"><a class="button" href="https://aveeks-dev.github.io/burrow/">Open the SQL playground ↗</a><a href="https://github.com/aveeks-dev/burrow">Source code ↗</a></div></div>
+<figure><img src="../media/burrow.png" width="1050" height="670" alt="Burrow’s SQL editor and page-read counters above an interactive B+tree visualization"><figcaption>The playground runs the Rust engine in WebAssembly and shows which pages each query touched.</figcaption></figure>
+<section><h2>Measure an equality lookup</h2><p>The benchmark loads 200,000 events and looks up one user. A B+tree index limits the search to matching entries and their table rows. The scan traverses the table to evaluate the same predicate.</p><div class="comparison"><div><strong>109</strong><small>Pages with the index</small></div><div><strong>2,997</strong><small>Pages with a full scan</small></div></div><p>These are distinct page counts on the benchmark fixture. In the playground, use “Loans by one member,” then “Index that column,” then repeat the query to see the difference on the browser dataset.</p><p><a href="https://github.com/aveeks-dev/burrow/blob/main/examples/bench.rs">Read the benchmark code ↗</a></p></section>
+<section><h2>Follow a transaction through a power cut</h2>
+<ol class="note-steps"><li><h3>Buffer changes</h3><p>The pager holds changed pages in memory while the transaction is open.</p></li><li><h3>Append and sync</h3><p>Commit appends the pages to a checksummed write-ahead log, then syncs it before returning.</p></li><li><h3>Recover</h3><p>On reopen, Burrow replays complete commits from the log and stops at damaged or incomplete data.</p></li></ol>
+<p>The fault-injection tests simulate lost and torn writes. They check that acknowledged commits survive and that recovery does not expose half a transaction.</p><p><a href="https://github.com/aveeks-dev/burrow/blob/main/tests/crash.rs">Read the crash tests ↗</a></p></section>
+<section><h2>Reproduce locally</h2><pre><code>cargo test --release
+cargo run --release --example bench</code></pre><p>Burrow has a single connection and writer. The repository documents its SQL subset and storage limits.</p></section>
+</main><footer>AVEEK <a href="../tandem/">Read the Tandem case study →</a></footer></html>
