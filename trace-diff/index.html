@@ -10,7 +10,7 @@
 <canvas aria-label="Baseline and replay samples over elapsed milliseconds. Differences are listed below."></canvas>
 <div id="summary" role="status"></div>
 <section><button id="reset">Load synthetic runs</button><button id="save">Export JSON report ↓</button></section>
-<details><summary>How alignment works</summary><p>Pair the first available readings within the time window, in order, once each. Earlier unmatched samples count as missing or extra. This assumes synchronized clocks. A large window can pair the wrong samples. The chart shows individual readings from left to right in time, with larger values higher up. The table lists the first 100 exceptions. Export includes every row.</p></details>
+<p><a href="https://github.com/aveeks-dev/website/tree/main/trace-diff#reproduce-the-checks">Run this check in CI ↗</a> · Includes a test for ambiguous timing matches.</p><details><summary>How alignment works</summary><p>Pair the first available readings within the time window, in order, once each. Earlier unmatched samples count as missing or extra. This assumes synchronized clocks. A large window can pair the wrong samples. The chart shows individual readings from left to right in time, with larger values higher up. The table lists the first 100 exceptions. Export includes every row.</p></details>
 <table><thead><tr><th>ms</th><th>Base</th><th>Replay</th><th>Issue</th></tr></thead><tbody></tbody></table>
 <script type="module">
 import {parse,compare} from './core.mjs'
