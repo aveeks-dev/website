@@ -1,0 +1,10 @@
+[
+ {"source":"shop","sku":"M-01","title":"Flint mouse","category":"mouse","price":"59.99","stock":12,"spec":26000},
+ {"source":"erp","code":" d-27 ","name":"Halo 27","kind":"Monitor","cents":34900,"qty":5,"rating":165},
+ {"source":"shop","sku":"D-27","title":"Halo 27","category":"monitor","price":"399","stock":5,"spec":165},
+ {"source":"erp","code":"K-80","name":"Current TKL","kind":"Keyboard","cents":10999,"qty":-2,"rating":87},
+ {"source":"shop","sku":"D-32","title":"Arc 32","category":"monitor","price":"529.00","stock":7,"spec":0.24},
+ {"source":"shop","sku":"K-61","title":"Line 60","category":"keyboard","price":"79.999","stock":15,"spec":61},
+ {"source":"erp","code":"M-01","name":"Flint mouse","kind":"Mouse","cents":5999,"qty":12,"rating":26000},
+ {"source":"erp","code":"K-96","name":"Pitch 96","kind":"Keyboard","cents":13900,"qty":0,"rating":96}
+]
