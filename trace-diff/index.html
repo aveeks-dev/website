@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace Diff · Aveek Sarkar</title>
+<style>
+*{box-sizing:border-box}body{background:#0c141e;color:#e1ecfa;font:16px/1.5 system-ui;margin:auto;padding:5vw;max-width:1120px}a,small{color:#62e7cd}h1{font-size:clamp(42px,7vw,76px);letter-spacing:-.065em;line-height:1;margin:30px 0 12px}p{color:#a7bdcf;max-width:74ch}section,header{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}label{flex:1 1 240px;font:14px monospace}input,textarea,button{display:block;width:100%;padding:12px;background:#142335;color:inherit;border:1px solid #344c62;border-radius:7px;font:14px monospace;margin:8px 0 16px}textarea{height:108px;resize:vertical}button{width:auto;cursor:pointer;color:#69f4d5}button:hover{background:#233b51}canvas{background:#111e2d;width:100%;height:200px;border-radius:10px}strong{color:#ffbb77}table{width:100%;text-align:left;font:14px monospace;border-collapse:collapse}td,th{border-bottom:1px solid #294053;padding:10px 3px}#summary{font:17px monospace;margin:18px 0}small{letter-spacing:.09em}details{margin:16px 0}summary{cursor:pointer}
+</style>
+<header><a href="../">← Aveek Sarkar</a><small>TEST TOOLS / 01</small></header>
+<h1>Trace Diff</h1><p>Compare two test runs. Find dropped samples, unexpected readings and value drift. Start with synthetic data or paste two CSVs. Processing stays in this tab.</p>
+<section><label>Baseline · teal<textarea id="a" spellcheck="false"></textarea></label><label>Replay · orange<textarea id="b" spellcheck="false"></textarea></label></section>
+<section><label>Value tolerance<input type="number" min="0" step="0.1" id="tol" value="1"></label><label>Clock window (ms)<input type="number" min="0" id="win" value="2"></label></section>
+<canvas aria-label="Baseline and replay samples over elapsed milliseconds. Differences are listed below."></canvas>
+<div id="summary" role="status"></div>
+<section><button id="reset">Load synthetic runs</button><button id="save">Export JSON report ↓</button></section>
+<details><summary>How alignment works</summary><p>Pair the first available readings within the time window, in order, once each. Earlier unmatched samples count as missing or extra. This assumes synchronized clocks. A large window can pair the wrong samples. The chart shows individual readings from left to right in time, with larger values higher up. The table lists the first 100 exceptions. Export includes every row.</p></details>
+<table><thead><tr><th>ms</th><th>Base</th><th>Replay</th><th>Issue</th></tr></thead><tbody></tbody></table>
+<script type="module">
+import {parse,compare} from './core.mjs'
+const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d')
+let report
+function update(){
+ report=null
+ $('#save').disabled=true
+ $('tbody').replaceChildren()
+ canvas.width=Math.floor(canvas.clientWidth*2);canvas.height=400
+ try{
+ const a=parse($('#a').value),b=parse($('#b').value),tolerance=$('#tol').valueAsNumber,windowMs=$('#win').valueAsNumber
+ const rows=compare(a,b,tolerance,windowMs),issues=rows.filter(r=>r.status!=='match')
+ const all=a.concat(b),v=all.map(p=>p.v),low=Math.min(...v),high=Math.max(...v),start=all[0].t<b[0].t?all[0].t:b[0].t,end=Math.max(a.at(-1).t,b.at(-1).t)
+ ctx.strokeStyle='#294053'
+ for(let y=40;y<=360;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke()}
+ for(const [series,color,size] of [[a,'#62e7cd',7],[b,'#ffbb77',4]]){
+ ctx.fillStyle=color
+ for(const {t,v} of series){ctx.beginPath();ctx.arc(16+(canvas.width-32)*(t-start)/(end-start||1),360-320*(v-low)/(high-low||1),size,0,Math.PI*2);ctx.fill()}
+ }
+ $('#summary').textContent=(rows.length-issues.length)+' matched · '+['missing','extra','drift'].map(s=>issues.filter(r=>r.status===s).length+' '+s).join(' · ')
+ for(const r of issues.slice(0,100)){
+ const tr=$('tbody').insertRow()
+ for(const value of [r.left?.t??r.right.t,r.left?.v??'—',r.right?.v??'—',r.status]){const td=tr.insertCell();td.textContent=value;td.style.overflowWrap='anywhere'}
+ }
+ report={tolerance,windowMs,rows};$('#save').disabled=false
+ }catch(e){$('#summary').textContent=e.message}
+}
+function reset(){
+ const data=Array.from({length:80},(_,i)=>[i*10,Math.round(35+10*Math.sin(i/7)+3*Math.cos(i/3))])
+ $('#a').value=['ms,value',...data].join('\n')
+ const replay=data.map(([t,v],i)=>[t+1,v+(i>=43&&i<48?5:0)])
+ replay.splice(17,1);replay.splice(30,0,[306,24])
+ $('#b').value=['ms,value',...replay].join('\n');$('#tol').value=1;$('#win').value=2;update()
+}
+$('#save').onclick=()=>{if(!report)return;const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));link.download='trace-diff.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
+$('#reset').onclick=reset;document.addEventListener('input',update);window.addEventListener('resize',update);reset()
+</script></html>
