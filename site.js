@@ -8,7 +8,7 @@ function filterProjects() {
   filters.forEach(button => button.setAttribute('aria-pressed', button.dataset.filter === category));
   cards.forEach(card => {
     const inCategory = category === 'All' || category === card.dataset.category;
-    const text = card.textContent.toLowerCase();
+    const text = [card.textContent, card.dataset.alias].join(" ").toLowerCase();
     card.hidden = !inCategory || !terms.every(term => text.includes(term));
   });
   const visible = cards.filter(card => !card.hidden).length;
@@ -32,39 +32,134 @@ addEventListener('hashchange', () => {
   target.scrollIntoView();
 });
 
-const canvas = document.querySelector('canvas');
-const ctx = canvas.getContext('2d');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-let width, height, frame, tilt = 0;
+const scenes = [...document.querySelectorAll('.scene')];
+const links = document.querySelectorAll('.guide nav a');
+let pending = false;
+function updateScenes() {
+  pending = false;
+  const middle = innerHeight * .46;
+  let current = 0;
+  scenes.forEach((scene,i) => {
+    const rect = scene.getBoundingClientRect();
+    if (rect.top <= middle) current = i;
+    const delta = motion.matches ? 0 : Math.max(-1,Math.min(1,(rect.top + rect.height*.35 - middle)/innerHeight));
+    scene.style.setProperty('--shift',delta*78+'px');
+    scene.style.setProperty('--lift',delta*16+'px');
+  });
+  links.forEach((link,i) => {
+    if (i === current) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  });
+}
+function schedule() {
+  if (!pending) requestAnimationFrame(updateScenes);
+  pending = true;
+}
+addEventListener('scroll',schedule,{passive:true});
+addEventListener('resize',schedule);
+motion.addEventListener('change',schedule);
+updateScenes();
+
+function makeBars(selector,count) {
+  const node = document.querySelector(selector);
+  return Array.from({length:count},()=>node.appendChild(document.createElement('i')));
+}
+function choices(selector,initial,render) {
+  const buttons = document.querySelectorAll(selector+' button');
+  function select(i) {
+    buttons.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
+    render(i);
+  }
+  buttons.forEach((button,i)=>button.addEventListener('click',()=>select(i)));
+  select(initial);
+}
+const waveform = makeBars('.sound',72);
+waveform.forEach((bar,i) => bar.style.height = 12 + 86*Math.abs(Math.sin(i*.47)*Math.cos(i*1.82))+'%');
+const moments = [
+  '“This edge gets us to C in one hop. Does that make it the cheapest route?”',
+  '“Try going through B instead. Two plus three beats eight.”',
+  '“Now C is the closest unvisited vertex, so we can settle it.”'
+];
+choices('.lecture-demo',1,i=>{
+  document.querySelector('.quote').textContent=moments[i];
+  waveform.forEach((bar,j)=>bar.classList.toggle('lit',j<[8,38,72][i]));
+  document.querySelector('.route').setAttribute('d',i===0?'M78 114H362':'M78 114L220 35 362 114');
+});
+const syncButton = document.querySelector('.sync button');
+let synced = false;
+syncButton.addEventListener('click',()=>{
+  synced = !synced;
+  document.querySelectorAll('.docs mark').forEach((el,i)=>{
+    el.textContent = synced ? 'outside at noon ' : ['outside ','at noon '][i];
+  });
+  syncButton.textContent = synced?'Reset ↺':'Reconnect ↗';
+  document.querySelector('.sync span').textContent = synced?'Both copies match':'Two offline edits';
+});
+const blocks = makeBars('.blocks',200);
+choices('.db-demo',0,i=>{
+  const reads = i===0?109:2997;
+  document.querySelector('.counter strong').textContent = reads.toLocaleString('en-US');
+  blocks.forEach((block,j)=>block.classList.toggle('lit',j<Math.round(reads/2997*blocks.length)));
+});
+
+// A trefoil drawn as depth-sorted cross sections. The pointer rotates the view.
+const canvas = document.querySelector('.art canvas');
+const ctx = canvas.getContext('2d');
+let w,h,frame,visible=false,angle=0,target=0,last=0;
+const rings = Array.from({length:232},(_,i)=>{
+  const t = 2*Math.PI*i/232;
+  return {x:Math.sin(t)+2*Math.sin(2*t),y:Math.cos(t)-2*Math.cos(2*t),
+    z:-Math.sin(3*t),dx:Math.cos(t)+4*Math.cos(2*t),dy:-Math.sin(t)+4*Math.sin(2*t),
+    dz:-3*Math.cos(3*t),t};
+});
 function draw(ms) {
-  ctx.clearRect(0, 0, width, height);
-  const size = Math.min(width * .28, height * .43);
-  const center = width * (width < 650 ? .84 : .76);
-  const time = motion.matches ? 0 : ms / 2800;
-  for (let ring = 0; ring < 18; ring++) {
+  if (!visible) return;
+  const time = motion.matches?0:ms*.00045;
+  angle = motion.matches?0:angle+(target-angle)*.1;
+  const a = .32+Math.sin(time)*.19+angle, b = -.23+.12*Math.cos(time*.7);
+  const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+  const scale=Math.min(w/7.35,h/7.05);
+  ctx.clearRect(0,0,w,h);
+  ctx.save();
+  ctx.translate(w/2,h*.545);
+  ctx.rotate(-.25);
+  ctx.scale(scale,scale);
+  const view = rings.map(({x,y,z,dx,dy,dz,t})=>{
+    const depth=ca*z-sa*x, slope=ca*dz-sa*dx;
+    const u=ca*dx+sa*dz,v=cb*dy-sb*slope,q=cb*slope+sb*dy;
+    return {x:ca*x+sa*z,y:cb*y-sb*depth,z:cb*depth+sb*y,t,
+      turn:Math.atan2(v,u),ratio:Math.abs(q)/Math.hypot(u,v,q)};
+  }).sort((p,q)=>p.z-q.z);
+  for(const p of view){
+    const f=(p.z+2.3)/4.6;
+    const radius=.6+.084*Math.cos(6*p.t+time*2);
     ctx.beginPath();
-    for (let step = 0; step <= 180; step++) {
-      const angle = step * Math.PI / 90;
-      const radius = size * (.26 + ring * .046) * (1 + .14 * Math.sin(angle * 4 + ring * .28 + time));
-      const x = center + radius * Math.cos(angle + tilt * .2);
-      const y = height * .48 + radius * Math.sin(angle) * .80;
-      if (step === 0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-    }
-    ctx.strokeStyle = `rgba(195,250,147,${(width < 650 ? .11 : .25) + ring * .004})`;
+    ctx.ellipse(p.x,p.y,Math.max(.006,p.ratio*radius),radius,p.turn,0,Math.PI*2);
+    ctx.fillStyle='rgba(10,25,29,.22)';
+    ctx.fill();
+    ctx.lineWidth=1.15/scale;
+    ctx.strokeStyle='hsla('+Math.round(173-84*f)+',88%,'+Math.round(48+32*f)+'%,'+(.34+.58*f)+')';
     ctx.stroke();
   }
-  if (!motion.matches) frame = requestAnimationFrame(draw);
+  ctx.restore();
 }
-function resize() {
-  width = canvas.clientWidth;
-  height = canvas.clientHeight;
-  const ratio = Math.min(devicePixelRatio, 2);
-  canvas.width = width * ratio;
-  canvas.height = height * ratio;
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+function loop(ms){
+  if(ms-last>=32){draw(ms);last=ms}
+  if(visible&&!motion.matches) frame=requestAnimationFrame(loop);
+}
+function resetArt(){
   cancelAnimationFrame(frame);
+  w=canvas.clientWidth;h=canvas.clientHeight;
+  if(!w||!h) return;
+  const dpr=Math.min(2,devicePixelRatio);
+  canvas.width=w*dpr;canvas.height=h*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
   draw(performance.now());
+  if(visible&&!motion.matches) frame=requestAnimationFrame(loop);
 }
-document.querySelector('.hero').addEventListener('pointermove', event => { tilt = event.offsetX / width - .5; });
-motion.addEventListener('change', resize);
-new ResizeObserver(resize).observe(canvas);
+canvas.addEventListener('pointermove',e=>target=(e.offsetX/w-.5)*.9);
+canvas.addEventListener('pointerleave',()=>target=0);
+new ResizeObserver(resetArt).observe(canvas);
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resetArt()}).observe(canvas);
+motion.addEventListener('change',resetArt);

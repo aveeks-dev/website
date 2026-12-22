@@ -1,0 +1,107 @@
+:root{--bg:#0c1014;--accent:#bbf796;--line:#283339;--muted:#b7c0ca}
+body{overflow-wrap:break-word}
+header{padding-block:24px}
+.brand{letter-spacing:.12em}
+.brand i{border-radius:50%;box-shadow:0 0 14px #bcfd9a55}
+.hero{min-height:clamp(530px,75svh,790px);background:radial-gradient(ellipse 41% 68% at 75% 48%,#182f2c,transparent)}
+.hero-copy{padding:80px 0;z-index:1}
+.hero h1{font-size:clamp(3rem,7.1vw,6rem);line-height:1.045;letter-spacing:-.043em;margin:0 0 26px;font-weight:600}
+.intro{font-size:clamp(1rem,1.47vw,1.23rem);max-width:min(48%,528px);line-height:1.62;margin-bottom:32px}
+.intro strong{color:var(--text);font-weight:500}
+.art{position:absolute;width:min(45vw,650px);height:99%;right:max(1vw,calc(50vw - 670px));top:0}
+.actions,.sync,.bar,.controls{display:flex;align-items:center;gap:24px}
+.actions{flex-wrap:wrap;gap:15px 28px}
+.actions a:last-child,.scene>a,.all{font-weight:600;text-decoration:none;border-bottom:1px solid #819095}
+.button{border-radius:7px;padding:13px 21px}
+h2,.case-grid summary strong{letter-spacing:-.042em}
+.showcase{display:grid;grid-template-columns:32% minmax(0,1fr);gap:7%;padding-block:clamp(60px,8vw,116px) 0}
+.guide{position:sticky;top:18vh;align-self:start}
+.guide h2{font-size:clamp(1.8rem,3.55vw,3rem)}
+.guide nav{display:grid;gap:0;margin:36px 0;border-left:1px solid var(--line)}
+.guide nav a{display:flex;align-items:center;gap:18px;text-decoration:none;color:var(--muted);padding:14px 0 14px 22px;border-left:2px solid transparent;margin-left:-1px;transition:color .3s,padding .3s,border-color .3s;font-size:clamp(1rem,1.6vw,1.35rem)}
+.guide small,.bar,.demo small,.controls,.sync,.counter{font:500 .8rem/1.55 'DM Mono',monospace}
+.guide nav a[aria-current]{padding-left:30px;color:var(--accent);border-color:currentColor}
+.scene{--tint:#c2ff9b;margin-bottom:clamp(65px,12vh,150px);scroll-margin-top:10vh}
+#editor{--tint:#bcaaff}
+#database{--tint:#83dcff}
+.scene h3{font-size:clamp(2rem,3.6vw,3rem);line-height:1.1;margin:10px 0 14px}
+.scene .stack,.scene>a{color:var(--tint)}
+.scene>p:not(.stack){color:var(--muted);font-size:1.08rem;max-width:58ch;margin-bottom:20px}
+.preview{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;display:grid;place-items:center;min-height:clamp(355px,34vw,485px);padding:7%;margin-bottom:28px;background:var(--tint);color:#f6f9fc}
+.preview:before{content:"";position:absolute;inset:-45%;z-index:-1;background:repeating-radial-gradient(ellipse 50% 39% at 12% 43%,transparent 0 10px,#11252833 11px,transparent 12px),radial-gradient(ellipse at 70% 31%,#fff9,transparent 40%),linear-gradient(115deg,transparent 45%,#0c243088);transform:rotate(-19deg) translateY(var(--shift,0px))}
+.demo{width:100%;max-width:475px;border-radius:13px;box-shadow:0 20px 52px #0b162e42,0 3px 9px #132a3230;background:#11171f;padding:5%;transform:translateY(var(--lift,0px));border:1px solid #ffffff30}
+.bar,.sync{justify-content:space-between;color:#bfccd4;gap:6px}
+.bar span,.demo svg,.demo small,.counter strong{color:var(--tint)}
+.demo svg{width:100%;display:block;max-height:145px}
+.sound{height:34px;display:flex;gap:2px;align-items:center;margin:5px 0 12px}
+.sound i{flex:1;background:#43505f;border-radius:3px}
+.sound i.lit,.blocks i.lit{background:var(--tint)}
+.quote{min-height:3.3em;font-size:clamp(.9rem,1.4vw,1.08rem);line-height:1.42}
+.controls{gap:8px;flex-wrap:wrap;margin-top:12px}
+.demo button{border:1px solid #47505a;border-radius:6px;padding:7px 12px;background:none;color:white;min-height:36px}
+.demo button[aria-pressed=true]{background:var(--tint);border-color:var(--tint);color:#10151a}
+.docs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
+.docs>div{background:#1b222d;padding:15px;border-radius:8px;min-height:150px}
+.docs small{display:block;margin-bottom:16px}
+.docs mark{background:#b59bff33;color:#d8caff}
+.docs>div+div mark{background:#54dab522;color:#9af6d3}
+.counter{display:flex;gap:12px;align-items:baseline;margin:14px 0}
+.counter strong{font-size:clamp(2rem,4vw,3.4rem);letter-spacing:-.05em}
+.blocks{display:grid;grid-template-columns:repeat(25,1fr);gap:3px;margin:8px 0 24px}
+.blocks i{aspect-ratio:1;background:#273747;border-radius:2px;transition:background .25s}
+#projects{border-top:1px solid var(--line)}
+#engineering{padding:28px 0 90px}
+article{transition:background .2s,border-color .2s}
+article:hover{background:#1d272d;border-color:#829b90}
+article h3{line-height:1.17;letter-spacing:-.03em}
+footer{margin-top:0}
+@media(min-width:761px) and (max-width:1000px){
+ .showcase{grid-template-columns:30% minmax(0,1fr);gap:4%}
+ .guide nav a{font-size:.95rem;gap:10px;padding-left:12px}
+ .guide nav a[aria-current]{padding-left:17px}
+}
+@media(max-width:760px){
+ header{padding:18px 5%}
+ header nav{gap:14px;font-size:.83rem}
+ .hero{display:flex;flex-direction:column;min-height:0;background:radial-gradient(ellipse 70% 42% at 50% 77%,#182f2c,transparent)}
+ .hero-copy{padding:55px 0 0}
+ .hero h1{font-size:clamp(2.7rem,12.5vw,5rem);margin-bottom:19px}
+ .intro{max-width:34em;margin-bottom:24px}
+ .art{position:relative;width:100%;height:clamp(230px,65vw,330px);right:auto;margin:22px auto 20px}
+ .showcase{display:block;padding-top:45px}
+ .guide{position:static;display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+ .guide h2{margin:0;font-size:clamp(1.4rem,6vw,2rem)}
+ .guide nav{display:none}
+ .all{font-size:.9rem}
+ .preview{padding:6%;min-height:0;margin-bottom:20px}
+ .scene>p:not(.stack){font-size:1rem}
+ .docs>div{padding:10px;font-size:.88rem}
+ .docs{gap:6px}
+ .demo button{padding:5px 9px}
+ .controls,.bar,.demo small,.sync{font-size:.7rem}
+ .quote{min-height:4.3em}
+ .sound{gap:1px}
+ .actions{font-size:.95rem}
+ .actions .button{padding:11px 15px}
+}
+@media(max-width:480px){
+ header nav a[href="#engineering"]{display:none}
+ .brand{font-size:.7rem;letter-spacing:.04em}
+ header nav{gap:11px;font-size:.78rem}
+ .stack{letter-spacing:.04em;font-size:.69rem}
+ .preview{padding:5%}
+ .blocks{gap:2px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){
+  .grid article,.scene .preview{animation:enter linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+  @keyframes enter{from{opacity:.35;transform:translateY(26px) scale(.975)}to{opacity:1;transform:none}}
+ }
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.demo button:hover{border-color:var(--tint)}
+.guide nav a:hover{color:var(--text)}
+.intro strong{white-space:nowrap}
+@media(max-width:350px){.intro strong{white-space:normal}}
+@media(min-width:761px){.intro{text-wrap:pretty}}
