@@ -41,9 +41,34 @@ const prompts = [
     why: 'C is closest among the remaining vertices. With no negative edges, a detour cannot improve its distance.'
   }
 ];
-let index = 0;
-let score = 0;
-let answered = false;
+const recap = document.querySelector('#recap');
+const results = document.querySelector('#results');
+const retry = document.querySelector('#retry');
+const all = prompts.map((_, i) => i);
+
+// Keep answers in this history entry. Sharing the address starts a fresh exercise.
+function readRound(saved) {
+  if (!saved || !Array.isArray(saved.order) || !Array.isArray(saved.picks)) return null;
+  const { order, picks, cursor } = saved;
+  if (!order.length || !order.every((n,i) => all.includes(n) && (!i || n > order[i-1]))) return null;
+  if (!Number.isInteger(cursor) || cursor < 0 || cursor >= order.length) return null;
+  if (picks.length !== cursor && picks.length !== cursor + 1) return null;
+  if (!picks.every((n,i) => Number.isInteger(n) && n >= 0 && n < prompts[order[i]].answers.length)) return null;
+  return { order, picks, cursor };
+}
+let round = readRound(history.state?.exercise);
+function saveRound() {
+  history.replaceState({ exercise: round }, '');
+}
+function visit(hash) {
+  if (location.hash !== hash) history.pushState({ exercise: round }, '', hash);
+}
+function markResume() {
+  if (!round) return;
+  quiz.textContent = round.picks.length === round.order.length
+    ? 'Return to results →'
+    : 'Resume ' + (round.cursor + 1) + ' of ' + round.order.length + ' →';
+}
 
 const lab = document.querySelector('#lab');
 const explore = document.querySelector('#explore');
@@ -68,7 +93,7 @@ function leaveLab() {
 
 function showMoment(i) {
   leaveLab();
-  if (!challenge.hidden) quiz.textContent = 'Resume exercise →';
+  markResume();
   challenge.hidden = true;
   explanation.hidden = false;
   route.style.visibility = cost.style.visibility = 'visible';
@@ -79,7 +104,7 @@ function showMoment(i) {
 
 function selectMoment(i) {
   const hash = '#t-' + buttons[i].dataset.second;
-  if (location.hash !== hash) history.pushState(null, '', hash);
+  visit(hash);
   showMoment(i);
 }
 
@@ -101,7 +126,7 @@ function renderLab() {
 }
 
 function showLab(weights) {
-  if (!challenge.hidden) quiz.textContent = 'Resume exercise →';
+  markResume();
   challenge.hidden = explanation.hidden = true;
   lab.hidden = false;
   route.style.visibility = cost.style.visibility = 'visible';
@@ -113,7 +138,7 @@ function showLab(weights) {
 
 function updateWeights(weights) {
   showLab(weights);
-  history.replaceState(null, '', '#weights-' + weights.join('-'));
+  history.replaceState({ exercise: round }, '', '#weights-' + weights.join('-'));
 }
 
 function currentWeights() {
@@ -123,14 +148,14 @@ function currentWeights() {
 explore.hidden = false;
 explore.addEventListener('click', () => {
   const weights = currentWeights();
-  if (lab.hidden && !location.hash.startsWith('#weights-')) history.pushState(null, '', '#weights-' + weights.join('-'));
+  if (lab.hidden) visit('#weights-' + weights.join('-'));
   updateWeights(weights);
   document.querySelector('#outcome').focus({preventScroll:true});
   document.querySelector('#moment').scrollIntoView({block:'start'});
 });
 sliders.forEach(input => {
   input.addEventListener('input', renderLab);
-  input.addEventListener('change', () => history.replaceState(null, '', '#weights-' + currentWeights().join('-')));
+  input.addEventListener('change', () => history.replaceState({ exercise: round }, '', '#weights-' + currentWeights().join('-')));
 });
 document.querySelector('#reset').addEventListener('click', () => updateWeights(original));
 document.querySelector('#tie').addEventListener('click', () => {
@@ -142,6 +167,11 @@ document.querySelector('#tie').addEventListener('click', () => {
 });
 
 function restoreMoment() {
+  if (location.hash === '#exercise') {
+    openExercise();
+    return;
+  }
+  if (round) saveRound();
   const weights = /^#weights-([1-9])-([1-9])-([1-9])$/.exec(location.hash);
   if (weights) {
     showLab(weights.slice(1).map(Number));
@@ -154,62 +184,102 @@ function restoreMoment() {
 }
 buttons.forEach((button,i) => button.addEventListener('click', () => selectMoment(i)));
 addEventListener('hashchange', restoreMoment);
-restoreMoment();
+function showEvidence(i) {
+  selectMoment(i);
+  buttons[i].focus({preventScroll:true});
+  viewer.scrollIntoView();
+}
 
-function ask() {
-  const prompt = prompts[index];
-  answered = false;
-  evidence.hidden = next.hidden = true;
+function missed() {
+  return round.order.filter((id, i) => round.picks[i] !== prompts[id].correct);
+}
+
+function summarize() {
+  const wrong = missed();
+  results.replaceChildren(...round.order.map(id => {
+    const button = document.createElement('button');
+    const status = document.createElement('span');
+    const time = document.createElement('time');
+    time.textContent = buttons[id].querySelector('time').textContent;
+    status.textContent = wrong.includes(id) ? 'Missed' : 'Correct';
+    button.append(time, ['First visit', 'New distance', 'Final distance'][id], status);
+    button.addEventListener('click', () => showEvidence(id));
+    return button;
+  }));
+  retry.hidden = !wrong.length;
+  retry.textContent = wrong.length === 1 ? 'Retry the missed question' : 'Retry ' + wrong.length + ' missed questions';
+  recap.hidden = false;
+}
+
+function grade() {
+  const { order, cursor, picks } = round;
+  const id = order[cursor];
+  const prompt = prompts[id];
+  const correct = picks[cursor] === prompt.correct;
+  for (const item of options.children) item.setAttribute('aria-disabled','true');
+  const answer = options.children[prompt.correct];
+  answer.dataset.result = 'correct';
+  answer.setAttribute('aria-label', answer.textContent + (correct ? ', your answer, correct' : ', correct answer'));
+  if (!correct) {
+    const choice = options.children[picks[cursor]];
+    choice.dataset.result = 'miss';
+    choice.setAttribute('aria-label', choice.textContent + ', your answer, incorrect');
+  }
+  const last = cursor === order.length - 1;
+  feedback.textContent = (correct ? 'Correct. ' : 'Not quite. ') + prompt.why +
+    (last ? ' You got ' + (order.length - missed().length) + ' of ' + order.length + ' correct.' : '');
+  evidence.textContent = 'Review ' + buttons[id].querySelector('time').textContent;
+  evidence.hidden = last;
+  next.textContent = last ? 'Restart all questions' : 'Next question →';
+  next.hidden = false;
+  if (last) summarize();
+}
+
+function openExercise(order) {
+  if (order || !round) round = { order: order || all, picks: [], cursor: 0 };
+  visit('#exercise');
+  saveRound();
+  const { cursor, picks } = round;
+  const prompt = prompts[round.order[cursor]];
+  recap.hidden = evidence.hidden = next.hidden = true;
   feedback.textContent = '';
-  document.querySelector('#progress').textContent = 'QUESTION ' + (index + 1) + ' OF ' + prompts.length;
+  const mode = round.order.length === all.length ? 'QUESTION ' : 'RETRY ';
+  document.querySelector('#progress').textContent = mode + (cursor + 1) + ' OF ' + round.order.length;
   question.textContent = prompt.text;
   options.replaceChildren();
   prompt.answers.forEach((answer,i) => {
     const button = document.createElement('button');
     button.textContent = answer;
     button.addEventListener('click', () => {
-      if (answered) return;
-      answered = true;
-      const correct = i === prompt.correct;
-      if (correct) score++;
-      for (const item of options.children) item.setAttribute('aria-disabled','true');
-      options.children[prompt.correct].dataset.result = 'correct';
-      if (!correct) button.dataset.result = 'miss';
-      const last = index === prompts.length - 1;
-      feedback.textContent = (correct ? 'Correct. ' : 'Not quite. ') + prompt.why +
-        (last ? ' You got ' + score + ' of ' + prompts.length + ' correct.' : '');
-      evidence.textContent = 'Review ' + buttons[index].querySelector('time').textContent;
-      next.textContent = last ? 'Try again' : 'Next question →';
-      evidence.hidden = next.hidden = false;
+      if (picks.length > cursor) return;
+      picks.push(i);
+      saveRound();
+      grade();
     });
     options.append(button);
   });
-  displayExercise();
-}
-
-function displayExercise() {
+  if (picks.length > cursor) grade();
   leaveLab();
   buttons.forEach(button => button.setAttribute('aria-pressed','false'));
   explanation.hidden = true;
   route.style.visibility = cost.style.visibility = 'hidden';
   challenge.hidden = false;
   quiz.textContent = 'Current question →';
-  question.focus({preventScroll:true});
-  document.querySelector('#moment').scrollIntoView({block:'start'});
+  const complete = picks.length === round.order.length;
+  const target = complete ? recap.querySelector('h4') : question;
+  target.focus({preventScroll:true});
+  (complete ? feedback : document.querySelector('#moment')).scrollIntoView({block:'start'});
 }
 
 quiz.hidden = false;
-quiz.addEventListener('click', () => {
-  if (options.childElementCount) displayExercise();
-  else ask();
-});
+quiz.addEventListener('click', () => openExercise());
 next.addEventListener('click', () => {
-  index = (index + 1) % prompts.length;
-  if (!index) score = 0;
-  ask();
+  if (round.cursor === round.order.length - 1) openExercise(all);
+  else {
+    round.cursor++;
+    openExercise();
+  }
 });
-evidence.addEventListener('click', () => {
-  selectMoment(index);
-  buttons[index].focus();
-  viewer.scrollIntoView();
-});
+retry.addEventListener('click', () => openExercise(missed()));
+evidence.addEventListener('click', () => showEvidence(round.order[round.cursor]));
+restoreMoment();
