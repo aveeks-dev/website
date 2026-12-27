@@ -47,14 +47,16 @@ function updateScenes() {
   pending = false;
   const middle = innerHeight * .46;
   let current = 0;
+  const bounds = scenes.map(scene => scene.getBoundingClientRect());
   scenes.forEach((scene,i) => {
-    const rect = scene.getBoundingClientRect();
+    const rect = bounds[i];
     if (rect.top <= middle) current = i;
     const delta = motion.matches ? 0 : Math.max(-1,Math.min(1,(rect.top + rect.height*.35 - middle)/innerHeight));
     scene.style.setProperty('--shift',delta*78+'px');
     scene.style.setProperty('--lift',delta*16+'px');
   });
   links.forEach((link,i) => {
+    if (link.hasAttribute('aria-current') === (i === current)) return;
     if (i === current) link.setAttribute('aria-current','location');
     else link.removeAttribute('aria-current');
   });
@@ -131,17 +133,17 @@ updateCost();
 // A trefoil drawn as depth-sorted cross sections. The pointer rotates the view.
 const canvas = document.querySelector('.art canvas');
 const ctx = canvas.getContext('2d');
-let w,h,frame,visible=false,angle=0,target=0,last=0;
+const toggle = document.querySelector('#motion');
+let w,h,frame,visible=false,angle=0,target=0;
+let paused=false,elapsed=0,last=null;
 const rings = Array.from({length:232},(_,i)=>{
   const t = 2*Math.PI*i/232;
   return {x:Math.sin(t)+2*Math.sin(2*t),y:Math.cos(t)-2*Math.cos(2*t),
     z:-Math.sin(3*t),dx:Math.cos(t)+4*Math.cos(2*t),dy:-Math.sin(t)+4*Math.sin(2*t),
     dz:-3*Math.cos(3*t),t};
 });
-function draw(ms) {
-  if (!visible) return;
-  const time = motion.matches?0:ms*.00045;
-  angle = motion.matches?0:angle+(target-angle)*.1;
+function draw() {
+  const time = motion.matches ? 0 : elapsed*.00045;
   const a = .32+Math.sin(time)*.19+angle, b = -.23+.12*Math.cos(time*.7);
   const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
   const scale=Math.min(w/7.35,h/7.05);
@@ -169,22 +171,55 @@ function draw(ms) {
   }
   ctx.restore();
 }
-function loop(ms){
-  if(ms-last>=32){draw(ms);last=ms}
-  if(visible&&!motion.matches) frame=requestAnimationFrame(loop);
+// Keep simulation time independent of the wall clock. A pause, hidden
+// tab or trip down the page should never fast-forward the knot.
+function loop(ms) {
+  if (paused || !visible || document.hidden || motion.matches) return;
+  if (last === null) last = ms;
+  if (ms - last >= 32) {
+    elapsed += Math.min(ms - last, 100);
+    last = ms;
+    angle += (target - angle) * .1;
+    draw();
+  }
+  frame = requestAnimationFrame(loop);
 }
-function resetArt(){
+
+function refreshArt() {
   cancelAnimationFrame(frame);
-  w=canvas.clientWidth;h=canvas.clientHeight;
-  if(!w||!h) return;
-  const dpr=Math.min(2,devicePixelRatio);
-  canvas.width=w*dpr;canvas.height=h*dpr;
+  last = null;
+  if (!visible || document.hidden || !ctx) return;
+  w = canvas.clientWidth;
+  h = canvas.clientHeight;
+  if (!w || !h) return;
+  const dpr = Math.min(2, devicePixelRatio);
+  const width = Math.round(w*dpr), height = Math.round(h*dpr);
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  draw(performance.now());
-  if(visible&&!motion.matches) frame=requestAnimationFrame(loop);
+  if (motion.matches) angle = 0;
+  draw();
+  if (!paused && !motion.matches) frame = requestAnimationFrame(loop);
 }
-canvas.addEventListener('pointermove',e=>target=(e.offsetX/w-.5)*.9);
-canvas.addEventListener('pointerleave',()=>target=0);
-new ResizeObserver(resetArt).observe(canvas);
-new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resetArt()}).observe(canvas);
-motion.addEventListener('change',resetArt);
+
+if (ctx) {
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => {
+    paused = !paused;
+    toggle.title = paused ? 'Resume animation' : 'Pause animation';
+    toggle.setAttribute('aria-label', toggle.title);
+    toggle.querySelector('path').setAttribute('d', paused ? 'M5 2L17 10L5 18Z' : 'M5 3h3v14H5zm7 0h3v14h-3z');
+    refreshArt();
+  });
+  canvas.addEventListener('pointermove', e => target = (e.offsetX/w-.5)*.9);
+  canvas.addEventListener('pointerleave', () => target = 0);
+  new ResizeObserver(refreshArt).observe(canvas);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    refreshArt();
+  }).observe(canvas);
+  document.addEventListener('visibilitychange', refreshArt);
+  motion.addEventListener('change', refreshArt);
+}
