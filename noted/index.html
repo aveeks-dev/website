@@ -6,7 +6,7 @@
 <meta name="description" content="Aveek Sarkar’s Noted hackathon case study. Explore a sample smart-glasses lecture timeline and the design behind it.">
 <title>Noted · Aveek Sarkar</title>
 <link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="noted.css?v=2">
+<link rel="stylesheet" href="noted.css?v=3">
 </head>
 <body>
 <header><a class="brand" href="../"><i></i> AVEEK SARKAR</a><a href="../#lecture">← Selected work</a></header>
@@ -14,7 +14,7 @@
 <section class="lead">
 <div><p class="eyebrow">MHACKS 2025 / TEAM PROJECT</p><h1>Noted<em>.</em></h1></div>
 <div><h2>What did the professor mean by “this edge”?</h2>
-<p>My team built a searchable lecture dashboard for recordings from Mentra Live glasses. Try the sample lesson below, then test your understanding.</p>
+<p>My team built a searchable lecture dashboard for recordings from Mentra Live glasses. Follow the sample lesson, change the graph, then test yourself.</p>
 <div class="case-links" style="margin-top:18px"><a href="https://devpost.com/software/noted-j96sqv">MHacks submission ↗</a><a href="https://github.com/Movenanter/Noted">Team repository ↗</a></div>
 </div>
 </section>
@@ -26,6 +26,7 @@
 <button data-second="18" aria-pressed="true"><time>00:18</time> Direct route</button>
 <button data-second="86" aria-pressed="false"><time>01:26</time> A shorter path</button>
 <button data-second="161" aria-pressed="false"><time>02:41</time> Final distance</button>
+<button id="explore" aria-pressed="false" hidden>Change the weights</button>
 <button id="quiz" hidden>Test yourself →</button>
 </div>
 <div id="moment">
@@ -35,7 +36,7 @@
 <path id="route" d="M50 130H350" stroke="#176f52" stroke-width="5" fill="none"/>
 <g fill="#172e2c"><circle cx="50" cy="130" r="22"/><circle cx="200" cy="32" r="22"/><circle cx="350" cy="130" r="22"/></g>
 <g fill="white"><text x="50" y="137">A</text><text x="200" y="39">B</text><text x="350" y="137">C</text></g>
-<g fill="#172e2c"><text x="110" y="70">2</text><text x="290" y="70">3</text><text x="200" y="156">8</text></g>
+<g id="weights" fill="#172e2c"><text x="110" y="70">2</text><text x="290" y="70">3</text><text x="200" y="156">8</text></g>
 <text id="cost" x="200" y="108" fill="#176f52">A → C = 8</text>
 </svg>
 </div>
@@ -43,6 +44,20 @@
 <blockquote>“This edge gets us to C in one hop. Does that make it the cheapest route?”</blockquote>
 <p id="note">From A, the first tentative distances are 2 for B and 8 for C. Visit B next because its distance is smaller.</p>
 </div>
+<section id="lab" aria-label="Change the weights" hidden>
+<h3 id="outcome" tabindex="-1"></h3>
+<p id="reason" aria-live="polite" aria-atomic="true"></p>
+<div class="sliders">
+<label>A → B <input type="range" min="1" max="9" value="2"><span aria-hidden="true">2</span></label>
+<label>B → C <input type="range" min="1" max="9" value="3"><span aria-hidden="true">3</span></label>
+<label>A → C <input type="range" min="1" max="9" value="8"><span aria-hidden="true">8</span></label>
+</div>
+<div class="review">
+<button id="tie">Make a tie</button>
+<button id="reset">Reset weights</button>
+</div>
+<p class="caption">Share this URL to reopen these weights. The lesson and quiz always use the original graph.</p>
+</section>
 <div id="challenge" hidden>
 <p id="progress" class="eyebrow"></p>
 <h3 id="question" tabindex="-1"></h3>
@@ -55,7 +70,7 @@
 </div>
 </div></div>
 </section>
-<p class="caption">I made this study exercise for the case study using a fictional transcript and a custom diagram. The hackathon prototype worked with audio.</p>
+<p class="caption">I built the diagram and exercises for this case study using a fictional transcript. The hackathon prototype worked with audio.</p>
 <section class="details"><div><p class="eyebrow">MY ROLE</p><h2>Frontend developer</h2><p>React · TypeScript · Vite</p></div>
 <div><h3>From recording to question</h3>
 <p>I worked on the React interface where students upload a recording and ask questions about the transcript. The team’s FastAPI service connects the recording to Gemini for transcription and answers.</p>
@@ -66,5 +81,5 @@
 </section>
 </main>
 <footer>AVEEK SARKAR <a href="../#projects">All projects →</a></footer>
-<script src="noted.js?v=2"></script>
+<script src="noted.js?v=3"></script>
 </body></html>

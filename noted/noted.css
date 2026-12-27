@@ -55,3 +55,18 @@ time{display:block;margin:0}
 }
 #feedback:not(:empty){margin-top:16px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#explore{grid-column:1/-1;margin-top:14px;border:1px solid #617279;text-align:center}
+#quiz{margin-top:6px}
+#lab{margin-top:20px}
+#lab h3{margin:0 0 6px;font-size:1.25rem}
+.sliders{display:grid;gap:4px;margin-top:14px}
+.sliders label{display:grid;align-items:center;grid-template-columns:60px minmax(0,1fr) 28px;gap:12px}
+.sliders input{width:100%;height:40px;margin:0;accent-color:var(--accent);cursor:pointer}
+.sliders input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sliders span{font:500 1rem 'DM Mono',monospace;text-align:right;color:var(--accent)}
+#moment{scroll-margin-top:8px}
+@media(max-width:780px){
+  .rail{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .rail [data-second]{grid-column:span 2}
+  #quiz,#explore{grid-column:span 3;margin-top:8px}
+}
