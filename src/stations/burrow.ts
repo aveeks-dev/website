@@ -118,10 +118,12 @@ export function burrowStation(app: App) {
     sfx.yank(); setHum(false);
     document.body.classList.add('dark');
     await app.setMains(false);
-    await app.sleep(900);
+    await app.sleep(500);
+    app.stepBack(true);
+    await app.sleep(1300);
     app.say(crash.pending ? 'You did it. In the middle of a save.' : cuts > 1 ? 'Again? Really?' : 'That was the whole website, you know.', 'shock', 60);
     sfx.chirp(false);
-    await app.sleep(700);
+    await app.sleep(900);
     const box = document.querySelector<HTMLElement>('#blackout')!;
     box.hidden = false;
     document.querySelector<HTMLElement>('#replug')!.focus({ preventScroll: true });
@@ -134,6 +136,8 @@ export function burrowStation(app: App) {
     const c = crash, r = c.report.recovered;
     document.querySelector<HTMLElement>('#blackout')!.hidden = true;
     app.say('Okay. Moment of truth.', 'worried', 4);
+    app.stepBack(false);
+    await app.sleep(700);
     app.server.setPlugged(true);
     if (app.place() !== 'burrow') app.go('burrow');
     await app.sleep(480);

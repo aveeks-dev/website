@@ -6,6 +6,7 @@ export interface Term {
   hit: THREE.Object3D;
   s: Surface;
   screen: THREE.MeshBasicMaterial;
+  tube: THREE.Mesh;
   port: THREE.Vector3;
 }
 export interface Link { a: number; b: number; rope: Rope; hit: THREE.Mesh; cut: boolean }
@@ -40,10 +41,10 @@ export function buildCrts(scene: THREE.Object3D): Crts {
       pos.setZ(k, 0.075 * (1 - 0.5 * u * u - 0.5 * v * v));
     }
     geo.computeVertexNormals();
-    put(new THREE.Mesh(geo, screen), g, [0, 1.12, 0.655]);
+    const tube = live(put(new THREE.Mesh(geo, screen), g, [0, 1.12, 0.685]));
     // glass reflection
-    const gl = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.09, roughness: 0.12 });
-    put(new THREE.Mesh(geo, gl), g, [0, 1.12, 0.675]);
+    const gl = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.045, roughness: 0.12 });
+    put(new THREE.Mesh(geo, gl), g, [0, 1.12, 0.695]);
     put(tape(['Left', 'Middle', 'Right'][i], 0.15, ['#b06a10', '#2a5f86', '#b03a2a'][i]), g, [-0.6, 0.31, 0.665]);
     put(cyl(0.05, 0.05, 0.05, mat(C.tomato, 0.4)), g, [0.8, 0.31, 0.67], [Math.PI / 2, 0, 0]);
     // keyboard
@@ -59,7 +60,7 @@ export function buildCrts(scene: THREE.Object3D): Crts {
     put(rbox(0.8, 0.05, 0.1, 0.02, alt), kb, [0, 0.21, 0.275]);
     const hit = put(new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.9, 1.6), new THREE.MeshBasicMaterial({ visible: false })), g, [0, 1.0, 0.1]);
     g.updateMatrixWorld();
-    return { group: g, hit, s, screen, port: new THREE.Vector3() };
+    return { group: g, hit, s, screen, tube, port: new THREE.Vector3() };
   });
 
   const linkMat = [mat(0x2b2431, 0.5), mat(0x2b2431, 0.5), mat(0x2b2431, 0.5)];
@@ -109,24 +110,24 @@ export function buildCrts(scene: THREE.Object3D): Crts {
       g.fillRect(0, 0, 640, 448);
       g.font = '600 24px "Martian Mono Variable", monospace';
       g.fillStyle = ink;
-      g.fillText(title, 36, 56);
+      g.fillText(title, 50, 66);
       g.textAlign = 'right';
       g.globalAlpha = 0.75;
-      g.fillText(status, 604, 56);
+      g.fillText(status, 590, 66);
       g.globalAlpha = 1;
       g.textAlign = 'left';
-      g.fillRect(36, 74, 568, 3);
+      g.fillRect(50, 82, 540, 3);
       // wrap by character cell so carets are exact
-      const CW = 25.4, LH = 50, COLS = 22;
-      g.font = '500 38px "Martian Mono Variable", monospace';
+      const CW = 27, LH = 54, COLS = 20;
+      g.font = '500 41px "Martian Mono Variable", monospace';
       let row = 0, col = 0;
       const cell = (ch: string, k: number) => {
-        if (k === caret && active) { g.fillStyle = '#fff4dc'; g.fillRect(34 + col * CW, 96 + row * LH, 4, 42); }
+        if (k === caret && active) { g.fillStyle = '#fff4dc'; g.fillRect(48 + col * CW, 106 + row * LH, 4, 44); }
         if (!ch) return;
         const who = authors?.[k];
         g.fillStyle = who ? INK['LMR'.indexOf(who[0])] ?? '#f4e4c8' : '#f4e4c8';
         g.save(); g.scale(0.8, 1);
-        g.fillText(ch, (36 + col * CW) / 0.8, 130 + row * LH);
+        g.fillText(ch, (50 + col * CW) / 0.8, 142 + row * LH);
         g.restore();
       };
       const chars = [...text];
@@ -138,11 +139,11 @@ export function buildCrts(scene: THREE.Object3D): Crts {
           if (col + (wordEnd - k) > COLS && col > 0 && wordEnd - k <= COLS) { col = 0; row++; }
         }
         if (col >= COLS) { col = 0; row++; }
-        if (row > 6) break;
+        if (row > 5) break;
         cell(chars[k], k);
         col++;
       }
-      if (row <= 6) cell('', chars.length);
+      if (row <= 5) cell('', chars.length);
       g.fillStyle = 'rgba(0,0,0,.2)';
       for (let y = 0; y < 448; y += 4) g.fillRect(0, y, 640, 1.5);
       tex.needsUpdate = true;
@@ -157,6 +158,8 @@ export function buildCrts(scene: THREE.Object3D): Crts {
       });
     },
     update(t, dt, mains) {
+      // a tube losing power collapses to a line, then a dot
+      terms.forEach((m) => { m.tube.visible = mains > 0.015; m.tube.scale.set(clamp(mains * 4, 0.02, 1), clamp((mains - 0.1) * 1.3, 0.012, 1), 1); });
       terms.forEach((m, i) => m.screen.color.setScalar(clamp(mains * 1.15 - i * 0.04, 0, 1.15) * (0.96 + Math.sin(t * 43 + i * 2) * 0.015)));
       links.forEach((l) => {
         l.rope.update(dt);

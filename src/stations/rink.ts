@@ -1,7 +1,7 @@
 import type { App, StationImpl } from '../lab/app.ts';
 import { sfx } from '../sound.ts';
 
-export function rinkStation(app: App): StationImpl {
+export function rinkStation(app: App): StationImpl & { score(): string } {
   let card: HTMLElement | null = null, shots = 0, goals = 0;
   const say = (html: string) => { const o = card?.querySelector('[data-out]'); if (o) o.innerHTML = html; };
   const shoot = (x: number, z: number) => { if (app.rink.moving) return; sfx.puck(3); app.rink.shoot(x, z); };
@@ -30,5 +30,6 @@ export function rinkStation(app: App): StationImpl {
       app.say('Top corner. No pressure.', 'happy', 4);
     },
     leave() { card = null; },
+    score: () => (shots ? `${goals} FOR ${shots}` : 'NO SHOTS'),
   };
 }

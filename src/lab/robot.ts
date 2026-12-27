@@ -6,7 +6,7 @@ export interface Robot { group: THREE.Group; hit: THREE.Object3D; headWorld: THR
 
 /** The bench robot. Runs on its own battery, so it is the only thing awake in a blackout. */
 export function buildRobot(scene: THREE.Object3D): Robot {
-  const group = live(put(new THREE.Group(), scene, [-2.95, 0, 1.75], [0, 0.3, 0]));
+  const group = live(put(new THREE.Group(), scene, [4.75, 0, 1.5], [0, -0.2, 0]));
   const shell = mat(C.maize, 0.42), dark = mat(0x2a2530, 0.6), steel = mat(C.steel, 0.35, 0.8);
   for (const x of [-0.48, 0.48]) {
     put(rbox(0.24, 0.36, 0.98, 0.16, dark), group, [x, 0.2, 0]);
@@ -35,7 +35,7 @@ export function buildRobot(scene: THREE.Object3D): Robot {
   const s = surface(320, 192);
   const face = new THREE.MeshBasicMaterial({ map: s.tex, toneMapped: false });
   put(new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.52), face), head, [0, 0, 0.394]);
-  const glow = new THREE.PointLight(0xffc76b, 0, 7, 1.6);
+  const glow = new THREE.PointLight(0xffc76b, 0, 9, 1.5);
   put(glow, head, [0, 0.05, 1.0]);
   const hit = put(new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.2, 1.2), new THREE.MeshBasicMaterial({ visible: false })), group, [0, 1.05, 0]);
 
@@ -94,7 +94,7 @@ export function buildRobot(scene: THREE.Object3D): Robot {
       const lid = blinkAt - t < 0.12 ? 0.9 : 0;
       talking = Math.max(0, talking - dt);
       drawFace(api.mood, lid, clamp((wantYaw - yaw) * 40 + yaw * 10, -16, 16), clamp(pitch * 18, -9, 9), talking > 0 ? Math.abs(Math.sin(t * 13)) : 0);
-      glow.intensity = 1.5 + 13 * (1 - mains);
+      glow.intensity = 1.2 + 20 * (1 - mains);
       tipMat.color.setHex(C.tomato).multiplyScalar(mains > 0.5 ? 1 : 0.4 + (Math.sin(t * 6) > 0 ? 2 : 0));
     },
   };

@@ -13,7 +13,7 @@ export interface Rink {
 }
 
 export function buildRink(scene: THREE.Object3D): Rink {
-  const group = put(new THREE.Group(), scene, [7.0, 0, 0.35], [0, -0.2, 0]);
+  const group = put(new THREE.Group(), scene, [7.55, 0, -0.75], [0, -0.16, 0]);
   const wood = mat(0x8a5733, 0.55);
   put(rbox(L + 0.55, 0.3, W + 0.55, 0.1, wood), group, [0, 0.17, 0]);
   for (const x of [-1.8, 1.8]) for (const z of [-0.95, 0.95]) put(cyl(0.12, 0.1, 0.1, mat(0x26212c, 0.8)), group, [x, 0.0, z]);
@@ -72,14 +72,14 @@ export function buildRink(scene: THREE.Object3D): Rink {
     put(rbox(0.022, 0.34, 0.022, 0.008, mat(0xd3a565, 0.6)), f, [0.13, 0.17, 0.12], [0.5, 0, 0.25]);
     return f;
   };
-  figure(C.maize, -0.95, 0.42, 1.3); figure(C.maize, -0.35, -0.6, 1.7); figure(C.tomato, 0.55, 0.62, -1.4); figure(C.tomato, 0.8, -0.42, -1.8);
+  figure(C.maize, -1.2, -0.6, 1.0); figure(C.maize, -0.2, -0.5, 1.7); figure(C.tomato, 0.55, 0.62, -1.4); figure(C.tomato, 0.8, -0.42, -1.8);
   const goalie = live(figure(C.tomato, 1.5, 0, -Math.PI / 2));
   goalie.scale.set(1.1, 0.92, 1.1);
 
   const puck = live(put(cyl(0.082, 0.082, 0.05, mat(0x141216, 0.45), 24), group, [-1.1, 0.362, 0]));
   const arrow = live(put(new THREE.Mesh(new THREE.PlaneGeometry(1, 0.05), new THREE.MeshBasicMaterial({ color: C.tomato, transparent: true, opacity: 0.85, toneMapped: false })), group, [0, 0.345, 0], [-Math.PI / 2, 0, 0]));
   arrow.visible = false;
-  put(tape('Rink', 0.18, '#24365f'), group, [-1.75, 0.18, W / 2 + 0.285]);
+  put(tape('Rink', 0.18, '#24365f'), group, [0.9, 0.18, W / 2 + 0.3]);
 
   let vx = 0, vz = 0, moving = false, banks = 0, distance = 0, clock = 0;
   let speeds: number[] = [];
@@ -130,7 +130,7 @@ export function buildRink(scene: THREE.Object3D): Rink {
         const vn = vx * nx + vz * nz;
         if (vn < 0) { vx -= 1.78 * vn * nx; vz -= 1.78 * vn * nz; banks++; api.onHit(-vn); }
         // goalie and skaters are simple pegs
-        for (const [px, pz, pr] of [[goalie.position.x, goalie.position.z, 0.15], [0.55, 0.62, 0.11], [0.8, -0.42, 0.11], [-0.35, -0.6, 0.11], [-0.95, 0.42, 0.11]]) {
+        for (const [px, pz, pr] of [[goalie.position.x, goalie.position.z, 0.15], [0.55, 0.62, 0.11], [0.8, -0.42, 0.11], [-0.2, -0.5, 0.11], [-1.2, -0.6, 0.11]]) {
           const dx = x - px, dz = z - pz, d = Math.hypot(dx, dz);
           if (d < pr + 0.08 && d > 0) {
             const ux = dx / d, uz = dz / d, v = vx * ux + vz * uz;

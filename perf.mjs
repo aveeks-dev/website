@@ -2,7 +2,7 @@ import { chromium } from '@playwright/test';
 setTimeout(() => process.exit(1), 50000);
 const b = await chromium.launch({ channel: 'chromium', args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
-await p.goto('http://localhost:4391/website/?debug'); await p.waitForSelector('body.loaded'); await p.waitForTimeout(1500);
+await p.goto('http://localhost:4390/website/?debug'); await p.waitForSelector('body.loaded'); await p.waitForTimeout(1500);
 console.log(await p.evaluate(async () => {
   const L = window.lab, out = {}, gl = L.renderer.getContext();
   const px = new Uint8Array(4);

@@ -7,7 +7,7 @@ const p = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFact
 p.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log(m.type(), m.text().slice(0, 300)));
 p.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 const T=Date.now();const lap=(s)=>process.env.LAP&&console.log(s,Date.now()-T);
-await p.goto(`http://localhost:4391/website/?debug${hash ? '#' + hash : ''}`);
+await p.goto(`http://localhost:4390/website/?debug${hash ? '#' + hash : ''}`);
 await p.waitForSelector('body.loaded', { timeout: 30000 }); lap('loaded');
 await p.waitForTimeout(2300);
 if (js) { console.log(await p.evaluate(`(async()=>{${js}})()`)); await p.waitForTimeout(+wait); }

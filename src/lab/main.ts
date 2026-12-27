@@ -27,12 +27,12 @@ type View = { p: THREE.Vector3; t: THREE.Vector3; fov: number };
 const view = (p: number[], t: number[], fov: number): View => ({ p: new THREE.Vector3(...p), t: new THREE.Vector3(...t), fov });
 
 const WIDE: Record<Place, View> = {
-  home: view([0.9, 4.9, 17.0], [0.9, 3.55, -1], 34),
+  home: view([0.9, 4.9, 17.0], [0.9, 3.3, -1], 34),
   burrow: view([-1.3, 3.5, 6.6], [-3.75, 1.95, -1.9], 36),
-  tandem: view([1.0, 3.5, 6.3], [1.0, 1.0, -1.2], 38),
+  tandem: view([1.0, 4.9, 8.0], [1.0, 1.05, -1.3], 39),
   noted: view([1.5, 1.7, 4.2], [0.9, 0.7, 1.7], 34),
   termtrail: view([2.35, 5.0, 5.4], [2.35, 5.45, -3.7], 40),
-  rink: view([6.5, 5.3, 5.2], [6.95, 0.3, 0.45], 36),
+  rink: view([7.2, 5.2, 4.3], [7.5, 0.3, -0.65], 36),
 };
 const TALL: Record<Place, View> = {
   home: view([-0.6, 5.6, 17.5], [-0.6, 3.7, -1], 42),
@@ -40,7 +40,7 @@ const TALL: Record<Place, View> = {
   tandem: view([1.0, 4.4, 9.6], [1.0, 1.3, -1.2], 46),
   noted: view([1.5, 1.9, 4.8], [0.9, 0.7, 1.7], 40),
   termtrail: view([2.35, 5.0, 9.4], [2.35, 5.45, -3.7], 46),
-  rink: view([6.6, 6.6, 6.2], [6.95, 0.3, 0.45], 44),
+  rink: view([7.2, 6.4, 5.4], [7.5, 0.3, -0.65], 44),
 };
 
 export async function openLab() {
@@ -77,7 +77,7 @@ export async function openLab() {
   composer.addPass(new SMAAPass());
 
   let place: Place = 'home', w = 1, h = 1, quality = coarse ? 1 : 0;
-  const ratios = [Math.min(devicePixelRatio, 2), Math.min(devicePixelRatio, 1.5), Math.min(devicePixelRatio, 1.15), 0.85];
+  const ratios = [Math.min(devicePixelRatio, 1.75), Math.min(devicePixelRatio, 1.35), 1, 0.8];
   const tall = () => w / h < 0.85;
   const views = () => (tall() ? TALL : WIDE);
   const resize = () => {
@@ -97,7 +97,8 @@ export async function openLab() {
   const pos = views().home.p.clone(), tgt = views().home.t.clone();
   let fov = views().home.fov;
   const from = { p: pos.clone(), t: tgt.clone(), fov, x: 0, y: 0 };
-  let travel = 1, shiftX = 0, shiftY = 0;
+  let travel = 1, shiftX = 0, shiftY = 0, back = false;
+  const depart = () => { from.p.copy(pos); from.t.copy(tgt); from.fov = fov; from.x = shiftX; from.y = shiftY; travel = reducedQuery.matches ? 1 : 0; };
   const mouse = new THREE.Vector2(), par = new THREE.Vector2();
   const shiftFor = (p: Place) => {
     if (p === 'home' || p === 'noted') return [0, 0];
@@ -117,7 +118,8 @@ export async function openLab() {
   const app: App = {
     server, crts, board, glasses, rink, robot, camera,
     get reduced() { return reducedQuery.matches; },
-    place: () => place, go, setMains, mains: () => mains,
+    place: () => place, go, setMains,
+    stepBack(on) { if (back !== on) { back = on; depart(); } }, mains: () => mains,
     say(text, mood = 'ok', seconds = 5) {
       bubble.textContent = text;
       bubble.hidden = false;
@@ -139,8 +141,18 @@ export async function openLab() {
   };
 
   const burrow = burrowStation(app);
-  const stations: Record<Station, StationImpl> = { burrow, tandem: tandemStation(app), noted: notedStation(app), termtrail: termtrailStation(app), rink: rinkStation(app) };
+  const rinkS = rinkStation(app), rinkScore = () => rinkS.score();
+  const stations: Record<Station, StationImpl> = { burrow, tandem: tandemStation(app), noted: notedStation(app), termtrail: termtrailStation(app), rink: rinkS };
 
+  // At rest, the departure board reports on everything else on the bench.
+  const homeBoard = () => board.set([
+    'EXHIBIT   KIND     STATUS',
+    `BURROW    DATABASE ${server.plugged ? 'PLUGGED IN' : 'IN THE DARK'}`,
+    `TANDEM    EDITOR   ${crts.links.some((l) => l.cut) ? 'UNPLUGGED' : 'IN SYNC'}`,
+    'NOTED     GLASSES  WATCHING',
+    'TERMTRAIL PLANNER  ON TIME',
+    `RINK      HOCKEY   ${rinkScore()}`,
+  ]);
   const HOME_LINES = ['Welcome. Touch everything except the plug.', 'He says that one’s “for science.”', 'I run on batteries. You’ll see why.', 'The board on the wall is real class data.', 'You can type on those screens, you know.'];
   let homeLine = 0, idleAt = 0;
 
@@ -150,14 +162,14 @@ export async function openLab() {
     if (old !== 'home') stations[old].leave();
     place = p;
     document.body.dataset.at = p;
-    from.p.copy(pos); from.t.copy(tgt); from.fov = fov; from.x = shiftX; from.y = shiftY;
-    travel = reducedQuery.matches ? 1 : 0;
+    depart();
     document.querySelectorAll('#bench button').forEach((b) => b.toggleAttribute('aria-current', (b as HTMLElement).dataset.go === p));
     document.querySelector('#bench [aria-current]')?.setAttribute('aria-current', 'true');
     if (push) history.pushState(null, '', p === 'home' ? location.pathname + location.search : `#${p}`);
     bubble.hidden = true;
     if (p === 'home') {
       cardEl.hidden = true;
+      homeBoard();
       robot.mood = 'ok';
       idleAt = performance.now() + 4000;
       document.querySelector<HTMLElement>(`#bench [data-go=${old}]`)?.focus({ preventScroll: true });
@@ -259,19 +271,20 @@ export async function openLab() {
       if (i < 0) { mains = k.at(-1)![1]; mainsAnim = null; a.done(); }
       else { i = Math.max(1, i); mains = k[i - 1][1] + (k[i][1] - k[i - 1][1]) * clamp((a.t - k[i - 1][0]) / (k[i][0] - k[i - 1][0]), 0, 1); }
     }
-    scene.environmentIntensity = 0.03 + 0.13 * mains;
+    scene.environmentIntensity = 0.012 + 0.148 * mains;
     // camera
     travel = Math.min(1, travel + dt / 1.35);
-    const goal = views()[place], [gx, gy] = shiftFor(place), e = ease(travel);
+    const spot: Place = back ? 'home' : place;
+    const goal = views()[spot], [gx, gy] = shiftFor(spot), e = ease(travel);
     pos.lerpVectors(from.p, goal.p, e); tgt.lerpVectors(from.t, goal.t, e);
     fov = from.fov + (goal.fov - from.fov) * e;
     shiftX = from.x + (gx - from.x) * e; shiftY = from.y + (gy - from.y) * e;
     par.x = damp(par.x, reducedQuery.matches ? 0 : mouse.x, 3, dt);
     par.y = damp(par.y, reducedQuery.matches ? 0 : mouse.y, 3, dt);
-    const amt = place === 'home' ? 1 : 0.35;
+    const amt = spot === 'home' ? 1 : 0.35;
     camera.position.set(pos.x + par.x * 0.9 * amt, pos.y + par.y * 0.45 * amt, pos.z);
     // fit the bench on wide and narrow windows alike
-    const fit = place === 'home' && !tall() ? clamp(1.62 / (w / h), 1, 1.5) : 1;
+    const fit = spot === 'home' && !tall() ? clamp(1.62 / (w / h), 1, 1.5) : 1;
     camera.fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * fit));
     camera.lookAt(tgt);
     camera.setViewOffset(w, h, shiftX, shiftY, w, h);
@@ -310,6 +323,7 @@ export async function openLab() {
   run();
   requestAnimationFrame(() => requestAnimationFrame(() => {
     canvas.classList.add('ready');
+    homeBoard();
     document.body.classList.add('loaded');
     if (isStation(first)) { place = 'home'; go(first, false); } else idleAt = performance.now() + 2600;
   }));

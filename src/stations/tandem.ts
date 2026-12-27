@@ -75,6 +75,7 @@ export function tandemStation(app: App): StationImpl {
       <p style="margin-bottom:5px"><b>Unplug</b></p><div class="segs" data-cables></div>
       <div class="row"><button type="button" class="btn" data-play>Make a mess for me</button><button type="button" class="btn plain" data-fix>Reconnect</button></div>
       <div data-out aria-live="polite"></div>
+      <small>Each color is the person who typed it. Dots on the cables are real messages.</small>
       <div class="links"><a href="https://tandem-seven-gilt.vercel.app">Full simulator</a><a href="https://github.com/aveeks-dev/tandem">Source</a><a href="./engineering/tandem/">How it works</a></div>`);
     card.addEventListener('click', onClick);
     refresh();

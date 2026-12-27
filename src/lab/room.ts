@@ -126,7 +126,7 @@ export function buildRoom(scene: THREE.Scene): Room {
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
     lamp.add(m);
   };
-  const j0 = new THREE.Vector3(0, 0.15, 0), j1 = new THREE.Vector3(-0.7, 3.0, 0), j2 = new THREE.Vector3(1.45, 5.15, 0.75);
+  const j0 = new THREE.Vector3(0, 0.15, 0), j1 = new THREE.Vector3(-0.8, 2.5, 0), j2 = new THREE.Vector3(1.05, 4.0, 0.75);
   arm(j0, j1); arm(j1, j2);
   put(ball(0.13, brass), lamp, [j1.x, j1.y, j1.z]);
   const head = put(new THREE.Group(), lamp, [j2.x, j2.y, j2.z], [0.35, 0, 0.42]);
@@ -138,7 +138,7 @@ export function buildRoom(scene: THREE.Scene): Room {
   const lampHit = put(new THREE.Mesh(new THREE.SphereGeometry(0.95, 10, 8), new THREE.MeshBasicMaterial({ visible: false })), head);
 
   // shelf of small honest things on the left
-  const hook = put(new THREE.Group(), group, [4.9, 3.1, -3.6]);
+  const hook = put(new THREE.Group(), group, [5.9, 2.5, -3.6]);
   put(rbox(2.4, 0.14, 0.9, 0.03, deskMat), hook);
   [[0.24, 1.2, C.navy], [0.3, 1.0, C.tomato], [0.2, 1.3, C.sage], [0.26, 1.1, C.maize]].forEach(([w, h, c], i) => put(rbox(w, h, 0.7, 0.02, mat(c, 0.8)), hook, [-0.9 + i * 0.32, h / 2 + 0.07, 0]));
 
@@ -151,7 +151,7 @@ export function buildRoom(scene: THREE.Scene): Room {
   stick.visible = false;
 
   // mug
-  const mug = put(new THREE.Group(), group, [4.35, 0, 2.75], [0, -0.7, 0]);
+  const mug = put(new THREE.Group(), group, [-3.5, 0, 1.9], [0, -2.4, 0]);
   const glaze = mat(C.navy, 0.28);
   mug.add(lathe([[0, 0], [0.36, 0], [0.4, 0.05], [0.4, 0.86], [0.37, 0.88], [0.34, 0.86], [0.34, 0.1], [0, 0.1]], glaze));
   const handle = put(new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.06, 12, 28, Math.PI), glaze), mug, [0.4, 0.46, 0], [0, 0, -Math.PI / 2]);
@@ -170,7 +170,7 @@ export function buildRoom(scene: THREE.Scene): Room {
   put(cyl(0.035, 0.035, 0.9, mat(C.steel, 0.3, 0.9), 10), driver, [0, 0.75, 0]);
 
   // wall notes
-  put(sticky(['summer 2027', 'internship:', 'yes please'], '#ffd95c', 0.92, 42), group, [-1.3, 2.75, -3.97], [0, 0, 0.05]);
+  put(sticky(['summer 2027', 'internship:', 'yes please'], '#ffd95c', 0.92, 42), group, [9.4, 2.35, -3.97], [0, 0, -0.06]);
   void tape;
 
   // lights
@@ -192,7 +192,7 @@ export function buildRoom(scene: THREE.Scene): Room {
   key.shadow.camera.far = 26;
   scene.add(key, key.target);
   const pool = new THREE.PointLight(0xffb566, 0, 11, 1.5);
-  pool.position.set(-5.85, 4.55, -0.85);
+  pool.position.set(-6.1, 3.7, -0.85);
   scene.add(pool);
 
   let on = true, level = 1;
@@ -204,10 +204,10 @@ export function buildRoom(scene: THREE.Scene): Room {
       level += ((on ? 1 : 0) - level) * clamp(dt * 14, 0, 1);
       const p = level * mains;
       key.intensity = 95 * p + 14 * mains;
-      pool.intensity = 15 * p;
+      pool.intensity = 10 * p;
       bulbMat.color.setRGB(0.12 + 1.5 * p, 0.1 + 1.12 * p, 0.09 + 0.62 * p);
-      hemi.intensity = 0.3 + 0.22 * mains;
-      moon.intensity = 0.75 - 0.2 * mains;
+      hemi.intensity = 0.1 + 0.42 * mains;
+      moon.intensity = 0.62 - 0.07 * mains;
       bulb.scale.setScalar(1);
       const a = snowGeo.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < N; i++) {

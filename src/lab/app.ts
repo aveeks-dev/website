@@ -18,6 +18,8 @@ export interface App {
   say(text: string, mood?: Mood, seconds?: number): void;
   setMains(on: boolean): Promise<void>;
   mains(): number;
+  /** Step back to see the whole room, without leaving the station. */
+  stepBack(on: boolean): void;
   card(html: string): HTMLElement;
   sleep(ms: number): Promise<void>;
 }

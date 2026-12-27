@@ -45,16 +45,16 @@ export function buildServer(scene: THREE.Object3D): Server {
   put(cyl(0.11, 0.11, 0.08, mat(C.tomato, 0.3)), group, [0.85, 0.48, 1.31], [Math.PI / 2, 0, 0]);
   // top: a handle and vents, plus its name
   for (let i = 0; i < 9; i++) put(rbox(0.07, 0.02, 1.5, 0.01, dark), group, [-0.6 + i * 0.15, 3.625, 0]);
-  put(tape('Burrow', 0.23), group, [-0.55, 3.28, 1.3], [0, 0, 0.015]);
+  put(tape('Burrow', 0.23), group, [-0.5, 3.33, 1.35], [0, 0, 0.015]);
 
   // wall outlet + plug
-  const outlet = put(new THREE.Group(), scene, [-2.62, 2.0, -3.97]);
+  const outlet = put(new THREE.Group(), scene, [-2.2, 3.25, -3.97]);
   put(rbox(0.95, 0.95, 0.09, 0.06, mat(0xf4ecd8, 0.4)), outlet);
   put(cyl(0.34, 0.34, 0.04, mat(0xd9ceb4, 0.5)), outlet, [0, 0, 0.05], [Math.PI / 2, 0, 0]);
   const hole = mat(0x120e12, 1);
   put(cyl(0.045, 0.045, 0.03, hole, 12), outlet, [-0.12, 0, 0.075], [Math.PI / 2, 0, 0]);
   put(cyl(0.045, 0.045, 0.03, hole, 12), outlet, [0.12, 0, 0.075], [Math.PI / 2, 0, 0]);
-  put(tape('Do not unplug', 0.21, '#1f1a24'), scene, [-2.62, 2.78, -3.98], [0, 0, -0.03]);
+  put(tape('Do not unplug', 0.21, '#1f1a24'), scene, [-2.2, 4.0, -3.98], [0, 0, -0.03]);
 
   const red = new THREE.MeshStandardMaterial({ color: C.tomato, roughness: 0.32, emissive: C.tomato, emissiveIntensity: 0 });
   const plug = live(new THREE.Group());
@@ -67,9 +67,9 @@ export function buildServer(scene: THREE.Object3D): Server {
   put(cyl(0.035, 0.035, 0.3, prong, 10), plug, [0.12, 0, -0.06], [Math.PI / 2, 0, 0]);
   const plugHit = put(new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 10), new THREE.MeshBasicMaterial({ visible: false })), plug, [0, 0, 0.35]);
 
-  const home = new THREE.Vector3(-2.62, 2.0, -3.9);
+  const home = new THREE.Vector3(-2.2, 3.25, -3.9);
   const tail = new THREE.Vector3(0, 0, 0.88);
-  const rope = new Rope(new THREE.Vector3(-4.0, 0.5, -2.95), home.clone().add(tail), 4.4, 0.062, mat(0x7c1f12, 0.55), 26, 0.07);
+  const rope = new Rope(new THREE.Vector3(-4.0, 0.5, -2.95), home.clone().add(tail), 5.4, 0.066, mat(0x7c1f12, 0.55), 26, 0.07);
   scene.add(live(rope.mesh));
   const hit = put(new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.8, 2.7), new THREE.MeshBasicMaterial({ visible: false })), group, [0, 1.9, 0]);
 
