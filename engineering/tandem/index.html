@@ -39,5 +39,5 @@
 <section><h2>Test the network</h2><div class="comparison"><div><strong>2,000</strong><small>Random network scenarios</small></div><div><strong>40%</strong><small>Configured packet-loss ceiling</small></div></div><p>The convergence test exercises loss, duplication, reordering, and partitions, then checks agreement after recovery. These are simulated transport conditions.</p><p><a href="https://github.com/aveeks-dev/tandem/blob/main/test/doc.test.ts">Read the convergence tests ↗</a></p></section>
 <section><h2>Reproduce locally</h2><pre><code>npm ci
 npm test
-npm run dev</code></pre><p>The transport is simulated, and deleted characters remain in each replica as tombstones.</p></section>
+npm run dev</code></pre><p>The main simulator models transport in one tab. To see the same document engine exchange real messages, <a href="https://tandem-seven-gilt.vercel.app/#tabs">open the tab experiment</a>. Disconnect one tab, edit both copies, reconnect and expand “Compare version counters.” Each row shows how many operations from one author reached each tab. Closing all copies discards the document.</p></section>
 </main><footer>AVEEK <a href="../burrow/">Read the Burrow case study →</a></footer></html>

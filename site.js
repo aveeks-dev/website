@@ -120,6 +120,9 @@ const members = document.querySelector('#members');
 function updateCost() {
   const [last, loans, pages] = samples[members.valueAsNumber];
   const delta = pages - 436;
+  const run = document.querySelector('#run-range');
+  run.href = 'https://aveeks-dev.github.io/burrow/?members=1-' + last + '#index-experiment';
+  run.textContent = (last === 1 ? 'Run member 1' : 'Run members 1–' + last) + ' in Burrow ↗';
   members.setAttribute('aria-valuetext',last === 1 ? 'One member' : 'Members 1 to ' + last);
   document.querySelector('#range-label').textContent = last === 1 ? '1 only' : '1–' + last;
   document.querySelector('#index-pages').textContent = pages + ' pages';

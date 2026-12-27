@@ -29,7 +29,7 @@
 <h2>When the scan wins</h2>
 <p>In a separate browser experiment, I loaded the same 25,000 loans into two databases. Only one has an index on member ID. Looking up member 42 touches 40 distinct pages with the index and 436 without it.</p>
 <p>Widen the range to all 900 members. The scan still touches 436 pages. The indexed query now touches 695 because it reads the index and visits the table for the loan dates. These counts measure distinct pages, so they can’t tell us how much faster a query runs on disk.</p>
-<p><a href="https://aveeks-dev.github.io/burrow/#index-experiment">Run the comparison</a> and select the last bar. The worker checks that both plans agree on loan count and earliest and latest dates.</p>
+<p><a href="https://aveeks-dev.github.io/burrow/?members=1-900#index-experiment">Run the 900-member comparison</a> or <a href="https://aveeks-dev.github.io/burrow/?members=42-42#index-experiment">try member 42</a>. The worker checks that both plans agree on loan count and earliest and latest dates.</p>
 </section>
 <section><h2>Reproduce locally</h2><pre><code>cargo test --release
 cargo run --release --example bench
