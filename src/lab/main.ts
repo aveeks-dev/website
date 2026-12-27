@@ -49,6 +49,8 @@ export async function openLab() {
   const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
   const coarse = matchMedia('(pointer: coarse)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  // asking for link errors forces the page to wait on the GPU; only worth it while developing
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -321,6 +323,12 @@ export async function openLab() {
   }
   const run = () => { if (!running && !document.hidden) { running = true; requestAnimationFrame(frame); } };
   document.addEventListener('visibilitychange', run);
+
+  // Let the GPU build its programs in the background, so the page stays usable meanwhile.
+  renderer.setRenderTarget((ao as any).beautyRenderTarget ?? null);
+  const warm = renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null);
+  await Promise.race([warm, new Promise((r) => setTimeout(r, 6000))]);
 
   if (tall()) robot.group.position.set(-1.9, 0, 2.75);
   const first = location.hash.slice(1);

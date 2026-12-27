@@ -27,8 +27,13 @@ function shadow(m: THREE.Mesh) {
   m.receiveShadow = true;
   return m;
 }
+const boxes = new Map<string, THREE.BufferGeometry>();
 export function rbox(w: number, h: number, d: number, r: number, m: THREE.Material): THREE.Mesh {
-  return shadow(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), m));
+  // three keyboards' worth of identical keycaps: build each shape once
+  const key = `${w},${h},${d},${r}`;
+  let g = boxes.get(key);
+  if (!g) boxes.set(key, (g = new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01))));
+  return shadow(new THREE.Mesh(g, m));
 }
 export function cyl(rt: number, rb: number, h: number, m: THREE.Material, seg = 32): THREE.Mesh {
   return shadow(new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m));

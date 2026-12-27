@@ -15,11 +15,12 @@ export function tandemStation(app: App): StationImpl {
   // One hidden field catches typing, so phones get a keyboard and screen readers get a label.
   const field = document.createElement('input');
   field.className = 'ghost';
+  field.hidden = true; // only reachable while the visitor is at the terminals
   field.autocapitalize = 'off';
   field.autocomplete = 'off';
   field.spellcheck = false;
   field.setAttribute('aria-label', 'Type on the middle screen');
-  document.body.append(field);
+  document.querySelector('main')!.append(field);
   field.value = '  ';
 
   const type = (i: number, s: string) => {
@@ -139,12 +140,13 @@ export function tandemStation(app: App): StationImpl {
 
   return {
     enter() {
+      field.hidden = false;
       show();
       if (!typed) app.say('Same document on all three. Watch the cables when you type.', 'ok', 6);
       if (matchMedia('(pointer: fine)').matches) select(active);
       dirty = true;
     },
-    leave() { playing = 0; field.blur(); dirty = true; },
+    leave() { playing = 0; field.blur(); field.hidden = true; dirty = true; },
     pick(id) {
       if (playing) return true;
       if (id.startsWith('term')) select(+id[4]);

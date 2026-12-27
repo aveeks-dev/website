@@ -79,7 +79,7 @@ export function buildRink(scene: THREE.Object3D): Rink {
   const puck = live(put(cyl(0.082, 0.082, 0.05, mat(0x141216, 0.45), 24), group, [-1.1, 0.362, 0]));
   const arrow = live(put(new THREE.Mesh(new THREE.PlaneGeometry(1, 0.05), new THREE.MeshBasicMaterial({ color: C.tomato, transparent: true, opacity: 0.85, toneMapped: false })), group, [0, 0.345, 0], [-Math.PI / 2, 0, 0]));
   arrow.visible = false;
-  put(tape('Rink', 0.18, '#24365f'), group, [0.9, 0.18, W / 2 + 0.3]);
+  put(tape('Rink', 0.15, '#24365f'), group, [0.9, 0.155, W / 2 + 0.32]);
 
   let vx = 0, vz = 0, moving = false, banks = 0, distance = 0, clock = 0;
   let speeds: number[] = [];
