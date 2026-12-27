@@ -2,15 +2,22 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Tandem’s collaborative text engine and its reproducible convergence tests.">
 <title>Tandem — Engineering notes by Aveek Sarkar</title><link rel="preload" href="../../fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../style.css?v=2"><link rel="stylesheet" href="../notes.css?v=2">
+<link rel="stylesheet" href="../../style.css?v=2"><link rel="stylesheet" href="../notes.css?v=3">
 <a class="skip" href="#content">Skip to notes</a>
 <header><a class="brand" href="../../"><i></i> AVEEK</a><nav aria-label="Main"><a href="../../#engineering">Engineering</a><a href="../../#projects">Projects</a></nav></header>
 <main class="note-page" id="content">
 <div class="note-hero"><p class="eyebrow">TYPESCRIPT · CRDT · NETWORK SIMULATION</p><h1>Tandem</h1><p class="intro">Three people each delete the same letter offline. All six delivery orders can agree on a result that nobody intended.</p><div class="note-actions"><a class="button" href="https://tandem-seven-gilt.vercel.app/">Open the network simulator ↗</a><a href="https://github.com/aveeks-dev/tandem">Source code ↗</a></div></div>
-<section class="evidence">
-<h2>How one deletion became three</h2>
-<p>Alice, Bob and Carol each see <code>abcde</code> and delete <code>b</code>. A fourth copy receives their edits in sequence. Watch what happens to the second character.</p>
-<table>
+<section class="evidence" id="orders">
+<h2>Which letters disappear?</h2>
+<p>Everyone starts with <code>abcde</code>. Alice, Bob and Carol each delete <code>b</code> offline. If Alice’s edit arrives first and Bob’s second, Bob’s instruction to delete the second character now points at <code>c</code>.</p>
+<div id="controls" hidden>
+<p>In 20 of 1,331 cases, all six delivery orders agree by position. Pick a case and change the order. Look for a deletion that hits the wrong letter.</p>
+<div class="selectors">
+<label>Edits by Alice, Bob and Carol<select id="edits"></select></label>
+<label>Delivery order<select id="order"></select></label>
+</div>
+</div>
+<table id="deliveries">
 <caption>Document after each delivery</caption>
 <thead><tr><th>Delivered</th><th>By position</th><th>By ID</th></tr></thead>
 <tbody>
@@ -18,8 +25,9 @@
 <tr><th scope="row">Bob</th><td>ade</td><td>acde</td></tr>
 <tr><th scope="row">Carol</th><td>ae</td><td>acde</td></tr>
 </tbody></table>
-<p>The second position moves on to <code>c</code>, then <code>d</code>. Tandem keeps the ID of the deleted <code>b</code>, so repeated deletions leave the remaining letters alone.</p>
-<a href="https://tandem-seven-gilt.vercel.app/#orders/custom/3/1-1-1">Replay this deletion ↗</a>
+<p id="explanation" role="status">The second position moves on to <code>c</code>, then <code>d</code>. Tandem keeps the ID of the deleted <code>b</code>, so repeated deletions leave the remaining letters alone.</p>
+<a id="replay" href="https://tandem-seven-gilt.vercel.app/#orders/custom/3/1-1-1">Replay this deletion ↗</a>
+<p id="provenance" hidden>Bookmark this page to save the case and delivery order. These snapshots come from <a href="https://github.com/aveeks-dev/website/blob/main/engineering/tandem/generate.mjs">running both editors</a> on every edit combination. The replay opens the same three edits in Tandem.</p>
 </section>
 <section><h2>What convergence misses</h2>
 <p>Each author can delete one of five letters or insert a new one at six boundaries. I ran all 1,331 combinations in six delivery orders each. Tandem produced one result per combination. The position-based editor had three distinct patterns.</p>
@@ -41,4 +49,4 @@
 <section><h2>Reproduce locally</h2><pre><code>npm ci
 npm test
 npm run dev</code></pre><p>The main simulator models transport in one tab. To see the same document engine exchange real messages, <a href="https://tandem-seven-gilt.vercel.app/#tabs">open the tab experiment</a>. Disconnect one tab, edit both copies, reconnect and expand “Compare version counters.” Each row shows how many operations from one author reached each tab. Closing all copies discards the document.</p></section>
-</main><footer>AVEEK <a href="../burrow/">Read the Burrow case study →</a></footer></html>
+</main><footer>AVEEK <a href="../burrow/">Read the Burrow case study →</a></footer><script type="module" src="explore.js"></script></html>

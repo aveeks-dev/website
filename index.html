@@ -142,7 +142,7 @@
 <p>A collaborative text editor with a network you can partition. Replicas exchange missing operations when the connection heals.</p>
 <div class="comparison"><div><strong>2,000</strong><small>Random network scenarios</small></div><div><strong>40%</strong><small>Simulated packet loss ceiling</small></div></div>
 <p class="case-caption">The <a href="https://github.com/aveeks-dev/tandem/tree/main/test">test suite</a> also simulates duplicate packets, reordering, and partitions.</p>
-<h3>How do replicas agree?</h3><p>Each character has a stable ID. A deterministic tree walk orders concurrent inserts, and version vectors let replicas ask for operations they missed.</p>
+<h3>Can all six orders agree and still lose a letter?</h3><p>Alice and Bob both delete the same character. Deleting by position can erase its neighbor too. <a href="./engineering/tandem/?edits=1-1-10&amp;order=0#orders">Follow Bob’s deletion</a> and compare it with Tandem’s stable IDs.</p>
 <div class="case-links"><a href="./engineering/tandem/">Read the Tandem case study →</a><a href="https://tandem-seven-gilt.vercel.app/#tabs">Test a lost edit ↗</a></div></div></details>
 </div></section>
 <section class="section about" id="about"><div><p class="eyebrow">ABOUT ME</p><h2>Beyond the code</h2></div><div><p>At Wolverine Sports Analytics, I’ve worked with Northville’s varsity hockey team to compare wearable data with game film. My favorite part is sitting down with the coaches to talk through what we found.</p><p>I’m based in Ann Arbor, Michigan.</p><a href="mailto:aveeks@umich.edu">aveeks@umich.edu</a> · <a href="https://github.com/aveeks-dev">Find me on GitHub ↗</a></div></section>

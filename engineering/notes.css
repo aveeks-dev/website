@@ -36,3 +36,33 @@
  .note-page{padding-top:24px}
  .note-page .intro{font-size:1rem}
 }
+
+.selectors {
+  max-width: 660px;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 12px;
+}
+.selectors label { min-width: 0; color: var(--muted); font-size: .9rem; }
+.selectors select {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  padding: 10px 6px;
+  font: 1rem 'Space Grotesk', sans-serif;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid #70828f;
+  border-radius: 6px;
+}
+.selectors select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#deliveries { table-layout: fixed; }
+#deliveries th, #deliveries td { vertical-align: top; }
+#deliveries small { display: block; font: .85rem/1.5 'Space Grotesk',sans-serif; color:var(--muted); }
+#deliveries .shifted { color: #ffbf88; font-weight: 650; }
+#deliveries tbody tr:last-child { background: #20302d; }
+#provenance { font-size: .86rem; }
+@media(max-width: 680px) {
+  .selectors { grid-template-columns: 1fr; }
+  #deliveries small { font-size: .8rem; }
+}
