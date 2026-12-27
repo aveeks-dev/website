@@ -9,7 +9,7 @@ export function buildGlasses(scene: THREE.Object3D): Glasses {
   put(rbox(2.5, 0.2, 1.75, 0.05, mat(0xf3ead6, 0.9)), book, [0.02, 0.12, 0]);
   put(rbox(2.6, 0.05, 1.85, 0.02, mat(C.navy, 0.7)), book, [0, 0.025, 0]);
   put(rbox(2.6, 0.05, 1.85, 0.02, mat(C.navy, 0.7)), book, [0, 0.235, 0]);
-  put(tape('Noted', 0.2, '#b8860b'), book, [-0.75, 0.268, 0.68], [-Math.PI / 2, 0, 0]);
+  put(tape('Noted', 0.2, '#b8860b'), book, [-0.75, 0.276, 0.68], [-Math.PI / 2, 0, 0]);
   const group = put(new THREE.Group(), book, [0.1, 0.62, -0.1], [-0.1, 0, 0]);
   const frame = new THREE.MeshStandardMaterial({ color: 0x1c1920, roughness: 0.22 });
   const lensShape = (w: number, h: number, r: number) => {

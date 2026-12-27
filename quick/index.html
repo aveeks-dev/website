@@ -1,1 +1,85 @@
-<!doctype html><html lang="en"><title>x</title><body>placeholder</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aveek Sarkar in 60 seconds</title>
+<meta name="description" content="Aveek Sarkar, computer science at the University of Michigan. Four projects, what I did on each, and how to check it. Looking for a summer 2027 software engineering internship.">
+<meta property="og:title" content="Aveek Sarkar in 60 seconds">
+<meta property="og:image" content="https://aveeks-dev.github.io/website/share.jpg">
+<meta name="theme-color" content="#f7edd8">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/quick.css">
+</head>
+<body>
+<a class="skip" href="#work">Skip to projects</a>
+<header>
+  <a class="tape" href="../">Aveek Sarkar</a>
+  <a href="../">Back to the workbench</a>
+</header>
+<main>
+  <section class="intro">
+    <h1>I build software, then try to break it.</h1>
+    <p>I’m Aveek, a computer science student at the University of Michigan, graduating in April 2028. I’m looking for a <strong>software engineering internship for summer 2027</strong>.</p>
+    <p class="contact"><a class="btn" href="mailto:aveeks@umich.edu">aveeks@umich.edu</a><a href="https://github.com/aveeks-dev">GitHub</a><a href="https://www.linkedin.com/in/aveek-sarkar-44b3b7311">LinkedIn</a></p>
+  </section>
+
+  <section id="work" aria-label="Projects">
+    <article>
+      <img src="/bench/burrow.jpg" width="1200" height="800" alt="A cream database cabinet beside a red plug and a label reading Do not unplug">
+      <div>
+        <h2>Burrow</h2>
+        <p class="what">A relational database from scratch, in Rust, with no dependencies.</p>
+        <p>It has B+tree storage, a SQL planner and a write-ahead log that survives power loss. The tests kill the power mid-write in 400 random workloads, then check that nothing it promised to keep is missing.</p>
+        <p class="proof"><b>2,997 → 109</b> pages read to find one user’s events in 200,000 rows, once I added an index.</p>
+        <p class="links"><a href="https://aveeks-dev.github.io/burrow/">Run SQL in your browser</a><a href="https://github.com/aveeks-dev/burrow">Source</a><a href="../engineering/burrow/">How it works</a></p>
+      </div>
+    </article>
+    <article>
+      <img src="/bench/tandem.jpg" width="1200" height="800" loading="lazy" alt="Three small terminals joined by cables, each showing the same sentence">
+      <div>
+        <h2>Tandem</h2>
+        <p class="what">A text editor that lets people disagree offline and still end up with the same document.</p>
+        <p>Every character has its own ID, so edits can arrive late, twice or out of order. I built the merge algorithm, a compact history format and a network simulator to torture it with.</p>
+        <p class="proof"><b>2,000</b> random networks per test run, with up to 40% of messages lost. Every copy has to match at the end.</p>
+        <p class="links"><a href="https://tandem-seven-gilt.vercel.app">Break the network</a><a href="https://github.com/aveeks-dev/tandem">Source</a><a href="../engineering/tandem/">How it works</a></p>
+      </div>
+    </article>
+    <article>
+      <img src="/bench/termtrail.jpg" width="1200" height="800" loading="lazy" alt="A split-flap departure board listing classes and times">
+      <div>
+        <h2>Termtrail</h2>
+        <p class="what">A degree planner for University of Michigan students.</p>
+        <p>It covers 160 programs, lays out four years, and builds weekly schedules from the Registrar’s real sections. It even checks whether you can get between campuses in time. Built with Next.js and TypeScript.</p>
+        <p class="proof"><b>119,946</b> conflict-free schedules found for one set of four courses.</p>
+        <p class="links"><a href="https://backpacker-ec1u.vercel.app">Plan a term</a><a href="https://github.com/aveeks-dev/backpacker">Source</a></p>
+      </div>
+    </article>
+    <article>
+      <img src="/bench/noted.jpg" width="1200" height="800" loading="lazy" alt="Black smart glasses resting on a navy notebook">
+      <div>
+        <h2>Noted</h2>
+        <p class="what">Searchable lectures from smart glasses. A team project from MHacks 2025.</p>
+        <p>My part was the React dashboard, where students upload a recording, search the transcript and check each AI answer against what was actually said.</p>
+        <p class="links"><a href="../noted/">See the case study</a><a href="https://devpost.com/software/noted-j96sqv">MHacks entry</a><a href="https://github.com/Movenanter/Noted">Team source</a></p>
+      </div>
+    </article>
+  </section>
+
+  <section class="about" id="about">
+    <div>
+      <h2>Away from the bench</h2>
+      <p><strong>Wolverine Sports Analytics, team manager.</strong> I led a team that compared Northville varsity hockey’s wearable data with game film. My favorite part was sitting down with the coaches to talk through what we found.</p>
+      <p><strong>Northville High School Robotics, four seasons.</strong> I programmed competition robots in Java and Python and wired their control systems.</p>
+    </div>
+    <div>
+      <h2>What I work with</h2>
+      <p><strong>Languages:</strong> TypeScript, Python, Rust, C++, Java, SQL</p>
+      <p><strong>Tools:</strong> React, Next.js, Node.js, FastAPI, WebAssembly, WebSockets, GitHub Actions</p>
+      <p><strong>Classes:</strong> data structures and algorithms, computer organization, math for machine learning, discrete math</p>
+    </div>
+  </section>
+</main>
+<footer><p>There’s more in the <a href="../archive/">drawer of smaller projects</a>. Or go <a href="../#burrow">pull the plug</a>.</p></footer>
+</body>
+</html>

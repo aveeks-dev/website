@@ -170,7 +170,7 @@ export function buildRoom(scene: THREE.Scene): Room {
   put(cyl(0.035, 0.035, 0.9, mat(C.steel, 0.3, 0.9), 10), driver, [0, 0.75, 0]);
 
   // wall notes
-  put(sticky(['summer 2027', 'internship:', 'yes please'], '#ffd95c', 0.92, 42), group, [9.4, 2.35, -3.97], [0, 0, -0.06]);
+  put(sticky(['summer 2027', 'internship:', 'yes please'], '#ffd95c', 0.95, 37), group, [9.4, 2.35, -3.97], [0, 0, -0.06]);
   void tape;
 
   // lights

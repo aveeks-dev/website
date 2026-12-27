@@ -1,1 +1,38 @@
-<!doctype html><html lang="en"><title>x</title><body>placeholder</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The drawer · Aveek Sarkar</title>
+<meta name="description" content="Smaller projects and experiments by Aveek Sarkar.">
+<meta name="theme-color" content="#f7edd8">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/quick.css">
+<style>
+.drawer{list-style:none;margin:0 0 70px;padding:0}
+.drawer li{display:grid;grid-template-columns:minmax(210px,.8fr) 2fr auto;gap:6px 30px;padding:19px 12px;margin:0 -12px;border-top:2px dashed #d4c39c;align-items:baseline;scroll-margin:30px}
+.drawer li:target{background:#ffc72e66;border-radius:10px}
+.drawer h2{font-size:21px;letter-spacing:-.015em;line-height:1.2;margin:0}
+.drawer p{margin:0}
+.intro{padding-bottom:36px}
+@media(max-width:760px){.drawer li{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a class="tape" href="../">Aveek Sarkar</a><a href="../quick/">60-second version</a></header>
+<main>
+<section class="intro"><h1>The drawer.</h1><p>Smaller things I made to answer one question each. The big ones are on the <a href="../">workbench</a>.</p></section>
+<ul class="drawer">
+<li id="shot-signal"><h2>Basketball shot analysis</h2><p>Is a scoring gap about which shots you take, or making them? Uses simulated possessions.</p><p class="links"><a href="../shot-signal/">Open</a><a href="https://github.com/aveeks-dev/shot-signal">Source</a></p></li>
+<li id="road-game"><h2>Basketball road trip</h2><p>How much worse is the obvious route than the best one? An exact solver against the greedy one.</p><p class="links"><a href="../road-game/">Open</a><a href="https://github.com/aveeks-dev/road-game">Source</a></p></li>
+<li id="replay-review"><h2>Play-by-play repair</h2><p>If a game feed is missing events, what must have happened in between?</p><p class="links"><a href="../replay-review/">Open</a><a href="https://github.com/aveeks-dev/replay-review">Source</a></p></li>
+<li id="diamondscout"><h2>MLB pitcher matchups</h2><p>How much do rankings depend on the weights you pick? Move them and see.</p><p class="links"><a href="../diamond-scout/">Open</a><a href="https://github.com/aveeks-dev/diamondscout">Source</a></p></li>
+<li id="neural-net-from-scratch"><h2>Handwritten digits</h2><p>A neural network in plain NumPy, with every gradient worked out by hand. Draw a number and watch it guess.</p><p class="links"><a href="../digit-lab/">Open</a><a href="https://github.com/aveeks-dev/neural-net-from-scratch">Source</a></p></li>
+<li id="trace-diff"><h2>Test run comparison</h2><p>Two test runs with slightly different clocks. Which readings really changed?</p><p class="links"><a href="../trace-diff/">Open</a><a href="https://github.com/aveeks-dev/website/tree/main/trace-diff">Source</a></p></li>
+<li id="road-review"><h2>Road inspection review</h2><p>Correct a model’s predictions on simulated road images and keep a record of why.</p><p class="links"><a href="../road-review/">Open</a><a href="https://github.com/aveeks-dev/website/tree/main/road-review">Source</a></p></li>
+<li id="catalog-check"><h2>Product data validator</h2><p>Two fictional suppliers disagree about the same products. Sort it out.</p><p class="links"><a href="../catalog-check/">Open</a><a href="https://github.com/aveeks-dev/website/tree/main/catalog-check">Source</a></p></li>
+<li id="bulletly"><h2>Résumé bullet checker</h2><p>Did a rewrite quietly change your numbers? This checks.</p><p class="links"><a href="../bulletly-audit/">Open</a><a href="https://github.com/aveeks-dev/Bulletly">Source</a></p></li>
+</ul>
+</main>
+</body>
+</html>
