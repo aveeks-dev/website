@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Aveek Sarkar, computer science student at the University of Michigan. Explore my work in AI, distributed systems, and sports analytics.">
-<title>Aveek Sarkar · Computer Science at Michigan</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="home.css?v=4">
+<title>Aveek Sarkar · Computer Science at Michigan</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="home.css?v=5">
 <a class="skip" href="#featured">Skip to projects</a>
 <header><a class="brand" href="./"><i></i> AVEEK SARKAR</a><nav aria-label="Main"><a href="#featured">Projects</a><a href="#engineering">Notes</a><a href="#about">About</a><a href="https://github.com/aveeks-dev">GitHub ↗</a></nav></header>
 <main>
@@ -59,20 +59,27 @@
       <h3>Tandem</h3>
       <p>Two people edit the same sentence offline. Who gets the first word? I built a text editor that gives every character a stable ID, then tested the merge algorithm across 2,000 simulated networks.</p>
       <a href="https://tandem-seven-gilt.vercel.app/">Try the network simulator ↗</a>
+      <a class="source" href="https://github.com/aveeks-dev/tandem">View source ↗</a>
     </section>
     <section id="database" class="scene">
       <div class="preview">
         <div class="demo db-demo">
-          <div class="bar"><span>● &nbsp; Burrow</span>200,000 rows</div>
-          <div class="counter"><strong>109</strong> page reads</div>
-          <div class="blocks" aria-hidden="true"></div>
-          <div class="controls"><button aria-pressed="true">B+tree index</button><button aria-pressed="false">Full scan</button></div>
+          <div class="bar"><span>● &nbsp; Burrow</span>25,000 loans</div>
+          <h4>When does an index lose?</h4>
+          <label for="members">Member range <strong id="range-label">1–25</strong></label>
+          <input id="members" type="range" min="0" max="8" step="1" value="3" aria-label="Number of library members to search" aria-valuetext="Members 1 to 25">
+          <div class="cost"><span>B+tree index</span><b id="index-pages">352 pages</b></div>
+          <div class="track"><i id="index-bar"></i></div>
+          <div class="cost"><span>Full scan</span><b>436 pages</b></div>
+          <div class="track"><i class="scan-bar"></i></div>
+          <output for="members" id="difference">704 loans · Index reads 84 fewer pages</output>
         </div>
       </div>
       <p class="stack">03 &nbsp; / &nbsp; Rust · SQL · WebAssembly</p>
       <h3>Burrow</h3>
-      <p>I wrote a SQL database in Rust. Looking up one user across 200,000 events took 2,997 page reads. A B+tree index cut that to 109. Switch between the two plans, then try interrupting a write in the browser demo.</p>
-      <a href="https://aveeks-dev.github.io/burrow/">Run a query ↗</a>
+      <p>I built a SQL database in Rust and measured how many distinct pages each query touches. Move the slider from 25 members to 50. The index visits so many table pages that reading the whole table costs less.</p>
+      <a href="https://aveeks-dev.github.io/burrow/#index-experiment">Run the experiment ↗</a>
+      <a class="source" href="https://github.com/aveeks-dev/burrow/blob/main/web/index-experiment.js">View source ↗</a>
     </section>
   </div>
 </section>
@@ -111,4 +118,4 @@
 <div class="case-links"><a href="./engineering/tandem/">Read the Tandem case study →</a><a href="https://tandem-seven-gilt.vercel.app">Open simulator ↗</a></div></div></details>
 </div></section>
 <section class="section about" id="about"><div><p class="eyebrow">ABOUT ME</p><h2>Beyond the code</h2></div><div><p>At Wolverine Sports Analytics, I’ve worked with Northville’s varsity hockey team to compare wearable data with game film. My favorite part is sitting down with the coaches to talk through what we found.</p><p>I’m based in Ann Arbor and looking for a summer 2027 software engineering internship.</p><a href="mailto:aveeks@umich.edu">aveeks@umich.edu</a> · <a href="https://github.com/aveeks-dev">Find me on GitHub ↗</a></div></section>
-</main><footer>AVEEK <a href="#">Back to top ↑</a></footer><script src="site.js?v=4"></script></html>
+</main><footer>AVEEK <a href="#">Back to top ↑</a></footer><script src="site.js?v=5"></script></html>

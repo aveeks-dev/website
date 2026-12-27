@@ -103,12 +103,26 @@ syncButton.addEventListener('click',()=>{
   syncButton.textContent = synced?'Reset ↺':'Reconnect ↗';
   document.querySelector('.sync span').textContent = synced?'Both copies match':'Two offline edits';
 });
-const blocks = makeBars('.blocks',200);
-choices('.db-demo',0,i=>{
-  const reads = i===0?109:2997;
-  document.querySelector('.counter strong').textContent = reads.toLocaleString('en-US');
-  blocks.forEach((block,j)=>block.classList.toggle('lit',j<Math.round(reads/2997*blocks.length)));
-});
+// Snapshot of Burrow's sweep() at 51f9176. The slider selects measured
+// ranges only. Each tuple holds the final member, matching loans and index pages.
+const samples = [
+  [1, 27, 33], [5, 140, 126], [10, 294, 220], [25, 704, 352],
+  [50, 1417, 437], [100, 2729, 467], [250, 6929, 510],
+  [500, 13864, 573], [900, 25000, 695]
+];
+const members = document.querySelector('#members');
+function updateCost() {
+  const [last, loans, pages] = samples[members.valueAsNumber];
+  const delta = pages - 436;
+  members.setAttribute('aria-valuetext',last === 1 ? 'One member' : 'Members 1 to ' + last);
+  document.querySelector('#range-label').textContent = last === 1 ? '1 only' : '1–' + last;
+  document.querySelector('#index-pages').textContent = pages + ' pages';
+  document.querySelector('#index-bar').style.width = (100 * pages / 695) + '%';
+  const change = Math.abs(delta) + (delta < 0 ? ' fewer' : ' more') + (Math.abs(delta) === 1 ? ' page' : ' pages');
+  document.querySelector('#difference').textContent = loans.toLocaleString('en-US') + ' loans · Index reads ' + change;
+}
+members.addEventListener('input',updateCost);
+updateCost();
 
 // A trefoil drawn as depth-sorted cross sections. The pointer rotates the view.
 const canvas = document.querySelector('.art canvas');

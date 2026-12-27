@@ -19,7 +19,7 @@ h2,.case-grid summary strong{letter-spacing:-.042em}
 .guide h2{font-size:clamp(1.8rem,3.55vw,3rem)}
 .guide nav{display:grid;gap:0;margin:36px 0;border-left:1px solid var(--line)}
 .guide nav a{display:flex;align-items:center;gap:18px;text-decoration:none;color:var(--muted);padding:14px 0 14px 22px;border-left:2px solid transparent;margin-left:-1px;transition:color .3s,padding .3s,border-color .3s;font-size:clamp(1rem,1.6vw,1.35rem)}
-.guide small,.bar,.demo small,.controls,.sync,.counter{font:500 .8rem/1.55 'DM Mono',monospace}
+.guide small,.bar,.demo small,.controls,.sync{font:500 .8rem/1.55 'DM Mono',monospace}
 .guide nav a[aria-current]{padding-left:30px;color:var(--accent);border-color:currentColor}
 .scene{--tint:#c2ff9b;margin-bottom:clamp(65px,12vh,150px);scroll-margin-top:10vh}
 #editor{--tint:#bcaaff}
@@ -31,11 +31,11 @@ h2,.case-grid summary strong{letter-spacing:-.042em}
 .preview:before{content:"";position:absolute;inset:-45%;z-index:-1;background:repeating-radial-gradient(ellipse 50% 39% at 12% 43%,transparent 0 10px,#11252833 11px,transparent 12px),radial-gradient(ellipse at 70% 31%,#fff9,transparent 40%),linear-gradient(115deg,transparent 45%,#0c243088);transform:rotate(-19deg) translateY(var(--shift,0px))}
 .demo{width:100%;max-width:475px;border-radius:13px;box-shadow:0 20px 52px #0b162e42,0 3px 9px #132a3230;background:#11171f;padding:5%;transform:translateY(var(--lift,0px));border:1px solid #ffffff30}
 .bar,.sync{justify-content:space-between;color:#bfccd4;gap:6px}
-.bar span,.demo svg,.demo small,.counter strong{color:var(--tint)}
+.bar span,.demo svg,.demo small{color:var(--tint)}
 .demo svg{width:100%;display:block;max-height:145px}
 .sound{height:34px;display:flex;gap:2px;align-items:center;margin:5px 0 12px}
 .sound i{flex:1;background:#43505f;border-radius:3px}
-.sound i.lit,.blocks i.lit{background:var(--tint)}
+.sound i.lit{background:var(--tint)}
 .quote{min-height:3.3em;font-size:clamp(.9rem,1.4vw,1.08rem);line-height:1.42}
 .controls{gap:8px;flex-wrap:wrap;margin-top:12px}
 .demo button{border:1px solid #47505a;border-radius:6px;padding:7px 12px;background:none;color:white;min-height:36px}
@@ -45,10 +45,6 @@ h2,.case-grid summary strong{letter-spacing:-.042em}
 .docs small{display:block;margin-bottom:16px}
 .docs mark{background:#b59bff33;color:#d8caff}
 .docs>div+div mark{background:#54dab522;color:#9af6d3}
-.counter{display:flex;gap:12px;align-items:baseline;margin:14px 0}
-.counter strong{font-size:clamp(2rem,4vw,3.4rem);letter-spacing:-.05em}
-.blocks{display:grid;grid-template-columns:repeat(25,1fr);gap:3px;margin:8px 0 24px}
-.blocks i{aspect-ratio:1;background:#273747;border-radius:2px;transition:background .25s}
 #projects{border-top:1px solid var(--line)}
 #engineering{padding:28px 0 90px}
 article{transition:background .2s,border-color .2s}
@@ -90,7 +86,6 @@ footer{margin-top:0}
  header nav{gap:11px;font-size:.78rem}
  .stack{letter-spacing:.04em;font-size:.69rem}
  .preview{padding:5%}
- .blocks{gap:2px}
 }
 @media(prefers-reduced-motion:no-preference){
  @supports(animation-timeline:view()){
@@ -116,3 +111,20 @@ footer{margin-top:0}
 #catalog[open] summary{margin-bottom:32px}
 #catalog summary:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
 @media(max-width:650px){#catalog summary span{display:none}}
+
+.scene>a{display:inline-block;margin:0 18px 10px 0}
+.scene>a.source{color:var(--muted);font-weight:400}
+.db-demo h4{font-size:clamp(1.1rem,2vw,1.5rem);line-height:1.2;margin:18px 0;letter-spacing:-.025em}
+.db-demo label,.cost{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:.92rem}
+.db-demo strong,.cost b{color:var(--tint);font:500 .88rem monospace}
+#members{display:block;width:100%;height:40px;margin:0 0 8px;accent-color:var(--tint);cursor:pointer}
+#members:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.track{background:#283544;margin:5px 0 14px;height:12px;border-radius:3px;overflow:hidden}
+.track i{display:block;background:var(--tint);width:50.65%;height:100%;transition:width .18s}
+.track .scan-bar{width:62.73%;background:#a6afbf}
+#difference{display:block;text-wrap:balance;border-top:1px solid #394758;padding-top:12px;font-size:.9rem;font-variant-numeric:tabular-nums}
+@media(max-width:520px){
+ #difference{min-height:4em}
+ .scene>a{margin-right:12px}
+ .demo button{min-height:40px}
+}
