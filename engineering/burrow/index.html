@@ -19,7 +19,7 @@
 <tr><th scope="row">Complete</th><td><a href="https://aveeks-dev.github.io/burrow/?cut=3-fresh#plug" aria-label="800 loans, complete write during commit">800</a></td><td><a href="https://aveeks-dev.github.io/burrow/?cut=3-after#plug" aria-label="800 loans after commit, complete write setting">800</a></td></tr>
 </tbody></table>
 <p>In the last row, the disk kept the transaction before the caller heard back. I retried the same 400 loans with new IDs and got 1,200 rows. Reusing the original IDs kept the count at 800. I checked every field to make sure the existing records actually matched the retry.</p>
-<a href="https://aveeks-dev.github.io/burrow/?cut=3-stable#plug">Compare both retries ↗</a>
+<a href="https://aveeks-dev.github.io/burrow/?cut=3-stable#plug">Trace a loan across both retries ↗</a>
 </section>
 <section><h2>Follow a transaction through a power cut</h2>
 <ol class="note-steps"><li><h3>Buffer changes</h3><p>The pager holds changed pages in memory while the transaction is open.</p></li><li><h3>Append and sync</h3><p>Commit appends the pages to a checksummed write-ahead log, then syncs it before returning.</p></li><li><h3>Recover</h3><p>On reopen, Burrow replays complete commits from the log and stops at damaged or incomplete data.</p></li></ol>

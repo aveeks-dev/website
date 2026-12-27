@@ -46,11 +46,16 @@ h2,.case-grid summary strong{letter-spacing:-.042em}
 .controls{gap:8px;flex-wrap:wrap;margin-top:12px}
 .demo button{border:1px solid #47505a;border-radius:6px;padding:7px 12px;background:none;color:white;min-height:36px}
 .demo button[aria-pressed=true]{background:var(--tint);border-color:var(--tint);color:#10151a}
-.docs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
-.docs>div{background:#1b222d;padding:15px;border-radius:8px;min-height:150px}
-.docs small{display:block;margin-bottom:16px}
+.docs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.docs>div{background:#1b222d;padding:15px;border-radius:8px;min-height:124px}
+.docs small{display:block;margin-bottom:8px}
+.editor-demo .controls{margin:0;display:grid;grid-template-columns:1fr 1fr}
+#edit-time{display:block;width:100%;margin:0;height:44px;accent-color:var(--tint);cursor:pointer}
+#edit-note{font-size:.94rem;line-height:1.38;margin:14px 0 0;min-height:4.14em;color:#d2dce6}
+@media(max-width:480px){#edit-note{font-size:.87rem;min-height:5.52em}}
 .docs mark{background:#b59bff33;color:#d8caff}
-.docs>div+div mark{background:#54dab522;color:#9af6d3}
+.docs mark.bob{background:#54dab522}
+.docs mark.bob,.docs>div+div small{color:#9af6d3}
 #projects{border-top:1px solid var(--line)}
 #engineering{padding:28px 0 90px}
 article{transition:background .2s,border-color .2s}

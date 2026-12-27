@@ -122,21 +122,74 @@ choices('.lecture-demo',1,i=>{
   waveform.forEach((bar,j)=>bar.classList.toggle('lit',j<[8,38,72][i]));
   document.querySelector('.route').setAttribute('d',i===0?'M78 114H362':'M78 114L220 35 362 114');
 });
+// Meeting trace from Tandem c3a285c, src/core/replay.ts. The first
+// four states are identical under both algorithms. Only Alice's last
+// sentence changes when insertions use absolute positions.
+const meeting = [
+  ['', ''],
+  ['outside', ''],
+  ['outside', 'at noon'],
+  ['outside', 'outside at noon'],
+  ['outside at noon', 'outside at noon']
+];
+const timeline = document.querySelector('#edit-time');
 const syncButton = document.querySelector('.sync button');
-let synced = false;
-syncButton.addEventListener('click',()=>{
-  synced = !synced;
-  document.querySelectorAll('.docs mark').forEach((el,i)=>{
-    el.textContent = synced ? 'outside at noon ' : ['outside ','at noon '][i];
+const methods = document.querySelectorAll('.editor-demo .controls button');
+let positions = false;
+function renderMeeting() {
+  const step = timeline.valueAsNumber;
+  const end = step === 4;
+  const divergent = end && positions;
+  const state = ['Same starting text', 'Alice types', 'Two offline edits', 'Bob gets Alice’s edit',
+    divergent ? 'Copies disagree' : 'Both copies match'][step];
+  const note = [
+    'Both editors start with the same invitation.',
+    'Alice adds “outside”. Bob is offline and still sees the original sentence.',
+    positions
+      ? 'Both edits target position 11. Reconnect to see how each editor handles the tie.'
+      : 'Both phrases attach to the same “t” in “today”. Reconnect to see whose words come first.',
+    positions
+      ? 'Bob puts Alice’s words first at position 11. What happens when her copy gets his edit?'
+      : 'Bob sorts by author ID and puts Alice’s words first. Her copy still needs his edit.',
+    positions
+      ? 'Each editor puts the incoming phrase first at position 11. Switch to stable IDs to fix the mismatch.'
+      : 'Both phrases point to “today”. Author IDs break the tie. Try positions to see the order change.'
+  ][step];
+  document.querySelectorAll('.docs > div > div').forEach((node, i) => {
+    const middle = divergent && i === 0 ? 'at noon outside' : meeting[step][i];
+    node.replaceChildren('Let’s meet ');
+    for (const phrase of middle.match(/outside|at noon/g) || []) {
+      const mark = document.createElement('mark');
+      if (phrase === 'at noon') mark.className = 'bob';
+      mark.textContent = phrase;
+      node.append(mark, ' ');
+    }
+    node.append('today.');
   });
+  const label = (step + 1) + ' / 5';
+  timeline.setAttribute('aria-valuetext', label + ' · ' + state);
+  document.querySelector('#edit-step').textContent = label;
+  document.querySelector('#edit-note').textContent = note;
+  document.querySelector('.sync span').textContent = state;
+  syncButton.textContent = end ? 'Reset ↺' : step < 2 ? 'Next →' : step === 2 ? 'Reconnect ↗' : 'Deliver →';
   const replay = document.querySelector('#run-merge');
   const url = new URL(replay.href);
-  url.searchParams.set('step', synced ? '4' : '2');
+  url.searchParams.set('step', step);
   replay.href = url.href;
-  replay.textContent = synced ? 'Inspect the merged sentence ↗' : 'Replay these offline edits ↗';
-  syncButton.textContent = synced?'Reset ↺':'Reconnect ↗';
-  document.querySelector('.sync span').textContent = synced?'Both copies match':'Two offline edits';
+  replay.textContent = end ? 'Compare both results in Tandem ↗' : 'Inspect this step in Tandem ↗';
+}
+methods.forEach((button, i) => button.addEventListener('click', () => {
+  positions = i === 1;
+  methods.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+  renderMeeting();
+}));
+timeline.addEventListener('input', renderMeeting);
+syncButton.addEventListener('click', () => {
+  const step = timeline.valueAsNumber;
+  timeline.valueAsNumber = step === 4 ? 2 : step === 2 ? 4 : step + 1;
+  renderMeeting();
 });
+renderMeeting();
 // Snapshot of Burrow's sweep() at 51f9176. The slider selects measured
 // ranges only. Each tuple holds the final member, matching loans and index pages.
 const samples = [
