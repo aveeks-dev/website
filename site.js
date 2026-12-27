@@ -90,6 +90,10 @@ const moments = [
 ];
 choices('.lecture-demo',1,i=>{
   document.querySelector('.quote').textContent=moments[i];
+  const timeline = document.querySelector('#lecture > a');
+  timeline.href = './noted/#t-' + [18,86,161][i];
+  const stamp = document.querySelectorAll('.lecture-demo button')[i].textContent;
+  timeline.textContent = 'Open lecture at ' + stamp + ' ↗';
   waveform.forEach((bar,j)=>bar.classList.toggle('lit',j<[8,38,72][i]));
   document.querySelector('.route').setAttribute('d',i===0?'M78 114H362':'M78 114L220 35 362 114');
 });

@@ -30,3 +30,28 @@ blockquote{font-size:1.2rem;margin:20px 0 8px}
 button{padding:8px 3px;font-size:.85rem;text-align:center}
 time{display:block;margin:0}
 }
+
+[hidden]{display:none!important}
+.viewer{scroll-margin-top:12px}
+#quiz{grid-column:1/-1;margin-top:14px;border:1px solid #789865;color:var(--accent);text-align:center}
+#challenge{margin-top:22px}
+#question{font-size:1.16rem;line-height:1.35;margin:12px 0}
+#options{display:grid;gap:8px}
+#options button,.review button{border:1px solid #536174;border-radius:8px;padding:10px 14px;text-align:left;min-height:44px;font-size:1rem}
+#options [aria-disabled]{cursor:default}
+#options [data-result=correct]{background:#233b2d;color:var(--accent)}
+#options [data-result=correct]::before{content:'✓ '}
+#options [data-result=miss]{background:#44282e;color:#ffcbca}
+#options [data-result=miss]::before{content:'× '}
+.review{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.review button{width:auto}
+#next{background:var(--accent);color:#142015}
+@media(max-width:480px){
+ header{flex-wrap:wrap;gap:12px;font-size:.86rem}
+ .lead{gap:14px;padding-block:26px}
+ .lead h2{font-size:1.6rem}
+ .rail button{min-height:44px}
+ .review button{flex:1;text-align:center;font-size:.9rem;padding:8px}
+}
+#feedback:not(:empty){margin-top:16px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

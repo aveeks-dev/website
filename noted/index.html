@@ -6,27 +6,29 @@
 <meta name="description" content="Aveek Sarkar’s Noted hackathon case study. Explore a sample smart-glasses lecture timeline and the design behind it.">
 <title>Noted · Aveek Sarkar</title>
 <link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="noted.css">
+<link rel="stylesheet" href="noted.css?v=2">
 </head>
 <body>
-<header><a class="brand" href="../"><i></i> AVEEK SARKAR</a><a href="../#noted">← Projects</a></header>
+<header><a class="brand" href="../"><i></i> AVEEK SARKAR</a><a href="../#lecture">← Selected work</a></header>
 <main>
 <section class="lead">
 <div><p class="eyebrow">MHACKS 2025 / TEAM PROJECT</p><h1>Noted<em>.</em></h1></div>
 <div><h2>What did the professor mean by “this edge”?</h2>
-<p>At MHacks, we built a way to search a lecture and ask questions about it using recordings from Mentra Live smart glasses by <a href="https://www.ycombinator.com/companies/mentra">Mentra (YC W25)</a>.</p>
-<div class="case-links" style="margin-top:18px"><a href="https://devpost.com/software/noted-j96sqv">MHacks submission ↗</a><a href="https://github.com/Movenanter/Noted">Team repository ↗</a></div></div>
+<p>My team built a searchable lecture dashboard for recordings from Mentra Live glasses. Try the sample lesson below, then test your understanding.</p>
+<div class="case-links" style="margin-top:18px"><a href="https://devpost.com/software/noted-j96sqv">MHacks submission ↗</a><a href="https://github.com/Movenanter/Noted">Team repository ↗</a></div>
+</div>
 </section>
-<section class="viewer" aria-label="Illustrative session">
-<div class="toolbar"><b>Dijkstra’s algorithm</b><span>Design concept · Sample lesson</span></div>
+<section class="viewer" tabindex="-1" aria-label="Illustrative session">
+<div class="toolbar"><b>Dijkstra’s algorithm</b><span>Sample lesson · 3 moments</span></div>
 <div class="split">
 <div class="rail">
 <p class="eyebrow">SELECT A MOMENT</p>
-<button aria-pressed="true"><time>00:18</time> Direct route</button>
-<button aria-pressed="false"><time>01:26</time> A shorter path</button>
-<button aria-pressed="false"><time>02:41</time> Final distance</button>
+<button data-second="18" aria-pressed="true"><time>00:18</time> Direct route</button>
+<button data-second="86" aria-pressed="false"><time>01:26</time> A shorter path</button>
+<button data-second="161" aria-pressed="false"><time>02:41</time> Final distance</button>
+<button id="quiz" hidden>Test yourself →</button>
 </div>
-<div id="moment" aria-live="polite">
+<div id="moment">
 <div class="board">
 <svg viewBox="0 0 400 170" role="img" aria-label="Graph with edge weights A to B two, B to C three, A to C eight.">
 <path d="M50 130L200 32L350 130Z" stroke="#9bafaa" stroke-width="3" fill="none"/>
@@ -37,11 +39,23 @@
 <text id="cost" x="200" y="108" fill="#176f52">A → C = 8</text>
 </svg>
 </div>
+<div id="explanation" aria-live="polite">
 <blockquote>“This edge gets us to C in one hop. Does that make it the cheapest route?”</blockquote>
 <p id="note">From A, the first tentative distances are 2 for B and 8 for C. Visit B next because its distance is smaller.</p>
+</div>
+<div id="challenge" hidden>
+<p id="progress" class="eyebrow"></p>
+<h3 id="question" tabindex="-1"></h3>
+<div id="options" role="group" aria-labelledby="question"></div>
+<p id="feedback" role="status"></p>
+<div class="review">
+<button id="evidence" hidden></button>
+<button id="next" hidden>Next question →</button>
+</div>
+</div>
 </div></div>
 </section>
-<p class="caption">I built this interactive sketch for the case study. It pairs a fictional transcript with custom graph diagrams to explore visual review beyond the original audio prototype.</p>
+<p class="caption">I made this study exercise for the case study using a fictional transcript and a custom diagram. The hackathon prototype worked with audio.</p>
 <section class="details"><div><p class="eyebrow">MY ROLE</p><h2>Frontend developer</h2><p>React · TypeScript · Vite</p></div>
 <div><h3>From recording to question</h3>
 <p>I worked on the React interface where students upload a recording and ask questions about the transcript. The team’s FastAPI service connects the recording to Gemini for transcription and answers.</p>
@@ -52,5 +66,5 @@
 </section>
 </main>
 <footer>AVEEK SARKAR <a href="../#projects">All projects →</a></footer>
-<script src="noted.js"></script>
+<script src="noted.js?v=2"></script>
 </body></html>
