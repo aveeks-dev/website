@@ -20,6 +20,7 @@ export interface App {
   mains(): number;
   /** Step back to see the whole room, without leaving the station. */
   stepBack(on: boolean): void;
+  robotHome(): void;
   card(html: string): HTMLElement;
   sleep(ms: number): Promise<void>;
 }

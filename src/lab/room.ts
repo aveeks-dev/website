@@ -161,7 +161,7 @@ export function buildRoom(scene: THREE.Scene): Room {
   band.receiveShadow = true;
 
   // pencil + screwdriver
-  const pencil = put(new THREE.Group(), group, [-0.55, 0.1, 3.1], [0, 0.5, Math.PI / 2]);
+  const pencil = put(new THREE.Group(), group, [2.9, 0.1, 2.75], [0, 0.35, Math.PI / 2]);
   put(cyl(0.055, 0.055, 1.5, mat(C.maize, 0.5), 6), pencil);
   put(cyl(0.0, 0.055, 0.2, mat(0xe7c79a, 0.8), 6), pencil, [0, 0.85, 0]);
   put(cyl(0.057, 0.057, 0.12, mat(0xd98a8a, 0.8), 12), pencil, [0, -0.81, 0]);
@@ -207,7 +207,7 @@ export function buildRoom(scene: THREE.Scene): Room {
       pool.intensity = 10 * p;
       bulbMat.color.setRGB(0.12 + 1.5 * p, 0.1 + 1.12 * p, 0.09 + 0.62 * p);
       hemi.intensity = 0.1 + 0.42 * mains;
-      moon.intensity = 0.62 - 0.07 * mains;
+      moon.intensity = 0.8 - 0.25 * mains;
       bulb.scale.setScalar(1);
       const a = snowGeo.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < N; i++) {

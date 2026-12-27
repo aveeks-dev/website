@@ -5,7 +5,7 @@ import { sfx } from '../sound.ts';
 const NAMES = ['left', 'middle', 'right'];
 const COLORS = [0xffb84d, 0x8fd8ff, 0xff9a8a];
 const START = 'meet me at the rink';
-const MAX = 96;
+const MAX = 72;
 
 export function tandemStation(app: App): StationImpl {
   const ed = new Editors(START, 5);
@@ -112,7 +112,7 @@ export function tandemStation(app: App): StationImpl {
       html += ed.naiveAgrees() && ed.naiveText(0) === ed.text(0) ? '' : `<p class="bad"><b>Same edits, if I only tracked positions</b>${[0, 1, 2].map((i) => esc(ed.naiveText(i)) || '(empty)').join('<br>')}</p>`;
       html += `</div><p>${ed.naiveAgrees() ? 'Nobody’s edit was lost.' : 'Tandem gives every letter its own ID, so nobody’s edit gets lost or lands inside someone else’s word.'}</p>`;
     }
-    if (out.innerHTML !== html) out.innerHTML = html;
+    if (out.innerHTML !== html) { out.innerHTML = html; if (html.includes('compare')) out.scrollIntoView({ block: 'nearest', behavior: app.reduced ? 'auto' : 'smooth' }); }
   }
 
   async function play() {

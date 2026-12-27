@@ -35,12 +35,12 @@ const WIDE: Record<Place, View> = {
   rink: view([7.2, 5.2, 4.3], [7.5, 0.3, -0.65], 36),
 };
 const TALL: Record<Place, View> = {
-  home: view([-0.6, 5.6, 17.5], [-0.6, 3.7, -1], 42),
-  burrow: view([-2.0, 3.6, 8.6], [-3.6, 2.0, -1.9], 40),
-  tandem: view([1.0, 4.4, 9.6], [1.0, 1.3, -1.2], 46),
+  home: view([-0.9, 5.4, 17.5], [-0.9, 3.9, -1], 43),
+  burrow: view([-3.1, 4.4, 11.8], [-3.85, 2.15, -1.9], 44),
+  tandem: view([1.0, 6.4, 12.4], [1.0, 1.35, -1.3], 50),
   noted: view([1.5, 1.9, 4.8], [0.9, 0.7, 1.7], 40),
-  termtrail: view([2.35, 5.0, 9.4], [2.35, 5.45, -3.7], 46),
-  rink: view([7.2, 6.4, 5.4], [7.5, 0.3, -0.65], 44),
+  termtrail: view([2.35, 5.0, 12.6], [2.35, 5.45, -3.7], 50),
+  rink: view([7.4, 8.6, 6.0], [7.55, 0.3, -0.6], 46),
 };
 
 export async function openLab() {
@@ -119,6 +119,7 @@ export async function openLab() {
     server, crts, board, glasses, rink, robot, camera,
     get reduced() { return reducedQuery.matches; },
     place: () => place, go, setMains,
+    robotHome: () => robot.drive(...spotFor('home')),
     stepBack(on) { if (back !== on) { back = on; depart(); } }, mains: () => mains,
     say(text, mood = 'ok', seconds = 5) {
       bubble.textContent = text;
@@ -154,6 +155,8 @@ export async function openLab() {
     `RINK      HOCKEY   ${rinkScore()}`,
   ]);
   const HOME_LINES = ['Welcome. Touch everything except the plug.', 'He says that one’s “for science.”', 'I run on batteries. You’ll see why.', 'The board on the wall is real class data.', 'You can type on those screens, you know.'];
+  const ROBOT_SPOTS: Record<Place, [number, number]> = { home: [4.75, 1.5], burrow: [-1.75, 1.0], tandem: [3.0, 1.2], noted: [4.75, 1.5], termtrail: [4.75, 1.5], rink: [5.0, 0.7] };
+  const spotFor = (p: Place): [number, number] => (tall() && p !== 'rink' && p !== 'burrow' ? [-1.9, 2.75] : ROBOT_SPOTS[p]);
   let homeLine = 0, idleAt = 0;
 
   function go(p: Place, push = true) {
@@ -165,6 +168,7 @@ export async function openLab() {
     depart();
     document.querySelectorAll('#bench button').forEach((b) => b.toggleAttribute('aria-current', (b as HTMLElement).dataset.go === p));
     document.querySelector('#bench [aria-current]')?.setAttribute('aria-current', 'true');
+    robot.drive(...spotFor(p));
     if (push) history.pushState(null, '', p === 'home' ? location.pathname + location.search : `#${p}`);
     bubble.hidden = true;
     if (p === 'home') {
@@ -303,10 +307,11 @@ export async function openLab() {
       v.copy(robot.headWorld); v.y += 0.75; v.project(camera);
       const x = (v.x * 0.5 + 0.5) * w, y = (0.5 - v.y * 0.5) * h;
       const bw = bubble.offsetWidth, bx = clamp(x - 34, 10, w - bw - 10);
-      const visible = x > -30 && x < w + 30 && y > 40 && y < h;
-      bubble.style.visibility = visible ? '' : 'hidden';
+      const visible = x > 20 && x < w - 20 && y > 50 && y < (w <= 820 && !cardEl.hidden && !back ? h * 0.48 : h - 40) && v.z < 1;
+      bubble.classList.toggle('radio', !visible);
       bubble.style.setProperty('--tail', `${clamp(x - bx - 10, 12, bw - 32)}px`);
-      bubble.style.transform = `translate(${bx}px,${Math.max(8, y - bubble.offsetHeight - 14)}px)`;
+      const by = visible ? Math.max(8, y - bubble.offsetHeight - 14) : w <= 820 ? 62 : h - bubble.offsetHeight - 108;
+      bubble.style.transform = `translate(${visible ? bx : w <= 820 ? 14 : 28}px,${by}px)`;
     } else if (place === 'home' && idleAt && now > idleAt) { idleAt = 0; app.say(HOME_LINES[homeLine++ % HOME_LINES.length], 'happy', 6); }
 
     composer.render(dt);
@@ -317,6 +322,7 @@ export async function openLab() {
   const run = () => { if (!running && !document.hidden) { running = true; requestAnimationFrame(frame); } };
   document.addEventListener('visibilitychange', run);
 
+  if (tall()) robot.group.position.set(-1.9, 0, 2.75);
   const first = location.hash.slice(1);
   history.replaceState(null, '', location.href);
   stations.tandem.update?.(0, 0);

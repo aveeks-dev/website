@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { C, bake, ball, clamp, cyl, damp, live, mat, put, rbox, surface } from './kit.ts';
 
 export type Mood = 'ok' | 'happy' | 'worried' | 'sleepy' | 'shock';
-export interface Robot { group: THREE.Group; hit: THREE.Object3D; headWorld: THREE.Vector3; mood: Mood; look(p: THREE.Vector3): void; hop(): void; talk(s: number): void; update(t: number, dt: number, mains: number): void }
+export interface Robot { group: THREE.Group; hit: THREE.Object3D; headWorld: THREE.Vector3; mood: Mood; look(p: THREE.Vector3): void; hop(): void; talk(s: number): void; drive(x: number, z: number): void; update(t: number, dt: number, mains: number): void }
 
 /** The bench robot. Runs on its own battery, so it is the only thing awake in a blackout. */
 export function buildRobot(scene: THREE.Object3D): Robot {
@@ -41,6 +41,9 @@ export function buildRobot(scene: THREE.Object3D): Robot {
 
   bake(body); bake(head); arms.forEach(bake);
   const target = new THREE.Vector3(0, 3, 14), tmp = new THREE.Vector3();
+  const HOME_YAW = -0.2;
+  const path: THREE.Vector2[] = [];
+  let turn = HOME_YAW;
   let yaw = 0, pitch = 0, hop = 0, talking = 0, blinkAt = 2, last = '';
   const drawFace = (m: Mood, lid: number, ex: number, ey: number, mouth: number) => {
     const key = [m, lid.toFixed(1), ex.toFixed(0), ey.toFixed(0), mouth.toFixed(1)].join();
@@ -76,7 +79,30 @@ export function buildRobot(scene: THREE.Object3D): Robot {
     look: (p) => { target.copy(p); },
     hop: () => { hop = 1; },
     talk: (sec) => { talking = sec; },
+    drive(x, z) {
+      path.length = 0;
+      const p = group.position;
+      if (Math.hypot(p.x - x, p.z - z) < 0.05) return;
+      // everything breakable is at the back, so take the front edge of the desk
+      const lane = 3.35;
+      if (Math.abs(p.x - x) > 1) path.push(new THREE.Vector2(p.x + Math.sign(x - p.x) * 0.5, lane), new THREE.Vector2(x - Math.sign(x - p.x) * 0.5, lane));
+      path.push(new THREE.Vector2(x, z));
+    },
     update(t, dt, mains) {
+      let want = HOME_YAW - group.position.x * 0.02;
+      if (path.length) {
+        const g = path[0], dx = g.x - group.position.x, dz = g.y - group.position.z, d = Math.hypot(dx, dz);
+        const step = Math.min(d, dt * 6.2);
+        want = Math.atan2(dx, dz);
+        if (d > 1e-4) { group.position.x += (dx / d) * step; group.position.z += (dz / d) * step; }
+        if (d - step < 0.02) path.shift();
+      }
+      let diff = (want - turn) % (Math.PI * 2);
+      if (diff > Math.PI) diff -= Math.PI * 2; else if (diff < -Math.PI) diff += Math.PI * 2;
+      turn += diff * Math.min(1, dt * 9);
+      group.rotation.y = turn;
+      body.rotation.x = damp(body.rotation.x, path.length ? 0.13 : 0, 8, dt);
+      group.updateMatrixWorld();
       head.getWorldPosition(api.headWorld);
       tmp.copy(target).sub(api.headWorld);
       const wantYaw = clamp(Math.atan2(tmp.x, tmp.z) - group.rotation.y, -1.1, 1.1);

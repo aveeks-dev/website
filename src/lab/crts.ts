@@ -118,16 +118,16 @@ export function buildCrts(scene: THREE.Object3D): Crts {
       g.textAlign = 'left';
       g.fillRect(50, 82, 540, 3);
       // wrap by character cell so carets are exact
-      const CW = 27, LH = 54, COLS = 20;
-      g.font = '500 41px "Martian Mono Variable", monospace';
+      const CW = 32, LH = 62, COLS = 17;
+      g.font = '500 48px "Martian Mono Variable", monospace';
       let row = 0, col = 0;
       const cell = (ch: string, k: number) => {
-        if (k === caret && active) { g.fillStyle = '#fff4dc'; g.fillRect(48 + col * CW, 106 + row * LH, 4, 44); }
+        if (k === caret && active) { g.fillStyle = '#fff4dc'; g.fillRect(48 + col * CW, 109 + row * LH, 5, 52); }
         if (!ch) return;
         const who = authors?.[k];
         g.fillStyle = who ? INK['LMR'.indexOf(who[0])] ?? '#f4e4c8' : '#f4e4c8';
         g.save(); g.scale(0.8, 1);
-        g.fillText(ch, (50 + col * CW) / 0.8, 142 + row * LH);
+        g.fillText(ch, (50 + col * CW) / 0.8, 150 + row * LH);
         g.restore();
       };
       const chars = [...text];
@@ -139,11 +139,11 @@ export function buildCrts(scene: THREE.Object3D): Crts {
           if (col + (wordEnd - k) > COLS && col > 0 && wordEnd - k <= COLS) { col = 0; row++; }
         }
         if (col >= COLS) { col = 0; row++; }
-        if (row > 5) break;
+        if (row > 4) break;
         cell(chars[k], k);
         col++;
       }
-      if (row <= 5) cell('', chars.length);
+      if (row <= 4) cell('', chars.length);
       g.fillStyle = 'rgba(0,0,0,.2)';
       for (let y = 0; y < 448; y += 4) g.fillRect(0, y, 640, 1.5);
       tex.needsUpdate = true;

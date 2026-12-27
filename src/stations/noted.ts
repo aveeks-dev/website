@@ -76,7 +76,7 @@ export function notedStation(app: App): StationImpl {
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.drawImage(board, 0, 0);
-    const S = Math.min(W / 760, H / 600) * dpr;
+    const S = Math.min(W / 760, H / 640) * dpr;
     g.setTransform(S, 0, 0, S, (canvas.width - 760 * S) / 2, (canvas.height - 600 * S) / 2 + 12 * S);
     seed = 42;
     const at = (from: number, dur = 5) => (t - from) / dur;

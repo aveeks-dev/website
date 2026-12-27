@@ -120,6 +120,7 @@ export function burrowStation(app: App) {
     await app.setMains(false);
     await app.sleep(500);
     app.stepBack(true);
+    app.robotHome();
     await app.sleep(1300);
     app.say(crash.pending ? 'You did it. In the middle of a save.' : cuts > 1 ? 'Again? Really?' : 'That was the whole website, you know.', 'shock', 60);
     sfx.chirp(false);
@@ -137,6 +138,7 @@ export function burrowStation(app: App) {
     document.querySelector<HTMLElement>('#blackout')!.hidden = true;
     app.say('Okay. Moment of truth.', 'worried', 4);
     app.stepBack(false);
+    app.robot.drive(-1.75, 1.0);
     await app.sleep(700);
     app.server.setPlugged(true);
     if (app.place() !== 'burrow') app.go('burrow');
