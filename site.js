@@ -1,3 +1,26 @@
+const email = document.querySelector('.contact a');
+const copyEmail = document.querySelector('#copy-email');
+const copyStatus = document.querySelector('#copy-status');
+let clearMessage;
+if (navigator.clipboard?.writeText) {
+  copyEmail.hidden = false;
+  copyEmail.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(email.textContent);
+      copyStatus.textContent = 'Email copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(email);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      copyStatus.textContent = 'Address selected';
+    }
+    clearTimeout(clearMessage);
+    clearMessage = setTimeout(() => copyStatus.textContent = '', 4000);
+  });
+}
+
 const cards = [...document.querySelectorAll('article')];
 const filters = [...document.querySelectorAll('[data-filter]')];
 const search = document.querySelector('#project-search');

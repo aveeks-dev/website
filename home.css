@@ -7,11 +7,17 @@ header{padding-block:24px}
 .hero-copy{padding:80px 0;z-index:1}
 .hero h1{font-size:clamp(3rem,7.1vw,6rem);line-height:1.045;letter-spacing:-.043em;margin:0 0 26px;font-weight:600}
 .intro{font-size:clamp(1rem,1.47vw,1.23rem);max-width:min(48%,528px);line-height:1.62;margin-bottom:32px}
+.availability{color:var(--muted);font-size:.96rem;max-width:min(48%,528px);margin:-12px 0 24px;text-wrap:balance}
+.contact{pointer-events:auto;display:flex;align-items:center;position:relative;gap:4px}
+#copy-email{width:44px;height:44px;background:none;border:0;color:var(--muted);border-radius:7px}
+#copy-email:hover,#copy-email:focus-visible{background:#213029;color:var(--accent)}
+#copy-email svg{display:block;margin:auto}
+#copy-status{position:absolute;top:100%;left:0;color:var(--accent);font-size:.82rem}
 .intro strong{color:var(--text);font-weight:500}
 .art{position:absolute;width:min(45vw,650px);height:99%;right:max(1vw,calc(50vw - 670px));top:0}
 .actions,.sync,.bar,.controls{display:flex;align-items:center;gap:24px}
 .actions{flex-wrap:wrap;gap:15px 28px}
-.actions a:last-child,.scene>a,.all{font-weight:600;text-decoration:none;border-bottom:1px solid #819095}
+.contact a,.scene>a,.all{font-weight:600;text-decoration:none;border-bottom:1px solid #819095}
 .button{border-radius:7px;padding:13px 21px}
 h2,.case-grid summary strong{letter-spacing:-.042em}
 .showcase{display:grid;grid-template-columns:32% minmax(0,1fr);gap:7%;padding-block:clamp(60px,8vw,116px) 0}
@@ -63,6 +69,8 @@ footer{margin-top:0}
  .hero-copy{padding:55px 0 0}
  .hero h1{font-size:clamp(2.7rem,12.5vw,5rem);margin-bottom:19px}
  .intro{max-width:34em;margin-bottom:24px}
+ .availability{max-width:34em;margin:0 0 18px;font-size:.9rem}
+ .actions{gap:6px 16px}
  .art{position:relative;width:100%;height:clamp(230px,65vw,330px);right:auto;margin:22px auto 20px}
  .showcase{display:block;padding-top:45px}
  .guide{position:static;display:grid;grid-template-columns:1fr auto;align-items:center;margin-bottom:20px;row-gap:15px}
@@ -82,7 +90,7 @@ footer{margin-top:0}
  .quote{min-height:4.3em}
  .sound{gap:1px}
  .actions{font-size:.95rem}
- .actions .button{padding:11px 15px}
+ .actions .button{padding:11px 13px}
 }
 @media(max-width:480px){
 
@@ -154,3 +162,13 @@ footer{margin-top:0}
 #motion:hover{border-color:var(--accent)}
 @media(prefers-reduced-motion:reduce){#motion{display:none}}
 @media(max-width:760px){.demo button{min-height:44px}}
+
+/* Keep the three demos reachable as the visitor moves down the gallery. */
+@media(max-width:760px) and (min-height:540px){
+ .showcase{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+ .guide{display:contents}
+ .guide nav{position:sticky;top:0;z-index:2;padding:10px 0;background:var(--bg);box-shadow:0 0 0 2px var(--bg)}
+ .guide nav a{min-height:44px}
+ .scenes{grid-column:1/-1;min-width:0}
+ .scene,.scene :is(a,button,input){scroll-margin-top:80px}
+}

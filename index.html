@@ -13,15 +13,25 @@
 <meta property="og:image:alt" content="Aveek Sarkar · Michigan Computer Science. Explore a lecture. Merge offline edits. Crash a database.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2"><link rel="stylesheet" href="home.css?v=6">
+<link rel="stylesheet" href="style.css?v=2"><link rel="stylesheet" href="home.css?v=7">
 <a class="skip" href="#featured">Skip to projects</a>
 <header><a class="brand" href="./"><i></i> AVEEK SARKAR</a><nav aria-label="Main"><a href="#featured">Projects</a><a href="#engineering">Notes</a><a href="#about">About</a><a href="https://github.com/aveeks-dev">GitHub ↗</a></nav></header>
 <main>
 <section class="hero" aria-labelledby="hello">
   <div class="hero-copy">
     <h1 id="hello">Hi, I’m<br><em>Aveek Sarkar.</em></h1>
-    <p class="intro">I’m a computer science student at the <strong>University of Michigan</strong>. Try my projects in your browser. <a href="https://aveeks-dev.github.io/burrow/#plug">Cut power to a database</a> during a commit or <a href="https://tandem-seven-gilt.vercel.app/#tabs">edit offline in two tabs</a> and reconnect.</p>
-    <div class="actions"><a class="button" href="#featured">See my work ↓</a><a href="mailto:aveeks@umich.edu">Get in touch ↗</a></div>
+    <p class="intro">I study computer science at the <strong>University of Michigan</strong>. Try <a href="https://aveeks-dev.github.io/burrow/?cut=3-fresh#plug">cutting power to my Rust database</a> or <a href="https://tandem-seven-gilt.vercel.app/#tabs">editing offline in two tabs</a> with my TypeScript editor.</p>
+    <p class="availability">Seeking a summer 2027 software engineering internship.</p>
+    <div class="actions">
+      <a class="button" href="#featured">See my work ↓</a>
+      <div class="contact">
+        <a href="mailto:aveeks@umich.edu">aveeks@umich.edu</a>
+        <button id="copy-email" aria-label="Copy email address" title="Copy email address" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>
+        </button>
+        <span role="status" id="copy-status"></span>
+      </div>
+    </div>
   </div>
   <div class="art">
     <canvas aria-hidden="true"></canvas>
@@ -60,6 +70,7 @@
       <h3>Noted</h3>
       <p>My team recorded lectures with Mentra Live glasses. I built the dashboard that lets students find a moment in the recording and check each AI answer against the transcript.</p>
       <a href="./noted/#t-86">Explore the lecture timeline ↗</a>
+      <a class="source" href="https://github.com/Movenanter/Noted">Team source ↗</a>
     </section>
     <section id="editor" class="scene">
       <div class="preview">
@@ -125,14 +136,14 @@
 <p>A small relational database with a B+tree, write-ahead log, and SQL planner. Its browser demo runs the Rust engine in WebAssembly.</p>
 <div class="comparison"><div><strong>109</strong><small>Index page reads</small></div><div><strong>2,997</strong><small>Full-scan page reads</small></div></div>
 <p class="case-caption">One equality query over 200,000 rows. <a href="https://github.com/aveeks-dev/burrow/blob/main/examples/bench.rs">See the benchmark ↗</a></p>
-<h3>What happens when power cuts out?</h3><p>Fault-injection tests drop or tear unflushed writes, then reopen the database and check that acknowledged commits survive. The demo exposes the recovery behavior alongside query page reads.</p>
-<div class="case-links"><a href="./engineering/burrow/">Read the Burrow case study →</a><a href="https://aveeks-dev.github.io/burrow/">Open playground ↗</a></div></div></details>
+<h3>What happens when power cuts out?</h3><p>Fault-injection tests drop or tear unflushed writes, then reopen the database and check that acknowledged commits survive. Retry a batch with fresh IDs after a crash. You can end up with 400 duplicate loans.</p>
+<div class="case-links"><a href="./engineering/burrow/">Read the Burrow case study →</a><a href="https://aveeks-dev.github.io/burrow/?cut=3-fresh#plug">Compare two retries ↗</a></div></div></details>
 <details open><summary><span>Distributed systems</span><strong>Tandem</strong><small>TypeScript / CRDT</small></summary><div class="case-body">
 <p>A collaborative text editor with a network you can partition. Replicas exchange missing operations when the connection heals.</p>
 <div class="comparison"><div><strong>2,000</strong><small>Random network scenarios</small></div><div><strong>40%</strong><small>Simulated packet loss ceiling</small></div></div>
 <p class="case-caption">The <a href="https://github.com/aveeks-dev/tandem/tree/main/test">test suite</a> also simulates duplicate packets, reordering, and partitions.</p>
 <h3>How do replicas agree?</h3><p>Each character has a stable ID. A deterministic tree walk orders concurrent inserts, and version vectors let replicas ask for operations they missed.</p>
-<div class="case-links"><a href="./engineering/tandem/">Read the Tandem case study →</a><a href="https://tandem-seven-gilt.vercel.app">Open simulator ↗</a></div></div></details>
+<div class="case-links"><a href="./engineering/tandem/">Read the Tandem case study →</a><a href="https://tandem-seven-gilt.vercel.app/#tabs">Test a lost edit ↗</a></div></div></details>
 </div></section>
-<section class="section about" id="about"><div><p class="eyebrow">ABOUT ME</p><h2>Beyond the code</h2></div><div><p>At Wolverine Sports Analytics, I’ve worked with Northville’s varsity hockey team to compare wearable data with game film. My favorite part is sitting down with the coaches to talk through what we found.</p><p>I’m based in Ann Arbor and looking for a summer 2027 software engineering internship.</p><a href="mailto:aveeks@umich.edu">aveeks@umich.edu</a> · <a href="https://github.com/aveeks-dev">Find me on GitHub ↗</a></div></section>
-</main><footer>AVEEK <a href="#">Back to top ↑</a></footer><script src="site.js?v=8"></script></html>
+<section class="section about" id="about"><div><p class="eyebrow">ABOUT ME</p><h2>Beyond the code</h2></div><div><p>At Wolverine Sports Analytics, I’ve worked with Northville’s varsity hockey team to compare wearable data with game film. My favorite part is sitting down with the coaches to talk through what we found.</p><p>I’m based in Ann Arbor, Michigan.</p><a href="mailto:aveeks@umich.edu">aveeks@umich.edu</a> · <a href="https://github.com/aveeks-dev">Find me on GitHub ↗</a></div></section>
+</main><footer>AVEEK <a href="#">Back to top ↑</a></footer><script src="site.js?v=9"></script></html>
