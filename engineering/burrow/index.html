@@ -11,15 +11,15 @@
 <h2>Can a write survive without confirmation?</h2>
 <p>Two copies of the database each start with 400 loans. Both add 400 more in one transaction. I cut power to the first while it waits for the log to sync and to the second just after the commit returns.</p>
 <table>
-<caption>Loans recovered after restart</caption>
+<caption>Loans recovered after restart · Select a count to replay</caption>
 <thead><tr><th>Unsynced write</th><th>During commit</th><th>After commit</th></tr></thead>
 <tbody>
-<tr><th scope="row">Lost</th><td>400</td><td>800</td></tr>
-<tr><th scope="row">Partial</th><td>400</td><td>800</td></tr>
-<tr><th scope="row">Complete</th><td>800</td><td>800</td></tr>
+<tr><th scope="row">Lost</th><td><a href="https://aveeks-dev.github.io/burrow/?cut=1-fresh#plug" aria-label="400 loans, lost write during commit">400</a></td><td><a href="https://aveeks-dev.github.io/burrow/?cut=1-after#plug" aria-label="800 loans after commit, lost write setting">800</a></td></tr>
+<tr><th scope="row">Partial</th><td><a href="https://aveeks-dev.github.io/burrow/?cut=2-fresh#plug" aria-label="400 loans, partial write during commit">400</a></td><td><a href="https://aveeks-dev.github.io/burrow/?cut=2-after#plug" aria-label="800 loans after commit, partial write setting">800</a></td></tr>
+<tr><th scope="row">Complete</th><td><a href="https://aveeks-dev.github.io/burrow/?cut=3-fresh#plug" aria-label="800 loans, complete write during commit">800</a></td><td><a href="https://aveeks-dev.github.io/burrow/?cut=3-after#plug" aria-label="800 loans after commit, complete write setting">800</a></td></tr>
 </tbody></table>
-<p>The last row is easy to miss. The disk can persist a whole transaction before the caller hears back. Retrying blindly could add the same loans twice.</p>
-<a href="https://aveeks-dev.github.io/burrow/#plug">Run both power cuts ↗</a>
+<p>In the last row, the disk kept the transaction before the caller heard back. I retried the same 400 loans with new IDs and got 1,200 rows. Reusing the original IDs kept the count at 800. I checked every field to make sure the existing records actually matched the retry.</p>
+<a href="https://aveeks-dev.github.io/burrow/?cut=3-stable#plug">Compare both retries ↗</a>
 </section>
 <section><h2>Follow a transaction through a power cut</h2>
 <ol class="note-steps"><li><h3>Buffer changes</h3><p>The pager holds changed pages in memory while the transaction is open.</p></li><li><h3>Append and sync</h3><p>Commit appends the pages to a checksummed write-ahead log, then syncs it before returning.</p></li><li><h3>Recover</h3><p>On reopen, Burrow replays complete commits from the log and stops at damaged or incomplete data.</p></li></ol>
