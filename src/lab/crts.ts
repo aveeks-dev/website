@@ -138,6 +138,7 @@ export function buildCrts(scene: THREE.Object3D): Crts {
           while (wordEnd < chars.length && chars[wordEnd] !== ' ') wordEnd++;
           if (col + (wordEnd - k) > COLS && col > 0 && wordEnd - k <= COLS) { col = 0; row++; }
         }
+        if (col >= COLS && chars[k] === ' ') { cell(' ', k); continue; } // a space at the edge stays there
         if (col >= COLS) { col = 0; row++; }
         if (row > 4) break;
         cell(chars[k], k);

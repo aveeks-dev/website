@@ -88,7 +88,9 @@ export function tape(text: string, height = 0.24, color = '#c4311c'): THREE.Mesh
     s.g.fillText(c, 22 + (i + 0.5) * step, y);
   });
   const w = (height * s.canvas.width) / 72;
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, height, 0.02), new THREE.MeshStandardMaterial({ map: s.tex, roughness: 0.35 }));
+  const geo = new THREE.BoxGeometry(w, height, 0.02);
+  for (let i = 0; i < 16; i++) geo.attributes.uv.setXY(i, 0.01, 0.5); // plain edges, no squashed lettering
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: s.tex, roughness: 0.35 }));
   m.castShadow = true;
   return m;
 }
