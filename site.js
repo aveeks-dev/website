@@ -23,14 +23,21 @@ filters.forEach(button => button.addEventListener('click', () => {
 search.addEventListener('input', filterProjects);
 filterProjects();
 
-addEventListener('hashchange', () => {
-  const target = cards.find(card => `#${card.id}` === location.hash);
-  if (!target?.hidden) return;
-  category = 'All';
-  search.value = '';
-  filterProjects();
-  target.scrollIntoView();
-});
+const catalog = document.querySelector('#catalog');
+function revealProject() {
+  const target = cards.find(card => '#' + card.id === location.hash);
+  if (!target && location.hash !== '#projects') return;
+  catalog.open = true;
+  if (target?.hidden) {
+    category = 'All';
+    search.value = '';
+    filterProjects();
+  }
+  (target || document.querySelector('#projects')).scrollIntoView();
+}
+addEventListener('hashchange', revealProject);
+document.querySelector('a.all').addEventListener('click', () => { catalog.open = true; });
+revealProject();
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const scenes = [...document.querySelectorAll('.scene')];

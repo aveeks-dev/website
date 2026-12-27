@@ -105,3 +105,14 @@ footer{margin-top:0}
 .intro strong{white-space:nowrap}
 @media(max-width:350px){.intro strong{white-space:normal}}
 @media(min-width:761px){.intro{text-wrap:pretty}}
+
+/* Keep the searchable archive one action away from the three featured demos. */
+#catalog summary{cursor:pointer;display:flex;align-items:center;gap:16px;flex-wrap:wrap;list-style:none}
+#catalog summary::-webkit-details-marker{display:none}
+#catalog summary h2{margin:0}
+#catalog summary span{color:var(--muted);font-size:.94rem}
+#catalog summary::after{content:'+';margin-left:auto;color:var(--accent);font-size:2rem}
+#catalog[open] summary::after{content:'−'}
+#catalog[open] summary{margin-bottom:32px}
+#catalog summary:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
+@media(max-width:650px){#catalog summary span{display:none}}
