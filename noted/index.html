@@ -7,7 +7,7 @@
 <title>Noted · Aveek Sarkar</title>
 <link rel="preload" href="../fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css?v=2">
-<link rel="stylesheet" href="noted.css?v=4">
+<link rel="stylesheet" href="noted.css?v=5">
 </head>
 <body>
 <header><a class="brand" href="../"><i></i> AVEEK SARKAR</a><a href="../#lecture">← Selected work</a></header>
@@ -15,12 +15,27 @@
 <section class="lead">
 <div><p class="eyebrow">MHACKS 2025 / TEAM PROJECT</p><h1>Noted<em>.</em></h1></div>
 <div><h2>What did the professor mean by “this edge”?</h2>
-<p>My team built a searchable lecture dashboard for recordings from Mentra Live glasses. Follow the sample lesson, change the graph, then test yourself.</p>
+<p>My team built a searchable lecture dashboard for recordings from Mentra Live glasses. Search the sample lesson, change the graph, then test yourself.</p>
 <div class="case-links" style="margin-top:18px"><a href="https://devpost.com/software/noted-j96sqv">MHacks submission ↗</a><a href="https://github.com/Movenanter/Noted">Team repository ↗</a></div>
 </div>
 </section>
 <section class="viewer" tabindex="-1" aria-label="Illustrative session">
-<div class="toolbar"><b>Dijkstra’s algorithm</b><span>Sample lesson · 3 moments</span></div>
+<div class="toolbar"><div><b>Dijkstra’s algorithm</b><span>Sample lesson · 3 moments</span></div>
+<button id="find" aria-controls="lookup" aria-expanded="false" hidden>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Search
+</button></div>
+<form id="lookup" role="search" aria-label="Sample lecture" hidden>
+<label for="terms">Search the transcript and notes</label>
+<div class="search-box">
+<input type="search" id="terms" maxlength="120" autocomplete="off" placeholder="Try “this edge” or 1:26" enterkeyhint="search">
+<button type="submit">Go</button>
+</div>
+<div class="suggest" role="group" aria-label="Suggested searches">
+<button type="button">this edge</button><button type="button">2 + 3</button><button type="button">settle</button>
+</div>
+<p id="match-count" role="status"></p>
+<div id="matches"></div>
+</form>
 <div class="split">
 <div class="rail">
 <p class="eyebrow">SELECT A MOMENT</p>
@@ -77,7 +92,7 @@
 </div>
 </div></div>
 </section>
-<p class="caption">I built the diagram and exercises for this case study using a fictional transcript. The hackathon prototype worked with audio.</p>
+<p class="caption">I built this searchable example, diagram and exercises for the case study using a fictional transcript. The hackathon prototype worked with audio.</p>
 <section class="details"><div><p class="eyebrow">MY ROLE</p><h2>Frontend developer</h2><p>React · TypeScript · Vite</p></div>
 <div><h3>From recording to question</h3>
 <p>I worked on the React interface where students upload a recording and ask questions about the transcript. The team’s FastAPI service connects the recording to Gemini for transcription and answers.</p>
@@ -88,5 +103,5 @@
 </section>
 </main>
 <footer>AVEEK SARKAR <a href="../#projects">All projects →</a></footer>
-<script src="noted.js?v=4"></script>
+<script src="noted.js?v=5"></script>
 </body></html>

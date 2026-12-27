@@ -283,3 +283,137 @@ next.addEventListener('click', () => {
 retry.addEventListener('click', () => openExercise(missed()));
 evidence.addEventListener('click', () => showEvidence(round.order[round.cursor]));
 restoreMoment();
+
+// Search only the displayed transcript and explanatory notes. Keep query
+// text out of navigation history and map every match back to a real moment.
+const lookup = document.querySelector('#lookup');
+const find = document.querySelector('#find');
+const terms = document.querySelector('#terms');
+const matches = document.querySelector('#matches');
+const count = document.querySelector('#match-count');
+const aliases = new Map([
+  ['one','1'], ['two','2'], ['three','3'], ['five','5'], ['eight','8'],
+  ['+','plus'], ['edges','edge'], ['weights','weight'], ['distances','distance'],
+  ['costs','cost'], ['settled','settle'], ['settling','settle'], ['predecessors','predecessor']
+]);
+const filler = new Set('what where why when which how is are does do did the this that to a an and it we i of in can so for from'.split(' '));
+function words(text) {
+  return [...text.matchAll(/[a-z]+|\d+|\+/gi)].map(m => {
+    const token = m[0].toLowerCase();
+    return { key: aliases.get(token) || token, start:m.index, end:m.index+m[0].length };
+  });
+}
+const excerpts = moments.map(([speech,notes],i) => ({
+  i, time:buttons[i].querySelector('time').textContent,
+  sources:[speech, notes].map(text => ({ text, tokens:words(text) }))
+}));
+
+function highlight(node, source, keys) {
+  const parts = [];
+  let end = 0;
+  for (const token of source.tokens) {
+    if (!keys.has(token.key)) continue;
+    const mark = document.createElement('mark');
+    mark.textContent = source.text.slice(token.start, token.end);
+    parts.push(source.text.slice(end,token.start),mark);
+    end = token.end;
+  }
+  node.replaceChildren(...parts, source.text.slice(end));
+}
+
+function closeSearch() {
+  lookup.hidden = true;
+  find.setAttribute('aria-expanded','false');
+}
+
+function renderMatches() {
+  matches.replaceChildren();
+  const text = terms.value.trim().toLowerCase();
+  const time = /^(\d{1,2}):(\d\d)$/.exec(text);
+  const query = words(text).map(t=>t.key);
+  const keys = new Set(query.filter(k=>!filler.has(k)));
+  if (time || text.includes(':')) keys.clear();
+  if (!text) {
+    count.textContent = 'Pick a suggestion or enter a timestamp.';
+    return;
+  }
+  const hits = [];
+  for (const moment of excerpts) {
+    if (time) {
+      if (moment.time === time[1].padStart(2,'0') + ':' + time[2]) hits.push({ moment, field:0, score:1 });
+      continue;
+    }
+    // Prefer a full phrase, then distinct query terms, then the
+    // lecturer’s own words. Return just one excerpt for each timestamp.
+    let best = 0;
+    let field = 0;
+    moment.sources.forEach(({tokens}, i) => {
+      const matched = new Set(tokens.filter(token=>keys.has(token.key)).map(token=>token.key));
+      if (!matched.size) return;
+      // Match on token boundaries. “2 + 3” can find “two plus three”.
+      const phrase = query.length > 1 && tokens.some((_,start) =>
+        query.every((word,j) => tokens[start+j]?.key === word));
+      const score = matched.size + (phrase ? keys.size + 1 : 0);
+      if (score > best) { best = score; field = i; }
+    });
+    if (best) hits.push({moment,field,score:best});
+  }
+  hits.sort((a,b)=>b.score-a.score || a.moment.i-b.moment.i);
+  // Avoid filling the results with weak matches such as just “C” for
+  // “why is C final” when more specific evidence is available.
+  const best = hits[0]?.score;
+  const relevant = hits.filter(hit => hit.score === best);
+  if (best > keys.size && !time) query.forEach(key=>keys.add(key));
+  count.textContent = relevant.length
+    ? relevant.length + (relevant.length === 1 ? ' match · Enter to open' : ' matches · Enter opens the first')
+    : 'No match. Try “distance”, “2 + 3” or 02:41.';
+  for (const {moment,field} of relevant) {
+    const item = document.createElement('button');
+    item.type = 'button';
+    const label = document.createElement('small');
+    const stamp = document.createElement('time');
+    stamp.textContent = moment.time;
+    label.append(stamp,field ? ' · Notes' : ' · Transcript');
+    const snippet = document.createElement('span');
+    highlight(snippet,moment.sources[field],keys);
+    item.append(label,snippet);
+    item.onclick = () => {
+      closeSearch();
+      showEvidence(moment.i);
+      highlight(quote,moment.sources[0],keys);
+      highlight(note,moment.sources[1],keys);
+    };
+    matches.append(item);
+  }
+}
+find.hidden = false;
+find.onclick = () => {
+  if (!lookup.hidden) return closeSearch();
+  lookup.hidden = false;
+  find.setAttribute('aria-expanded','true');
+  renderMatches();
+  terms.focus();
+  terms.select();
+};
+lookup.oninput = renderMatches;
+lookup.onsubmit = e => {
+  e.preventDefault();
+  if (matches.firstChild) matches.firstChild.click();
+  else terms.focus();
+};
+lookup.onkeydown = e => {
+  if (e.key !== 'Escape') return;
+  e.preventDefault();
+  closeSearch();
+  find.focus();
+};
+for (const button of lookup.querySelectorAll('.suggest button')) {
+  button.onclick = () => {
+    terms.value = button.textContent;
+    renderMatches();
+    terms.focus();
+    terms.select();
+  };
+}
+document.querySelector('.rail').addEventListener('click',closeSearch,true);
+addEventListener('hashchange',closeSearch);
