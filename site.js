@@ -105,6 +105,7 @@ function choices(selector,initial,render) {
   }
   buttons.forEach((button,i)=>button.addEventListener('click',()=>select(i)));
   select(initial);
+  return select;
 }
 const waveform = makeBars('.sound',72);
 waveform.forEach((bar,i) => bar.style.height = 12 + 86*Math.abs(Math.sin(i*.47)*Math.cos(i*1.82))+'%');
@@ -113,10 +114,13 @@ const moments = [
   '“Try going through B instead. Two plus three beats eight.”',
   '“Now C is the closest unvisited vertex, so we can settle it.”'
 ];
-choices('.lecture-demo',1,i=>{
+const seconds = [18,86,161];
+let moment;
+const selectMoment = choices('.lecture-demo',1,i=>{
+  moment = seconds[i];
   document.querySelector('.quote').textContent=moments[i];
   const timeline = document.querySelector('#lecture > a');
-  timeline.href = './noted/#t-' + [18,86,161][i];
+  timeline.href = './noted/#t-' + moment;
   const stamp = document.querySelectorAll('.lecture-demo button')[i].textContent;
   timeline.textContent = 'Open lecture at ' + stamp + ' ↗';
   waveform.forEach((bar,j)=>bar.classList.toggle('lit',j<[8,38,72][i]));
@@ -137,6 +141,7 @@ const syncButton = document.querySelector('.sync button');
 const methods = document.querySelectorAll('.editor-demo .controls button');
 let positions = false;
 function renderMeeting() {
+  methods.forEach((button,i) => button.setAttribute('aria-pressed', String(i === Number(positions))));
   const step = timeline.valueAsNumber;
   const end = step === 4;
   const divergent = end && positions;
@@ -180,7 +185,6 @@ function renderMeeting() {
 }
 methods.forEach((button, i) => button.addEventListener('click', () => {
   positions = i === 1;
-  methods.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
   renderMeeting();
 }));
 timeline.addEventListener('input', renderMeeting);
@@ -213,6 +217,68 @@ function updateCost() {
 }
 members.addEventListener('input',updateCost);
 updateCost();
+
+// Restore all three previews together. Only known sample values can enter
+// a shared link. A private catalog search never travels with the example.
+const examples = {
+  lecture: { key: 'second', read: () => String(moment), label: 'timestamp' },
+  editor: { key: 'edit', read: () => (positions ? 'positions-' : 'ids-') + timeline.value, label: 'edit' },
+  database: { key: 'members', read: () => String(samples[members.valueAsNumber][0]), label: 'range' }
+};
+
+function restoreExamples() {
+  const params = new URLSearchParams(location.search);
+  const stamp = seconds.findIndex(value => String(value) === params.get('second'));
+  selectMoment(stamp < 0 ? 1 : stamp);
+  const edit = /^(ids|positions)-([0-4])$/.exec(params.get('edit'));
+  positions = edit?.[1] === 'positions';
+  timeline.value = edit?.[2] ?? '2';
+  renderMeeting();
+  const sample = samples.findIndex(([last]) => String(last) === params.get('members'));
+  members.valueAsNumber = sample < 0 ? 3 : sample;
+  updateCost();
+}
+restoreExamples();
+addEventListener('popstate', restoreExamples);
+addEventListener('pageshow', restoreExamples);
+
+for (const scene of scenes) {
+  const example = examples[scene.id];
+  // Replace the current entry so dragging a slider never fills Back history.
+  function remember() {
+    const url = new URL(location.href);
+    url.searchParams.set(example.key, example.read());
+    url.hash = scene.id;
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+  }
+  scene.querySelector('.demo').addEventListener('input', remember);
+  scene.querySelector('.demo').addEventListener('click', event => {
+    if (event.target.closest('button')) remember();
+  });
+
+  const button = document.createElement('button');
+  const status = document.createElement('span');
+  const label = 'Copy ' + example.label + ' link';
+  button.className = 'share-example';
+  button.textContent = label;
+  status.setAttribute('role','status');
+  status.className = 'share-feedback';
+  let reset;
+  button.addEventListener('click', async () => {
+    const url = new URL(location.pathname, location.origin);
+    url.searchParams.set(example.key, example.read());
+    url.hash = scene.id;
+    try {
+      await navigator.clipboard.writeText(url.href);
+      status.textContent = 'Link copied';
+      clearTimeout(reset);
+      reset = setTimeout(() => status.textContent = '', 3000);
+    } catch {
+      window.prompt('Copy this ' + example.label + ' link', url.href);
+    }
+  });
+  scene.append(button,status);
+}
 
 // A trefoil drawn as depth-sorted cross sections. The pointer rotates the view.
 const canvas = document.querySelector('.art canvas');

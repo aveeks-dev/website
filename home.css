@@ -177,3 +177,6 @@ footer{margin-top:0}
  .scenes{grid-column:1/-1;min-width:0}
  .scene,.scene :is(a,button,input){scroll-margin-top:80px}
 }
+.share-example{background:none;color:var(--muted);border:none;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#819095;padding:0;min-height:44px}
+.share-example:hover,.share-example:focus-visible,.share-feedback{color:var(--tint)}
+.share-feedback{display:block;min-height:1.55em;font-size:.85rem}
