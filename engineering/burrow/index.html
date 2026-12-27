@@ -2,11 +2,11 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="How Burrow measures SQL query work and recovers database transactions after simulated power loss.">
 <title>Burrow — Engineering notes by Aveek Sarkar</title><link rel="preload" href="../../fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../style.css?v=2"><link rel="stylesheet" href="../notes.css?v=2">
+<link rel="stylesheet" href="../../style.css?v=2"><link rel="stylesheet" href="../notes.css?v=4">
 <a class="skip" href="#content">Skip to notes</a>
 <header><a class="brand" href="../../"><i></i> AVEEK</a><nav aria-label="Main"><a href="../../#engineering">Engineering</a><a href="../../#projects">Projects</a></nav></header>
 <main class="note-page" id="content">
-<div class="note-hero"><p class="eyebrow">RUST · SQL · WEBASSEMBLY</p><h1>Burrow</h1><p class="intro">I built a SQL engine in Rust to explore two questions. When can a full scan beat an index? Which writes survive a power cut?</p><div class="note-actions"><a class="button" href="https://aveeks-dev.github.io/burrow/">Open the SQL playground ↗</a><a href="https://github.com/aveeks-dev/burrow">Source code ↗</a></div></div>
+<div class="note-hero"><p class="eyebrow">RUST · SQL · WEBASSEMBLY</p><h1>Burrow</h1><p class="intro">I built a SQL engine in Rust to explore two questions. When can a full scan beat an index? Which writes survive a power cut?</p><div class="note-actions"><a class="button" href="https://aveeks-dev.github.io/burrow/">Open the SQL playground ↗</a><a href="https://github.com/aveeks-dev/burrow">Source code ↗</a><a href="#crossover">Trace the 50th member ↓</a></div></div>
 <section class="evidence">
 <h2>Can a write survive without confirmation?</h2>
 <p>Two copies of the database each start with 400 loans. Both add 400 more in one transaction. I cut power to the first while it waits for the log to sync and to the second just after the commit returns.</p>
@@ -26,9 +26,32 @@
 <p>The fault-injection tests simulate lost and torn writes. They check that acknowledged commits survive and that recovery does not expose half a transaction.</p><p><a href="https://github.com/aveeks-dev/burrow/blob/main/tests/crash.rs">Read the crash tests ↗</a></p></section>
 <figure><img src="../media/burrow.png" width="1050" height="670" alt="Burrow’s SQL editor and page-read counters above an interactive B+tree visualization"><figcaption>The playground runs the Rust engine in WebAssembly and shows which pages each query touched.</figcaption></figure>
 <section><h2>Measure an equality lookup</h2><p>The benchmark loads 200,000 events and looks up one user. A B+tree index limits the search to matching entries and their table rows. The scan traverses the table to evaluate the same predicate.</p><div class="comparison"><div><strong>109</strong><small>Pages with the index</small></div><div><strong>2,997</strong><small>Pages with a full scan</small></div></div><p>These are distinct page counts on the benchmark fixture. In the playground, use “Loans by one member,” then “Index that column,” then repeat the query to see the difference on the browser dataset.</p><p><a href="https://github.com/aveeks-dev/burrow/blob/main/examples/bench.rs">Read the benchmark code ↗</a></p></section>
+<section id="crossover">
+<h2>Why does member 50 change the result?</h2>
+<p>I searched 25,000 loans for member 1, then widened the range one member at a time. At 49 members the index touches 435 pages, one fewer than a full scan. Member 50 is the first to push the count above 436.</p>
+<p>Of that member’s 28 loans, only two sit on data pages the query hasn’t visited yet. The number of index and branch pages stays the same.</p>
+<div id="loan-trace" hidden>
+  <div class="trace-header"><strong>Member 50</strong><span id="loan-number"></span></div>
+  <div id="loan-strip" aria-hidden="true"></div>
+  <label for="loan-step">Inspect a loan in ID order</label>
+  <input id="loan-step" type="range" min="1" max="28" value="7" autocomplete="off">
+  <div class="trace-jumps" role="group" aria-label="Jump to each change in the page count">
+    <button data-step="1">Start</button>
+    <button data-step="7">First new page</button>
+    <button data-step="23">Second new page</button>
+  </div>
+  <output for="loan-step" id="loan-result">
+    <strong id="loan-tally"></strong>
+    <span id="loan-place"></span>
+  </output>
+  <p>Each block represents one loan. A plus sign marks the first visit to a new leaf. This reconstruction counts distinct pages in loan ID order. The database can visit them in a different order.</p>
+</div>
+<p>Compare <a href="https://aveeks-dev.github.io/burrow/?members=1-49#index-experiment">members 1–49</a> with <a href="https://aveeks-dev.github.io/burrow/?members=1-50#index-experiment">members 1–50</a> in Burrow. Open <strong>Trace the reads</strong> to check leaves 104 and 369. <a href="https://github.com/aveeks-dev/website/blob/main/engineering/burrow/generate.mjs">Reproduce the measurements ↗</a></p>
+</section>
+<script type="module" src="./loans.js"></script>
 <section>
-<h2>When the scan wins</h2>
-<p>In a separate browser experiment, I loaded the same 25,000 loans into two databases. Only one has an index on member ID. Looking up member 42 touches 40 distinct pages with the index and 436 without it.</p>
+<h2>How far does the result generalize?</h2>
+<p>The browser experiment uses two copies of the library. Only one has an index on member ID. Looking up member 42 touches 40 distinct pages with the index and 436 without it.</p>
 <p>Widen the range to all 900 members. The scan still touches 436 pages. The indexed query now touches 695 because it reads the index and visits the table for the loan dates. These counts measure distinct pages, so they can’t tell us how much faster a query runs on disk.</p>
 <p><a href="https://aveeks-dev.github.io/burrow/?members=1-900#index-experiment">Run the 900-member comparison</a> or <a href="https://aveeks-dev.github.io/burrow/?members=42-42#index-experiment">try member 42</a>. The worker checks that both plans agree on loan count and earliest and latest dates.</p>
 </section>

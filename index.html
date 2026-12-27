@@ -143,7 +143,7 @@
 <div class="comparison"><div><strong>109</strong><small>Index page reads</small></div><div><strong>2,997</strong><small>Full-scan page reads</small></div></div>
 <p class="case-caption">One equality query over 200,000 rows. <a href="https://github.com/aveeks-dev/burrow/blob/main/examples/bench.rs">See the benchmark ↗</a></p>
 <h3>What happens when power cuts out?</h3><p>Fault-injection tests drop or tear unflushed writes, then reopen the database and check that acknowledged commits survive. Retry a batch with fresh IDs after a crash. You can end up with 400 duplicate loans.</p>
-<div class="case-links"><a href="./engineering/burrow/">Read the Burrow case study →</a><a href="https://aveeks-dev.github.io/burrow/?cut=3-fresh#plug">Compare two retries ↗</a></div></div></details>
+<div class="case-links"><a href="./engineering/burrow/">Read the Burrow case study →</a><a href="./engineering/burrow/#crossover">Trace the 50th member →</a><a href="https://aveeks-dev.github.io/burrow/?cut=3-fresh#plug">Compare two retries ↗</a></div></div></details>
 <details open><summary><span>Distributed systems</span><strong>Tandem</strong><small>TypeScript / CRDT</small></summary><div class="case-body">
 <p>A collaborative text editor with a network you can partition. Replicas exchange missing operations when the connection heals.</p>
 <div class="comparison"><div><strong>2,000</strong><small>Random network scenarios</small></div><div><strong>40%</strong><small>Simulated packet loss ceiling</small></div></div>

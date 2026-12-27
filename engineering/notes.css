@@ -66,3 +66,20 @@
   .selectors { grid-template-columns: 1fr; }
   #deliveries small { font-size: .8rem; }
 }
+
+#loan-trace { max-width: 740px; padding: clamp(14px, 3vw, 28px); margin: 22px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.trace-header,.trace-jumps { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.trace-header { justify-content:space-between; }
+#loan-number,#loan-strip { font:500 .85rem 'DM Mono',monospace; color:var(--accent); }
+#loan-strip { display:grid; grid-template-columns:repeat(28,1fr); gap:4px; margin:24px 0; }
+#loan-strip span { cursor:pointer; border-radius:3px; background:#303d48; text-align:center; line-height:36px; }
+#loan-strip .counted { background:#a1b6c8; color:var(--bg); }
+#loan-strip span:not(:empty) { background:var(--accent); color:var(--bg); }
+#loan-strip .active { outline:2px solid white; outline-offset:2px; }
+#loan-step { width:100%; height:44px; margin:0; accent-color:var(--accent); }
+.trace-jumps button { font-size:.91rem; background:transparent; color:inherit; min-height:44px; padding:6px 12px; border:1px solid #728595; border-radius:6px; }
+.trace-jumps button[aria-pressed=true],.trace-jumps button:hover { color:var(--accent); border-color:var(--accent); background:#233328; }
+#loan-result { display:grid; gap:6px; margin:20px 0 12px; }
+#loan-tally { color:var(--accent); font-size:1.2rem; }
+#loan-trace p { font-size:.88rem; margin:0; }
+@media(max-width:690px){#loan-strip {grid-template-columns:repeat(14,1fr); gap:6px} .trace-jumps button{flex:auto}}
