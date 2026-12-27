@@ -20,7 +20,7 @@
 <section class="hero" aria-labelledby="hello">
   <div class="hero-copy">
     <h1 id="hello">Hi, I’m<br><em>Aveek Sarkar.</em></h1>
-    <p class="intro">I’m a computer science student at the <strong>University of Michigan</strong>. Try two of my projects in your browser. <a href="https://aveeks-dev.github.io/burrow/#plug">Cut power to a database</a> during a commit or <a href="https://tandem-seven-gilt.vercel.app/#tabs">edit offline in two tabs</a> and reconnect.</p>
+    <p class="intro">I’m a computer science student at the <strong>University of Michigan</strong>. Try my projects in your browser. <a href="https://aveeks-dev.github.io/burrow/#plug">Cut power to a database</a> during a commit or <a href="https://tandem-seven-gilt.vercel.app/#tabs">edit offline in two tabs</a> and reconnect.</p>
     <div class="actions"><a class="button" href="#featured">See my work ↓</a><a href="mailto:aveeks@umich.edu">Get in touch ↗</a></div>
   </div>
   <div class="art">
@@ -66,8 +66,8 @@
         <div class="demo editor-demo">
           <div class="bar"><span>● &nbsp; Tandem</span>Sync example</div>
           <div class="docs">
-            <div><small>EDITOR A</small><div>Let’s meet <mark>outside </mark><span>today.</span></div></div>
-            <div><small>EDITOR B</small><div>Let’s meet <mark>at noon </mark><span>today.</span></div></div>
+            <div><small>ALICE</small><div>Let’s meet <mark>outside </mark><span>today.</span></div></div>
+            <div><small>BOB</small><div>Let’s meet <mark>at noon </mark><span>today.</span></div></div>
           </div>
           <div class="sync"><span aria-live="polite">Two offline edits</span><button>Reconnect ↗</button></div>
         </div>
@@ -75,7 +75,7 @@
       <p class="stack">02 &nbsp; / &nbsp; TypeScript · Distributed systems</p>
       <h3>Tandem</h3>
       <p>Two people edit the same sentence offline. Who gets the first word? I built a text editor that gives every character a stable ID, then tested the merge algorithm across 2,000 simulated networks.</p>
-      <a href="https://tandem-seven-gilt.vercel.app/">Try the network simulator ↗</a>
+      <a id="run-merge" href="https://tandem-seven-gilt.vercel.app/?trace=meeting&amp;step=2#packet-replay">Replay these offline edits ↗</a>
       <a class="source" href="https://github.com/aveeks-dev/tandem">View source ↗</a>
     </section>
     <section id="database" class="scene">

@@ -106,6 +106,11 @@ syncButton.addEventListener('click',()=>{
   document.querySelectorAll('.docs mark').forEach((el,i)=>{
     el.textContent = synced ? 'outside at noon ' : ['outside ','at noon '][i];
   });
+  const replay = document.querySelector('#run-merge');
+  const url = new URL(replay.href);
+  url.searchParams.set('step', synced ? '4' : '2');
+  replay.href = url.href;
+  replay.textContent = synced ? 'Inspect the merged sentence ↗' : 'Replay these offline edits ↗';
   syncButton.textContent = synced?'Reset ↺':'Reconnect ↗';
   document.querySelector('.sync span').textContent = synced?'Both copies match':'Two offline edits';
 });
