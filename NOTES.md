@@ -22,6 +22,7 @@ Then open http://localhost:4390/website/
 - All old addresses still work, including links like `#projects`.
 - Burrow, Tandem and Termtrail run code copied from their repos. The versions are frozen, so later fixes there need copying again.
 - The guestbook is saved only in the visitor's own browser. The disk and the power cut are simulated.
+- Termtrail and Tandem code was last synced on the night of December 27.
 - The Noted lecture is written for the demo, and labeled as a sample.
 - No resume link: the PDF shows a phone number.
 
