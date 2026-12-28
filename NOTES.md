@@ -33,12 +33,12 @@ Then open http://localhost:4390/website/
 
 ## Checked
 
-- 22 browser tests in Chromium, 6 unit tests. GitHub also runs the page tests in Firefox and WebKit on every pull request.
+- 22 browser tests in Chromium, 6 unit tests. GitHub also runs them all, 3D bench included, in Firefox and WebKit (Safari's engine) on every pull request.
 - 60 frames per second at full quality on this Mac.
 
 ## Not checked
 
-- A real phone, and the 3D bench in Safari or Firefox.
+- A real phone, or the actual Safari app.
 - The deploy workflow.
 - The Devpost link refused an automated check (403), so click it once.
 
