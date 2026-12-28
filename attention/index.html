@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How does it know what comes next? · Aveek Sarkar</title>
+<meta name="description" content="A tiny transformer running in your browser. Follow the string to see which letters it looks at, then switch parts of it off.">
+<meta name="theme-color" content="#b98a58">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/transformer/page.css">
+<script type="module" src="/src/transformer/page.ts"></script>
+</head>
+<body>
+<header><a class="tape" href="../">Aveek Sarkar</a><a href="https://github.com/aveeks-dev/neural-net-from-scratch">Source</a></header>
+<main>
+<section class="note top"><h1>How does it know what comes next?</h1>
+<p>A tiny transformer reads random letters that start repeating. Pick any letter and follow the string to see where it looks.</p></section>
+<section class="board" aria-label="The line of letters">
+  <div class="scroll" tabindex="0" aria-label="Letters, scrolls sideways"><div class="wide"><svg class="string" data-top aria-hidden="true"></svg><div class="tiles"></div><svg class="string" data-low aria-hidden="true"></svg></div></div>
+</section>
+<section class="below">
+  <div class="note answer"><p class="big" data-answer aria-live="polite">Waking it up…</p>
+    <label>Letter<input type="range" data-pos min="1" max="39" value="26"></label>
+    <label>Repeats every <output data-len>11</output> letters<input type="range" data-period min="8" max="18" value="11"></label>
+    <button type="button" class="btn" data-shuffle>New letters</button></div>
+  <div class="note break"><h2>Now break it</h2>
+    <p>Switch off any part. The score is from 100 fresh lines, checked in your browser.</p>
+    <p class="score"><b data-score>–</b> of the repeated letters right</p>
+    <fieldset><legend>Hide the letter before</legend><div class="keys" data-blind><button type="button" data-v="early" aria-pressed="false">in the first copy</button><button type="button" data-v="late" aria-pressed="false">everywhere after</button></div></fieldset>
+    <fieldset><legend>First layer</legend><div class="keys" data-layer="0"></div></fieldset>
+    <fieldset><legend>Second layer</legend><div class="keys" data-layer="1"></div></fieldset>
+    <button type="button" class="btn plain" data-fix disabled>Put it all back</button></div>
+  <div class="note why"><h2>What the string shows</h2>
+    <p><b>Red, above:</b> the second layer looks back for this letter, but lands one spot after it. That’s the letter to copy.</p>
+    <p><b>Blue, below:</b> it can find that spot because the first layer already made each letter peek at the one before it.</p>
+    <p>One layer can’t do both steps. In five runs of each, two layers reached 100%, and one layer with more weights never passed 34%.</p>
+    <p><a href="https://github.com/aveeks-dev/neural-net-from-scratch/pull/3">The experiment and its limits</a></p></div>
+</section>
+</main>
+</body>
+</html>

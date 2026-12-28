@@ -164,7 +164,7 @@ export async function openLab() {
     'TERMTRAIL PLANNER  ON TIME',
     `RINK      HOCKEY   ${rinkScore()}`,
   ]);
-  const HOME_LINES = ['Welcome. Touch everything except the plug.', 'He says that one’s “for science.”', 'I run on batteries. You’ll see why.', 'The board on the wall is real class data.', 'You can type on those screens, you know.'];
+  const HOME_LINES = ['Welcome. Touch everything except the plug.', 'He says that one’s “for science.”', 'I run on batteries. You’ll see why.', 'The board on the wall is real class data.', 'You can type on those screens, you know.', 'One of those books is about a very small brain.'];
   const ROBOT_SPOTS: Record<Place, [number, number]> = { home: [4.75, 1.5], burrow: [-1.65, 0.25], tandem: [-2.6, 1.35], noted: [4.75, 1.5], termtrail: [4.75, 1.5], rink: [5.0, 0.7] };
   const spotFor = (p: Place): [number, number] => (tall() && p !== 'rink' && p !== 'burrow' ? [-1.9, 2.75] : ROBOT_SPOTS[p]);
   let homeLine = 0, idleAt = 0;
@@ -247,6 +247,7 @@ export async function openLab() {
     { id: 'termtrail', object: board.hit, tip: 'Termtrail', at: ['home'] },
     { id: 'rink', object: rink.hit, tip: 'Take a shot', at: ['home'] },
     { id: 'robot', object: robot.hit, tip: 'Hello', at: ['home'] },
+    { id: 'books', object: room.booksHit, tip: 'A tiny transformer', at: ['home'] },
     { id: 'lamp', object: room.lampHit, tip: 'Lamp', at: ['home', 'burrow'] },
   ];
   const ray = new THREE.Raycaster();
@@ -289,6 +290,7 @@ export async function openLab() {
     tip.hidden = true;
     if (p.id === 'lamp') { sfx.click(); app.say(room.toggleLamp() ? 'Better.' : 'Moody.', 'ok', 3); }
     else if (p.id === 'robot') { sfx.chirp(); app.say(HOME_LINES[homeLine++ % HOME_LINES.length], 'happy', 5); }
+    else if (p.id === 'books') { sfx.click(); location.href = './attention/'; }
     else if (p.id === 'plug') burrow.pick!('plug');
     else if (place === 'home') { go(p.id.startsWith('term') && p.id !== 'termtrail' ? 'tandem' : (p.id as Place)); if (/^term\d/.test(p.id)) stations.tandem.pick!(p.id); }
     else stations[place as Station].pick?.(p.id);

@@ -11,6 +11,7 @@ export default defineConfig({
       input: {
         lab: resolve(import.meta.dirname, 'index.html'),
         quick: resolve(import.meta.dirname, 'quick/index.html'),
+        attention: resolve(import.meta.dirname, 'attention/index.html'),
         archive: resolve(import.meta.dirname, 'archive/index.html'),
       },
     },

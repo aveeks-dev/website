@@ -4,6 +4,7 @@ import { C, ball, clamp, cyl, lathe, mat, put, rbox, sticky, surface, tape, wood
 export interface Room {
   group: THREE.Group;
   lampHit: THREE.Object3D;
+  booksHit: THREE.Object3D;
   toggleLamp(): boolean;
   update(t: number, dt: number, mains: number): void;
 }
@@ -142,6 +143,8 @@ export function buildRoom(scene: THREE.Scene): Room {
   put(rbox(2.4, 0.14, 0.9, 0.03, deskMat), hook);
   [[0.24, 1.2, C.navy], [0.3, 1.0, C.tomato], [0.2, 1.3, C.sage], [0.26, 1.1, C.maize]].forEach(([w, h, c], i) => put(rbox(w, h, 0.7, 0.02, mat(c, 0.8)), hook, [-0.9 + i * 0.32, h / 2 + 0.07, 0]));
 
+  const booksHit = put(new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.5, 0.9), new THREE.MeshBasicMaterial({ visible: false })), hook, [-0.45, 0.8, 0.05]);
+
   // mug
   const mug = put(new THREE.Group(), group, [-3.5, 0, 1.9], [0, -2.4, 0]);
   const glaze = mat(C.navy, 0.28);
@@ -212,7 +215,7 @@ export function buildRoom(scene: THREE.Scene): Room {
   let on = true, level = 1;
   return {
     group,
-    lampHit,
+    lampHit, booksHit,
     toggleLamp: () => (on = !on),
     update(t, dt, mains) {
       level += ((on ? 1 : 0) - level) * clamp(dt * 14, 0, 1);
