@@ -1,0 +1,21 @@
+@font-face{font-family:"Bricolage Grotesque Variable";src:url("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Martian Mono Variable";src:url("@fontsource-variable/martian-mono/files/martian-mono-latin-wght-normal.woff2") format("woff2");font-weight:100 800;font-display:swap}
+@font-face{font-family:"Shantell Sans Variable";src:url("@fontsource-variable/shantell-sans/files/shantell-sans-latin-wght-normal.woff2") format("woff2");font-weight:300 800;font-display:swap}
+:root{--night:#1d1830;--paper:#f7edd8;--paper2:#ecdfc3;--ink:#241c2c;--soft:#5d5163;--tomato:#c4311c;--maize:#ffc72e;--ice:#cfe6f2;--cream:#fff6e2;
+--sans:"Bricolage Grotesque Variable",system-ui,sans-serif;--mono:"Martian Mono Variable",ui-monospace,monospace;--hand:"Shantell Sans Variable",cursive}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:400 17px/1.5 var(--sans)}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:.08em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--maize);outline-offset:3px;border-radius:4px}
+[hidden]{display:none!important}
+.tape{display:inline-block;background:linear-gradient(#d8472f,#b92c18);color:#fffaf0;font:800 13px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;padding:9px 11px 8px;text-decoration:none;box-shadow:0 1px 0 #ffffff38 inset,0 2px 5px #0007;text-shadow:0 1px 0 #fff4,0 0 1px #fff}
+.btn{display:inline-block;border:0;border-radius:9px;background:var(--tomato);color:#fff;font-weight:700;padding:12px 18px;text-decoration:none;box-shadow:0 4px 0 #7e1c0d;transition:transform .08s,box-shadow .08s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #7e1c0d}
+.btn:disabled{filter:grayscale(.7);opacity:.6;cursor:default}
+.btn.plain{background:var(--paper2);color:var(--ink);box-shadow:0 4px 0 #c5b48f}
+.btn.plain:active{box-shadow:0 1px 0 #c5b48f}
+.skip{position:fixed;left:12px;top:-80px;z-index:50;background:var(--paper);color:var(--ink);padding:12px 16px;border-radius:8px}
+.skip:focus{top:12px}

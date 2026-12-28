@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
-import { compareAccess, createIndexExperiment } from '../../../burrow/web/index-experiment.js';
+import { compareAccess, createIndexExperiment } from '../../../../burrow/web/index-experiment.js';
 
-const root = new URL('../../../burrow/', import.meta.url);
+const root = new URL('../../../../burrow/', import.meta.url);
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
 const db = await createIndexExperiment(await readFile(new URL('web/burrow.wasm', root)));
 const prefixes = Array.from({ length: 50 }, (_, i) => compareAccess(db, 1, i + 1));

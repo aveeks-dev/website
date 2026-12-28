@@ -1,155 +1,48 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aveek Sarkar · Computer Science at Michigan</title>
-<meta name="description" content="Aveek Sarkar, computer science student at the University of Michigan. Explore a sample lecture, merge offline edits and test database recovery in your browser.">
-<link rel="canonical" href="https://aveeks-dev.github.io/website/">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aveek Sarkar's workbench</title>
+<meta name="description" content="Aveek Sarkar, computer science at the University of Michigan. A workbench of real projects you can use, unplug and break in your browser.">
+<meta name="theme-color" content="#1d1830">
 <meta property="og:type" content="website">
+<meta property="og:title" content="Aveek Sarkar's workbench. Please break something.">
+<meta property="og:description" content="The site starts unplugged. Plug it in, then see what else you can break.">
 <meta property="og:url" content="https://aveeks-dev.github.io/website/">
-<meta property="og:title" content="Aveek Sarkar · Computer Science at Michigan">
-<meta property="og:description" content="Explore a sample lecture in Noted, merge offline edits in Tandem and test crash recovery in Burrow. All three run in your browser.">
-<meta property="og:image" content="https://aveeks-dev.github.io/website/preview.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Aveek Sarkar · Michigan Computer Science. Explore a lecture. Merge offline edits. Crash a database.">
+<meta property="og:image" content="https://aveeks-dev.github.io/website/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2"><link rel="stylesheet" href="home.css?v=9">
-<a class="skip" href="#featured">Skip to projects</a>
-<header><a class="brand" href="./"><i></i> AVEEK SARKAR</a><nav aria-label="Main"><a href="#featured">Projects</a><a href="#engineering">Notes</a><a href="#about">About</a><a href="https://github.com/aveeks-dev">GitHub ↗</a></nav></header>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script type="module" src="/src/boot.ts"></script>
+</head>
+<body>
+<canvas id="room" aria-hidden="true" tabindex="-1"></canvas>
+<header id="top">
+  <a class="skip" href="./quick/">Skip to the 60-second version</a>
+  <a class="tape name" href="#home" id="home-link">Aveek Sarkar</a>
+  <nav aria-label="Links">
+    <button type="button" id="sound" aria-pressed="false">Sound off</button>
+    <a href="https://github.com/aveeks-dev">GitHub</a>
+    <a class="quick" href="./quick/">60-second version</a>
+  </nav>
+</header>
 <main>
-<section class="hero" aria-labelledby="hello">
-  <div class="hero-copy">
-    <h1 id="hello">Hi, I’m<br><em>Aveek Sarkar.</em></h1>
-    <p class="intro">I study computer science at the <strong>University of Michigan</strong>. Try <a href="https://aveeks-dev.github.io/burrow/?cut=3-fresh#plug">cutting power to my Rust database</a> or <a href="https://tandem-seven-gilt.vercel.app/#tabs">editing offline in two tabs</a> with my TypeScript editor.</p>
-    <p class="availability">Seeking a summer 2027 software engineering internship.</p>
-    <div class="actions">
-      <a class="button" href="#featured">See my work ↓</a>
-      <div class="contact">
-        <a href="mailto:aveeks@umich.edu">aveeks@umich.edu</a>
-        <button id="copy-email" aria-label="Copy email address" title="Copy email address" hidden>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>
-        </button>
-        <span role="status" id="copy-status"></span>
-      </div>
-    </div>
-  </div>
-  <div class="art">
-    <canvas aria-hidden="true"></canvas>
-    <button id="motion" hidden aria-label="Pause animation" title="Pause animation">
-      <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M5 3h3v14H5zm7 0h3v14h-3z"/></svg>
-    </button>
-  </div>
-</section>
-<section class="section showcase" id="featured" tabindex="-1" aria-label="Featured projects">
-  <div class="guide">
-    <h2>Selected work</h2>
-    <nav aria-label="Featured projects">
-      <a href="#lecture"><small>01</small>Noted</a>
-      <a href="#editor"><small>02</small>Tandem</a>
-      <a href="#database"><small>03</small>Burrow</a>
-    </nav>
-    <a class="all" href="#projects">All projects ↓</a>
-  </div>
-  <div class="scenes">
-    <section id="lecture" class="scene">
-      <div class="preview">
-        <div class="demo lecture-demo">
-          <div class="bar"><span>● &nbsp; Noted</span>Sample lecture</div>
-          <svg viewBox="0 0 440 162" role="img" aria-label="Two routes from A to C. The direct route costs eight. Going through B costs five.">
-            <path d="M78 114L220 35 362 114Z" fill="none" stroke="#46515f" stroke-width="2"/>
-            <path class="route" d="M78 114L220 35 362 114" fill="none" stroke="currentColor" stroke-width="3"/>
-            <g fill="#16242a" stroke="currentColor" stroke-width="1.5"><circle cx="78" cy="114" r="21"/><circle cx="220" cy="35" r="21"/><circle cx="362" cy="114" r="21"/></g>
-            <g fill="currentColor" text-anchor="middle" font-family="monospace" font-size="18"><text x="78" y="120">A</text><text x="220" y="41">B</text><text x="362" y="120">C</text><text x="137" y="62">2</text><text x="302" y="62">3</text><text x="220" y="138">8</text></g>
-          </svg>
-          <div class="sound"></div>
-          <div class="quote" aria-live="polite">“Try going through B instead. Two plus three beats eight.”</div>
-          <div class="controls" role="group" aria-label="Lecture timestamps"><button aria-pressed="false">00:18</button><button aria-pressed="true">01:26</button><button aria-pressed="false">02:41</button></div>
-        </div>
-      </div>
-      <p class="stack">01 &nbsp; / &nbsp; MHacks 2025 · React · Gemini</p>
-      <h3>Noted</h3>
-      <p>My team recorded lectures with Mentra Live glasses. I built the dashboard that lets students find a moment in the recording and check each AI answer against the transcript.</p>
-      <a href="./noted/#t-86">Explore the lecture timeline ↗</a>
-      <a class="source" href="https://github.com/Movenanter/Noted">Team source ↗</a>
-    </section>
-    <section id="editor" class="scene">
-      <div class="preview">
-        <div class="demo editor-demo">
-          <div class="bar"><span>● &nbsp; Tandem</span><span id="edit-step">3 / 5</span></div>
-          <div class="docs">
-            <div><small>ALICE</small><div>Let’s meet <mark>outside</mark> today.</div></div>
-            <div><small>BOB</small><div>Let’s meet <mark class="bob">at noon</mark> today.</div></div>
-          </div>
-          <div class="sync"><span aria-live="polite">Two offline edits</span><button>Reconnect ↗</button></div>
-          <input id="edit-time" type="range" autocomplete="off" min="0" max="4" value="2" aria-label="Replay offline edits">
-          <div class="controls" role="group" aria-label="Merge algorithm">
-            <button aria-pressed="true">Stable IDs</button>
-            <button aria-pressed="false">Positions</button>
-          </div>
-          <p id="edit-note" role="status">Both phrases attach to the same “t” in “today”. Reconnect to see whose words come first.</p>
-        </div>
-      </div>
-      <p class="stack">02 &nbsp; / &nbsp; TypeScript · Distributed systems</p>
-      <h3>Tandem</h3>
-      <p>Two people edit the same sentence offline. Even after every message arrives, their copies can disagree. I gave each character a stable ID and tested the editor across 2,000 simulated networks.</p>
-      <a id="run-merge" href="https://tandem-seven-gilt.vercel.app/?trace=meeting&amp;step=2#packet-replay">Replay these offline edits ↗</a>
-      <a class="source" href="https://github.com/aveeks-dev/tandem">View source ↗</a>
-    </section>
-    <section id="database" class="scene">
-      <div class="preview">
-        <div class="demo db-demo">
-          <div class="bar"><span>● &nbsp; Burrow</span>25,000 loans</div>
-          <h4>When does an index read more pages?</h4>
-          <label for="members">Member range <strong id="range-label">1–25</strong></label>
-          <input id="members" type="range" autocomplete="off" min="0" max="8" step="1" value="3" aria-label="Number of library members to search" aria-valuetext="Members 1 to 25">
-          <div class="cost"><span>B+tree index</span><b id="index-pages">352 pages</b></div>
-          <div class="track"><i id="index-bar"></i></div>
-          <div class="cost"><span>Full scan</span><b>436 pages</b></div>
-          <div class="track"><i class="scan-bar"></i></div>
-          <output for="members" id="difference">704 loans · Index reads 84 fewer pages</output>
-        </div>
-      </div>
-      <p class="stack">03 &nbsp; / &nbsp; Rust · SQL · WebAssembly</p>
-      <h3>Burrow</h3>
-      <p>I built a SQL database in Rust and measured how many distinct pages each query touches. Move the slider from 25 members to 50. The index visits so many table pages that reading the whole table costs less.</p>
-      <a id="run-range" href="https://aveeks-dev.github.io/burrow/?members=1-25#index-experiment">Run this range in Burrow ↗</a>
-      <a class="source" href="https://github.com/aveeks-dev/burrow/blob/main/web/index-experiment.js">View source ↗</a>
-    </section>
-  </div>
-</section>
-<section id="projects" class="section"><details id="catalog"><summary><h2>All projects</h2><span>Search by topic or technology</span></summary><div class="filters" aria-label="Project filters"><button aria-pressed="true" data-filter="All">All</button><button aria-pressed="false" data-filter="Systems">Systems</button><button aria-pressed="false" data-filter="Apps">Apps</button><button aria-pressed="false" data-filter="Data">Data</button></div><label class="search-label">Search projects<input id="project-search" type="search" placeholder="Try Rust or baseball"></label><p id="count" aria-live="polite"></p><div class="grid">
-<article id="noted" data-category="Apps" style="border-top-color:var(--accent)"><p class="stack">MHacks 2025 · Hackathon · React</p><h3>Noted</h3><p>Upload a lecture recording from Mentra Live smart glasses, search the transcript and ask Gemini questions about what you heard.</p><div class="links"><a href="./noted/" aria-label="Noted case study">Case study →</a><a href="https://devpost.com/software/noted-j96sqv">Devpost ↗</a></div></article>
-<article data-alias="Burrow" id="burrow" data-category="Systems"><p class="stack">Rust · WebAssembly</p><h3>Burrow</h3><p>Run SQL against a database built from scratch. Inspect B+tree page reads, add an index, or simulate a power loss mid-commit.</p><div class="links"><a href="https://github.com/aveeks-dev/burrow" aria-label="Burrow source">Source ↗</a><a href="https://aveeks-dev.github.io/burrow/" aria-label="Try it · Burrow demo">Try it ↗</a></div></article>
-<article id="tandem" data-category="Systems"><p class="stack">TypeScript · CRDTs</p><h3>Tandem</h3><p>Edit across three replicas, break network links, and watch the documents converge when the connection returns.</p><div class="links"><a href="https://github.com/aveeks-dev/tandem" aria-label="Tandem source">Source ↗</a><a href="https://tandem-seven-gilt.vercel.app" aria-label="Try it · Tandem demo">Try it ↗</a></div></article>
-<article data-alias="Michigan Course Planner" id="backpacker" data-category="Apps"><p class="stack">Next.js · TypeScript</p><h3>Termtrail</h3><p>Plan a University of Michigan degree, generate conflict-free schedules, and export a week to your calendar.</p><div class="links"><a href="https://github.com/aveeks-dev/backpacker" aria-label="Termtrail source">Source ↗</a><a href="https://backpacker-neon.vercel.app/plan?ids=eecs-398,eecs-440" aria-label="Try it · Termtrail demo">Try it ↗</a></div></article>
-<article data-alias="Trace Diff" id="trace-diff" data-category="Systems"><p class="stack">JavaScript · Test tooling</p><h3>Test Run Comparison</h3><p>Compare timestamped test runs, tune timing tolerances and export dropped samples and unexpected readings.</p><div class="links"><a href="https://github.com/aveeks-dev/website/tree/main/trace-diff">Source ↗</a><a href="./trace-diff/">Compare runs ↗</a></div></article>
-<article data-alias="Road Review" id="road-review" data-category="Data"><p class="stack">JavaScript · Image annotation</p><h3>Road Inspection Dashboard</h3><p>Review five simulated road inspections in confidence order. Correct a prediction, record why, and export the audit trail.</p><div class="links"><a href="https://github.com/aveeks-dev/website/tree/main/road-review" aria-label="Road Inspection Dashboard source">Source ↗</a><a href="./road-review/" aria-label="Try it · Road Inspection Dashboard demo">Try it ↗</a></div></article>
-<article data-alias="Catalog Check" id="catalog-check" data-category="Data"><p class="stack">TypeScript · Data validation</p><h3>Product Data Validator</h3><p>Reconcile two fictional supplier feeds. Fix conflicting product records, isolate invalid rows, and export a clean catalog.</p><div class="links"><a href="https://github.com/aveeks-dev/website/tree/main/catalog-check" aria-label="Product Data Validator source">Source ↗</a><a href="./catalog-check/" aria-label="Try it · Product Data Validator demo">Try it ↗</a></div></article>
-<article data-alias="Shot Signal" id="shot-signal" data-category="Data"><p class="stack">JavaScript · D3</p><h3>Basketball Shot Analysis</h3><p>Replay simulated possessions and break down the scoring gap into shot selection and finishing.</p><div class="links"><a href="https://github.com/aveeks-dev/shot-signal" aria-label="Basketball Shot Analysis source">Source ↗</a><a href="./shot-signal/" aria-label="Try it · Basketball Shot Analysis demo">Try it ↗</a></div></article>
-<article data-alias="Road Game" id="road-game" data-category="Systems"><p class="stack">JavaScript · Dynamic programming</p><h3>Basketball Route Planner</h3><p>Plan a basketball road trip and compare a nearest-neighbor route with the exact optimum. Inspect the stops, mileage, and savings.</p><div class="links"><a href="https://github.com/aveeks-dev/road-game" aria-label="Basketball Route Planner source">Source ↗</a><a href="./road-game/" aria-label="Try it · Basketball Route Planner demo">Try it ↗</a></div></article>
-<article data-alias="Replay Review" id="replay-review" data-category="Data"><p class="stack">JavaScript · Event reconstruction</p><h3>Play-by-Play Validator</h3><p>Inspect a basketball possession timeline, infer missing events, and flag contradictions in an editable play-by-play feed.</p><div class="links"><a href="https://github.com/aveeks-dev/replay-review" aria-label="Play-by-Play Validator source">Source ↗</a><a href="./replay-review/" aria-label="Try it · Play-by-Play Validator demo">Try it ↗</a></div></article>
-<article data-alias="Diamond Scout" id="diamondscout" data-category="Data"><p class="stack">TypeScript · MLB stats</p><h3>MLB Pitcher Matchups</h3><p>Compare probable starters using recent form, opponent splits, ballpark factors, and fantasy ownership.</p><div class="links"><a href="https://github.com/aveeks-dev/diamondscout" aria-label="MLB Pitcher Matchups source">Source ↗</a><a href="./diamond-scout/" aria-label="Try it · MLB Pitcher Matchups matchup lab">Try it ↗</a></div></article>
-<article data-alias="Neural Net from Scratch" id="neural-net-from-scratch" data-category="Data"><p class="stack">Python · NumPy</p><h3>Handwritten Digit Classifier</h3><p>A feedforward digit classifier with hand-derived backpropagation checked against numerical gradients.</p><div class="links"><a href="https://github.com/aveeks-dev/neural-net-from-scratch" aria-label="Handwritten Digit Classifier source">Source ↗</a><a href="./digit-lab/" aria-label="Try it · Handwritten Digit Classifier demo">Try it ↗</a></div></article>
-<article id="safereach" data-category="Apps"><p class="stack">Accessibility · Hackathon</p><h3>SafeReach</h3><p>A Code for Climate 2026 project designed to give older adults clear disaster alerts, evacuation plans, and caregiver notifications.</p><div class="links"><a href="https://github.com/aveeks-dev/safereach" aria-label="Project repository · SafeReach">Project repository ↗</a></div></article>
-<article data-alias="Bulletly" id="bulletly" data-category="Apps"><p class="stack">Python · CLI</p><h3>Résumé Analyzer</h3><p>A command-line tool that reviews résumé bullets for impact and clarity, with AI-assisted rewrites and an offline dry run.</p><div class="links"><a href="https://github.com/aveeks-dev/Bulletly" aria-label="Résumé Analyzer source">Source ↗</a><a href="./bulletly-audit/" aria-label="Try it · Résumé Analyzer metric audit">Try it ↗</a></div></article>
-<article data-alias="Pathfinder" id="pathfinder" data-category="Apps"><p class="stack">TypeScript · Web</p><h3>Student Opportunity Finder</h3><p>A web project for exploring opportunities for high school students.</p><div class="links"><a href="https://github.com/aveeks-dev/pathfinder" aria-label="Project repository · Student Opportunity Finder">Project repository ↗</a></div></article>
-</div><p id="empty" hidden>No projects match. Try another search or filter.</p></details></section>
-<section id="engineering" class="section">
-<p class="eyebrow">ENGINEERING NOTES</p>
-<h2>Database and editor internals</h2>
-<div class="case-grid">
-<details open><summary><span>Database internals</span><strong>Burrow</strong><small>Rust / WebAssembly</small></summary><div class="case-body">
-<p>A small relational database with a B+tree, write-ahead log, and SQL planner. Its browser demo runs the Rust engine in WebAssembly.</p>
-<div class="comparison"><div><strong>109</strong><small>Index page reads</small></div><div><strong>2,997</strong><small>Full-scan page reads</small></div></div>
-<p class="case-caption">One equality query over 200,000 rows. <a href="https://github.com/aveeks-dev/burrow/blob/main/examples/bench.rs">See the benchmark ↗</a></p>
-<h3>What happens when power cuts out?</h3><p>Fault-injection tests drop or tear unflushed writes, then reopen the database and check that acknowledged commits survive. Retry a batch with fresh IDs after a crash. You can end up with 400 duplicate loans.</p>
-<div class="case-links"><a href="./engineering/burrow/">Read the Burrow case study →</a><a href="./engineering/burrow/#crossover">Trace the 50th member →</a><a href="https://aveeks-dev.github.io/burrow/?cut=3-fresh#plug">Compare two retries ↗</a></div></div></details>
-<details open><summary><span>Distributed systems</span><strong>Tandem</strong><small>TypeScript / CRDT</small></summary><div class="case-body">
-<p>A collaborative text editor with a network you can partition. Replicas exchange missing operations when the connection heals.</p>
-<div class="comparison"><div><strong>2,000</strong><small>Random network scenarios</small></div><div><strong>40%</strong><small>Simulated packet loss ceiling</small></div></div>
-<p class="case-caption">The <a href="https://github.com/aveeks-dev/tandem/tree/main/test">test suite</a> also simulates duplicate packets, reordering, and partitions.</p>
-<h3>Can all six orders agree and still lose a letter?</h3><p>Alice and Bob both delete the same character. Deleting by position can erase its neighbor too. <a href="./engineering/tandem/?edits=1-1-10&amp;order=0#orders">Follow Bob’s deletion</a> and compare it with Tandem’s stable IDs.</p>
-<div class="case-links"><a href="./engineering/tandem/">Read the Tandem case study →</a><a href="https://tandem-seven-gilt.vercel.app/?lab=repair">Repair two blocked packets ↗</a></div></div></details>
-</div></section>
-<section class="section about" id="about"><div><p class="eyebrow">ABOUT ME</p><h2>Beyond the code</h2></div><div><p>At Wolverine Sports Analytics, I’ve worked with Northville’s varsity hockey team to compare wearable data with game film. My favorite part is sitting down with the coaches to talk through what we found.</p><p>I’m based in Ann Arbor, Michigan.</p><a href="mailto:aveeks@umich.edu">aveeks@umich.edu</a> · <a href="https://github.com/aveeks-dev">Find me on GitHub ↗</a></div></section>
-</main><footer>AVEEK <a href="#">Back to top ↑</a></footer><script src="site.js?v=11"></script></html>
+  <h1 class="sr">Aveek Sarkar’s workbench</h1>
+  <p id="trouble" hidden></p>
+  <section id="card" class="card" hidden aria-live="off"></section>
+</main>
+<div id="bubble" role="status" aria-live="polite" hidden></div>
+<div id="tip" class="tape" aria-hidden="true" hidden></div>
+<div id="wake" hidden><button type="button" class="btn" id="plug-in">Plug it in</button></div>
+<div id="blackout" hidden><button type="button" class="btn" id="replug">Plug it back in</button></div>
+<div id="lecture" hidden></div>
+<nav id="bench" aria-label="On the bench">
+  <button type="button" data-go="burrow"><b>Burrow</b><span>a database you can unplug</span></button>
+  <button type="button" data-go="tandem"><b>Tandem</b><span>three screens, one document</span></button>
+  <button type="button" data-go="noted"><b>Noted</b><span>glasses that remember lectures</span></button>
+  <button type="button" data-go="termtrail"><b>Termtrail</b><span>every schedule that fits</span></button>
+  <button type="button" data-go="rink"><b>Rink</b><span>hockey, measured</span></button>
+</nav>
+<noscript><p class="nojs">This bench needs JavaScript. The <a href="./quick/">60-second version</a> doesn’t.</p></noscript>
+</body>
+</html>
