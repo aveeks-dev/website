@@ -21,5 +21,25 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      # The 3D bench needs a GPU, so its tests run locally with `npm run e2e`.
       - run: npx playwright test pages
+  # The 3D bench, on a Mac with a graphics card: the closest thing to a visitor's Safari.
+  bench:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install ${{ matrix.browser }}
+      - run: npx playwright test bench
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "bench-${{ matrix.browser }}", path: test-results, if-no-files-found: ignore }
