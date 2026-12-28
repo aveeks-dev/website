@@ -21,7 +21,10 @@ export interface App {
   /** Step back to see the whole room, without leaving the station. */
   stepBack(on: boolean): void;
   robotHome(): void;
-  card(html: string): HTMLElement;
+  /** Send the robot to where it stands for a station. */
+  robotTo(p: Place): void;
+  /** `kind` picks which desk object the panel is made of. */
+  card(html: string, kind: 'guestbook' | 'patchbay' | 'ticket' | 'clipboard'): HTMLElement;
   sleep(ms: number): Promise<void>;
 }
 export interface StationImpl {

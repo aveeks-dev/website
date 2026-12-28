@@ -9,3 +9,5 @@
 - **Sound:** synthesized, off until asked for.
 - **Voice:** curious, plain, a little funny. The robot is dry. Nothing claims more than the engine really did.
 - **Assets:** every object is modeled in code. No downloaded models or images.
+- **Opening:** no welcome text. The room is dark, the plug is out, and the first thing a visitor does is fix it.
+- **Panels:** made of desk things (notebook page, patch bay, ticket, clipboard), never generic cards.

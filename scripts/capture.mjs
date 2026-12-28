@@ -2,7 +2,8 @@
 import { chromium } from '@playwright/test';
 setTimeout(() => { console.log('TIMEOUT'); process.exit(1); }, 80000);
 const b = await chromium.launch({ channel: 'chromium', args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
-const p = await b.newPage({ viewport: { width: 1200, height: 800 } });
+const c = await b.newContext(); await c.addInitScript(() => sessionStorage.setItem('bench-awake', '1'));
+const p = await c.newPage(); await p.setViewportSize({ width: 1200, height: 800 });
 await p.goto('http://localhost:4390/website/?debug'); await p.waitForSelector('body.loaded', { timeout: 20000 });
 await p.addStyleTag({ content: 'body>*:not(#room){visibility:hidden!important}' });
 await p.waitForTimeout(3500);
@@ -20,8 +21,9 @@ for (const [n, [a, t, f]] of Object.entries(V)) {
   await p.waitForTimeout(1500);
   await p.screenshot({ path: `public/bench/${n}.jpg`, type: 'jpeg', quality: 82 });
 }
+// the share card is the opening: dark room, plug out
 const s = await b.newPage({ viewport: { width: 1200, height: 630 } });
 await s.goto('http://localhost:4390/website/?debug'); await s.waitForSelector('body.loaded', { timeout: 20000 });
-await s.addStyleTag({ content: '#top nav,#bench,#bubble,.start{display:none!important}#hello{width:440px!important;top:90px!important}#hello h1{font-size:47px!important}' });
-await s.waitForTimeout(6000); await s.screenshot({ path: 'public/share.jpg', type: 'jpeg', quality: 86 });
+await s.addStyleTag({ content: '#top nav,#bench,#wake{display:none!important}' });
+await s.waitForTimeout(4500); await s.screenshot({ path: 'public/share.jpg', type: 'jpeg', quality: 86 });
 process.exit(0);

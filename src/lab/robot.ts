@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { C, bake, ball, clamp, cyl, damp, live, mat, put, rbox, surface } from './kit.ts';
 
 export type Mood = 'ok' | 'happy' | 'worried' | 'sleepy' | 'shock';
-export interface Robot { group: THREE.Group; hit: THREE.Object3D; headWorld: THREE.Vector3; mood: Mood; look(p: THREE.Vector3): void; hop(): void; talk(s: number): void; drive(x: number, z: number): void; update(t: number, dt: number, mains: number): void }
+export interface Robot { group: THREE.Group; hit: THREE.Object3D; headWorld: THREE.Vector3; mood: Mood; /** Glow in a blackout. */ lantern: number; look(p: THREE.Vector3): void; hop(): void; talk(s: number): void; drive(x: number, z: number): void; update(t: number, dt: number, mains: number): void }
 
 /** The bench robot. Runs on its own battery, so it is the only thing awake in a blackout. */
 export function buildRobot(scene: THREE.Object3D): Robot {
@@ -75,7 +75,7 @@ export function buildRobot(scene: THREE.Object3D): Robot {
     s.tex.needsUpdate = true;
   };
   const api: Robot = {
-    group, hit, headWorld: new THREE.Vector3(), mood: 'ok',
+    group, hit, headWorld: new THREE.Vector3(), mood: 'ok', lantern: 20,
     look: (p) => { target.copy(p); },
     hop: () => { hop = 1; },
     talk: (sec) => { talking = sec; },
@@ -120,7 +120,7 @@ export function buildRobot(scene: THREE.Object3D): Robot {
       const lid = blinkAt - t < 0.12 ? 0.9 : 0;
       talking = Math.max(0, talking - dt);
       drawFace(api.mood, lid, clamp((wantYaw - yaw) * 40 + yaw * 10, -16, 16), clamp(pitch * 18, -9, 9), talking > 0 ? Math.abs(Math.sin(t * 13)) : 0);
-      glow.intensity = 1.2 + 20 * (1 - mains);
+      glow.intensity = 1.2 + api.lantern * (1 - mains);
       tipMat.color.setHex(C.tomato).multiplyScalar(mains > 0.5 ? 1 : 0.4 + (Math.sin(t * 6) > 0 ? 2 : 0));
     },
   };

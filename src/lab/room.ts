@@ -142,14 +142,6 @@ export function buildRoom(scene: THREE.Scene): Room {
   put(rbox(2.4, 0.14, 0.9, 0.03, deskMat), hook);
   [[0.24, 1.2, C.navy], [0.3, 1.0, C.tomato], [0.2, 1.3, C.sage], [0.26, 1.1, C.maize]].forEach(([w, h, c], i) => put(rbox(w, h, 0.7, 0.02, mat(c, 0.8)), hook, [-0.9 + i * 0.32, h / 2 + 0.07, 0]));
 
-  // hockey stick leaning in the right corner
-  const stick = put(new THREE.Group(), group, [4.45, 0, -3.55], [0.0, 0, -0.1]);
-  const shaft = mat(0xd3a565, 0.6);
-  put(rbox(0.13, 7.2, 0.1, 0.03, shaft), stick, [0, 4.1, 0]);
-  put(rbox(0.14, 1.1, 0.11, 0.03, mat(0x26232b, 0.9)), stick, [0, 7.2, 0]);
-  put(rbox(1.3, 0.38, 0.09, 0.04, mat(0x26232b, 0.9)), stick, [0.56, 0.38, 0], [0, 0, 0.28]);
-  stick.visible = false;
-
   // mug
   const mug = put(new THREE.Group(), group, [-3.5, 0, 1.9], [0, -2.4, 0]);
   const glaze = mat(C.navy, 0.28);
@@ -169,9 +161,31 @@ export function buildRoom(scene: THREE.Scene): Room {
   put(cyl(0.13, 0.1, 0.62, mat(C.tomato, 0.25), 8), driver);
   put(cyl(0.035, 0.035, 0.9, mat(C.steel, 0.3, 0.9), 10), driver, [0, 0.75, 0]);
 
+  // pegboard, with the tools a bench ought to have
+  const peg = put(new THREE.Group(), group, [-4.75, 6.05, -3.9]);
+  const holes = surface(768, 416);
+  holes.g.fillStyle = '#b98a58'; holes.g.fillRect(0, 0, 768, 416);
+  holes.g.fillStyle = '#3a2433';
+  for (let x = 24; x < 768; x += 36) for (let y = 28; y < 416; y += 36) { holes.g.beginPath(); holes.g.arc(x, y, 4.5, 0, 7); holes.g.fill(); }
+  put(rbox(5.2, 2.85, 0.12, 0.05, mat(0xb98a58, 0.9)), peg);
+  put(new THREE.Mesh(new THREE.PlaneGeometry(5.1, 2.76), new THREE.MeshStandardMaterial({ map: holes.tex, roughness: 0.9 })), peg, [0, 0, 0.065]).receiveShadow = true;
+  const metal = mat(C.steel, 0.35, 0.85), black = mat(0x26232b, 0.85);
+  // a mini hockey stick across the top
+  const stick = put(new THREE.Group(), peg, [-0.1, 0.98, 0.2], [0, 0, 0.03]);
+  put(rbox(3.9, 0.13, 0.09, 0.03, mat(0xd3a565, 0.6)), stick);
+  put(rbox(0.7, 0.145, 0.1, 0.03, black), stick, [-1.7, 0, 0]);
+  put(rbox(0.7, 0.26, 0.08, 0.04, black), stick, [2.13, 0.16, 0], [0, 0, 0.5]);
+  // two screwdrivers, a spanner, a coil of cable and a roll of tape
+  [C.maize, C.navy].forEach((c, i) => { const d = put(new THREE.Group(), peg, [-2.1 + i * 0.5, 0.1, 0.2]); put(cyl(0.12, 0.1, 0.5, mat(c, 0.3), 8), d, [0, 0.25, 0]); put(cyl(0.035, 0.035, 0.85, metal, 10), d, [0, -0.4, 0]); });
+  const spanner = put(new THREE.Group(), peg, [-0.95, -0.2, 0.18], [0, 0, 0.08]);
+  put(rbox(0.13, 1.1, 0.06, 0.03, metal), spanner);
+  for (const y of [-0.62, 0.62]) put(new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.06, 10, 24, y > 0 ? 4.7 : 6.3), metal), spanner, [0, y, 0], [0, 0, y > 0 ? 2.35 : 0]);
+  for (let i = 0; i < 4; i++) put(new THREE.Mesh(new THREE.TorusGeometry(0.42 + (i % 2) * 0.05, 0.05, 10, 40), mat(i % 2 ? 0xb93620 : C.tomato, 0.6)), peg, [0.15 + i * 0.02, -0.3 - i * 0.02, 0.14 + i * 0.07]);
+  put(new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.12, 14, 32), mat(C.sage, 0.7)), peg, [1.15, -0.05, 0.2]);
+  put(tape('works on my bench', 0.2, '#2f5d8a'), peg, [1.45, -0.95, 0.1], [0, 0, -0.02]);
+
   // wall notes
   put(sticky(['summer 2027', 'internship:', 'yes please'], '#ffd95c', 0.95, 37), group, [9.4, 2.35, -3.97], [0, 0, -0.06]);
-  void tape;
 
   // lights
   const hemi = new THREE.HemisphereLight(0x6b78c4, 0x3a2230, 0.5);

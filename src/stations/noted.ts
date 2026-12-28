@@ -91,7 +91,7 @@ export function notedStation(app: App): StationImpl {
     chalk(trim(A, D), quick * 1.4, direct ? pink : white, direct ? 10 : 5);
     if (l1 && t < 96) chalk(trim(B, D), at(86, 6), yellow, 12);
     word('2', 236, 258, 42, white, quick); word('3', 546, 258, 42, white, quick); word('8', 390, 462, 42, white, quick);
-    if (direct) { chalk(seg([300, 560], [352, 486]), at(18, 3), pink); word('this edge', 270, 580, 36, pink, at(19, 2)); }
+    if (direct) { chalk(seg([300, 560], [352, 486]), at(18, 3), pink); word('this edge', 270, 580, 36, pink, at(17.4, 1.2)); }
     word('0', 140, 346, 34, yellow, at(8, 3));
     word('2', 390, 78, 38, t >= 68 ? yellow : white, at(50, 3));
     if (t >= 68) chalk(ring(390, 76, 30), at(68, 4), yellow, 4);

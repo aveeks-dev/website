@@ -41,7 +41,7 @@ export function termtrailStation(app: App): StationImpl {
         <p data-count aria-live="polite">Checking every combination…</p>
         <div class="row"><button type="button" class="btn" data-next disabled>Next departure</button></div>
         <small>It also skips back-to-back classes on campuses too far apart to walk between. The board shows one class time per course.</small>
-        <div class="links"><a href="https://backpacker-ec1u.vercel.app">Plan a real term</a><a href="https://github.com/aveeks-dev/backpacker">Source</a></div>`);
+        <div class="links"><a href="https://backpacker-ec1u.vercel.app">Plan a real term</a><a href="https://github.com/aveeks-dev/backpacker">Source</a></div><i class="stub" aria-hidden="true"></i>`, 'ticket');
       card.addEventListener('click', (e) => {
         const b = (e.target as HTMLElement).closest<HTMLElement>('button');
         if (!b) return;

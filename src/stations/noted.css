@@ -13,7 +13,7 @@
 #lecture li button{display:grid;grid-template-columns:52px 1fr;gap:8px;width:100%;border:0;background:none;text-align:left;padding:8px 9px;border-radius:8px;font-size:15.5px;line-height:1.36}
 #lecture li time{font:600 12px/1.8 var(--mono);color:#ffc72e}
 #lecture li button:hover{background:#ffffff12}
-#lecture li [aria-current]{background:#f7edd8;color:var(--ink)}
+#lecture li button[aria-current],#lecture li button[aria-current]:hover{background:#f7edd8;color:var(--ink)}
 #lecture li [aria-current] time{color:#7a4a00}
 #lecture mark{background:#ffc72e;color:#241c2c;border-radius:3px;padding:0 2px}
 #lecture .bar{grid-area:2/1/3/3;display:flex;gap:16px;align-items:center;padding:8px clamp(44px,8vw,130px) clamp(20px,3.6vh,34px)}

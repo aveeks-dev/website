@@ -31,7 +31,7 @@ export function burrowStation(app: App) {
   function idle() {
     if (!book) return;
     const n = book.entries().length;
-    app.server.setScreen([`${n} note${n === 1 ? '' : 's'} on disk`, `${book.frames()} pages in the log`, cuts ? `${cuts} power cut${cuts === 1 ? '' : 's'} survived` : 'nobody has unplugged me yet'], { big: 'GUESTBOOK' });
+    app.server.setScreen([`${n} note${n === 1 ? '' : 's'} on disk`, `${book.frames()} pages in the log`, cuts ? `${cuts} power cut${cuts === 1 ? '' : 's'} survived` : 'no power cuts so far'], { big: 'GUESTBOOK' });
     app.server.setSlots(slotsNow());
     app.server.nudge = 0;
   }
@@ -46,7 +46,7 @@ export function burrowStation(app: App) {
       <form><label>Your name<input type="text" name="name" maxlength="${LIMITS.name}" autocomplete="off" required></label>
       <label>Your note<input type="text" name="note" maxlength="${LIMITS.note}" autocomplete="off" required></label>
       <div class="row"><button class="btn">Save my note</button></div></form>
-      <small>Notes stay in this browser. I never see them.</small>${links}`);
+      <small>Notes stay in this browser. I never see them.</small>${links}`, 'guestbook');
     const f = el.querySelector('form')!;
     const [name, note] = f.querySelectorAll('input');
     name.value = draft.name; note.value = draft.note;
@@ -69,7 +69,7 @@ export function burrowStation(app: App) {
       <p>I slowed the disk down so you can ruin this. Until it answers, nobody knows whether your note is safe.</p>
       <ol class="steps"><li class="done">Write the changed pages to the log</li><li class="now">Wait for the disk to confirm</li><li>Tell you it’s saved</li></ol>
       <div class="meter"><i></i></div>
-      <div class="row"><button type="button" class="btn" data-yank>Pull the plug</button><button type="button" class="btn plain" data-wait>Let it finish</button></div>`);
+      <div class="row"><button type="button" class="btn" data-yank>Pull the plug</button><button type="button" class="btn plain" data-wait>Let it finish</button></div>`, 'guestbook');
     el.querySelector('[data-yank]')!.addEventListener('click', yank);
     el.querySelector('[data-wait]')!.addEventListener('click', () => { at = SYNC_MS; });
     const bar = el.querySelector<HTMLElement>('.meter i')!;
@@ -100,7 +100,7 @@ export function burrowStation(app: App) {
       <h2 tabindex="-1">Saved. Now it’s Burrow’s problem.</h2>
       <p>The disk confirmed, so your note has to survive anything you do next. Go on, test that.</p>
       ${guests(book!.entries().at(-1)!.id)}
-      <div class="row"><button type="button" class="btn" data-yank>Pull the plug</button><button type="button" class="btn plain" data-again>Write another</button></div>${links}`);
+      <div class="row"><button type="button" class="btn" data-yank>Pull the plug</button><button type="button" class="btn plain" data-again>Write another</button></div>${links}`, 'guestbook');
     el.querySelector('[data-yank]')!.addEventListener('click', yank);
     el.querySelector('[data-again]')!.addEventListener('click', form);
     app.say('Phew.', 'happy', 3);
@@ -138,7 +138,7 @@ export function burrowStation(app: App) {
     document.querySelector<HTMLElement>('#blackout')!.hidden = true;
     app.say('Okay. Moment of truth.', 'worried', 4);
     app.stepBack(false);
-    app.robot.drive(-1.75, 1.0);
+    app.robotTo('burrow');
     await app.sleep(700);
     app.server.setPlugged(true);
     if (app.place() !== 'burrow') app.go('burrow');
@@ -180,7 +180,7 @@ export function burrowStation(app: App) {
       ${guests(c.pending && c.survived ? book!.entries().at(-1)!.id : -1)}
       <dl class="facts"><dt>Log pages replayed</dt><dd>${r.frames}</dd><dt>Half-written pages thrown away</dt><dd>${r.discarded}</dd><dt>Stray bytes ignored</dt><dd>${r.tornBytes}</dd><dt>Table and index check</dt><dd>${c.report.intact ? 'passed' : 'failed'}</dd></dl>
       <div class="row"><button type="button" class="btn" data-again>${lostIt ? 'Try that again' : 'Do it again'}</button></div>
-      <p class="fine">The simulated disk picks what survives, so you can get a different ending each time.</p>${links}`);
+      <p class="fine">The simulated disk picks what survives, so you can get a different ending each time.</p>${links}`, 'guestbook');
     el.querySelector('[data-again]')!.addEventListener('click', form);
     app.server.setScreen([title.replace(/’/g, "'"), `${book!.entries().length} notes on disk`, `${cuts} power cut${cuts === 1 ? '' : 's'} survived`], { big: 'BACK UP' });
     app.server.setSlots(slotsNow());

@@ -91,5 +91,21 @@ test('keyboard, back button and accessibility on the bench', async ({ page }) =>
   expect(await axe(page)).toEqual([]);
   await page.goBack();
   await expect(page.locator('#card')).toBeHidden();
-  await expect(page.locator('#hello')).toBeVisible();
+  await expect(page.locator('#bench')).toBeVisible();
+});
+
+test('the site starts unplugged, and plugging it in turns it on', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('#bench')).toBeHidden();
+  expect(await axe(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Plug it in' }).click();
+  await expect(page.locator('#bench')).toBeVisible({ timeout: 15_000 });
+  await page.reload(); // once per visit is enough
+  await page.waitForSelector('body.loaded');
+  await expect(page.locator('#bench')).toBeVisible();
+});
+
+test('nobody has to plug it in: the robot gets there', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('#bench')).toBeVisible({ timeout: 30_000 });
 });

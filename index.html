@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1d1830">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Aveek Sarkar's workbench. Please break something.">
-<meta property="og:description" content="Sign a guestbook, pull the plug on the database behind it, and see what survives.">
+<meta property="og:description" content="The site starts unplugged. Plug it in, then see what else you can break.">
 <meta property="og:url" content="https://aveeks-dev.github.io/website/">
 <meta property="og:image" content="https://aveeks-dev.github.io/website/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -27,15 +27,13 @@
   </nav>
 </header>
 <main>
-  <section id="hello">
-    <h1>Hi, I’m Aveek. This&nbsp;is my workbench.</h1>
-    <p>I study computer science at Michigan and I like finding out what software does when something goes wrong. Everything here runs. <strong>Please break something.</strong></p>
-    <p class="start"><button type="button" class="btn" data-go="burrow">Start with the plug</button></p>
-  </section>
+  <h1 class="sr">Aveek Sarkar’s workbench</h1>
+  <p id="trouble" hidden></p>
   <section id="card" class="card" hidden aria-live="off"></section>
 </main>
 <div id="bubble" role="status" aria-live="polite" hidden></div>
 <div id="tip" class="tape" aria-hidden="true" hidden></div>
+<div id="wake" hidden><button type="button" class="btn" id="plug-in">Plug it in</button></div>
 <div id="blackout" hidden><button type="button" class="btn" id="replug">Plug it back in</button></div>
 <div id="lecture" hidden></div>
 <nav id="bench" aria-label="On the bench">

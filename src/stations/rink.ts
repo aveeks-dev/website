@@ -24,7 +24,7 @@ export function rinkStation(app: App): StationImpl & { score(): string } {
         <div class="row"><button type="button" class="btn" data-shot>Shoot for me</button></div>
         <div data-out aria-live="polite"></div>
         <p>The real version: at Wolverine Sports Analytics I led a team that compared Northville varsity hockey’s wearable data with game film. My favorite part was sitting down with the coaches to talk through what we found.</p>
-        <small>This rink is a toy. No player data is in it.</small>`);
+        <small>This rink is a toy. No player data is in it.</small>`, 'clipboard');
       card.querySelector('[data-shot]')!.addEventListener('click', () => shoot(4.6 + Math.random() * 1.6, (Math.random() - 0.5) * 2.6));
       app.rink.reset();
       app.say('Top corner. No pressure.', 'happy', 4);

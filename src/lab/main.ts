@@ -29,11 +29,13 @@ const view = (p: number[], t: number[], fov: number): View => ({ p: new THREE.Ve
 const WIDE: Record<Place, View> = {
   home: view([0.9, 4.9, 17.0], [0.9, 3.3, -1], 34),
   burrow: view([-1.3, 3.5, 6.6], [-3.75, 1.95, -1.9], 36),
-  tandem: view([1.0, 4.9, 8.0], [1.0, 1.05, -1.3], 39),
+  tandem: view([1.0, 4.9, 8.0], [1.0, 0.86, -1.3], 38),
   noted: view([1.5, 1.7, 4.2], [0.9, 0.7, 1.7], 34),
   termtrail: view([2.35, 5.0, 5.4], [2.35, 5.45, -3.7], 40),
   rink: view([7.2, 5.2, 4.3], [7.5, 0.3, -0.65], 36),
 };
+// The site loads unplugged; this is the view until someone fixes that.
+const OPENING = { wide: view([0.1, 2.9, 10.4], [0.1, 1.85, -1], 36), tall: view([-1.5, 3.2, 12.5], [-1.5, 2.3, -1], 44) };
 const TALL: Record<Place, View> = {
   home: view([-0.9, 5.4, 17.5], [-0.9, 3.9, -1], 43),
   burrow: view([-3.1, 4.4, 11.8], [-3.85, 2.15, -1.9], 44),
@@ -96,8 +98,12 @@ export async function openLab() {
   resize();
 
   // camera
-  const pos = views().home.p.clone(), tgt = views().home.t.clone();
-  let fov = views().home.fov;
+  const seen = () => { try { return !!sessionStorage.getItem('bench-awake'); } catch { return false; } };
+  let opening = !reducedQuery.matches && !isStation(location.hash.slice(1)) && !seen();
+  const openView = () => (tall() ? OPENING.tall : OPENING.wide);
+  const first0 = opening ? openView() : views().home;
+  const pos = first0.p.clone(), tgt = first0.t.clone();
+  let fov = first0.fov;
   const from = { p: pos.clone(), t: tgt.clone(), fov, x: 0, y: 0 };
   let travel = 1, shiftX = 0, shiftY = 0, back = false;
   const depart = () => { from.p.copy(pos); from.t.copy(tgt); from.fov = fov; from.x = shiftX; from.y = shiftY; travel = reducedQuery.matches ? 1 : 0; };
@@ -108,7 +114,7 @@ export async function openLab() {
   };
 
   // power
-  let mains = 1, mainsAnim: { t: number; keys: [number, number][]; done: () => void } | null = null;
+  let mains = opening ? 0 : 1, mainsAnim: { t: number; keys: [number, number][]; done: () => void } | null = null;
   const setMains = (on: boolean) => new Promise<void>((done) => {
     mainsAnim = { t: 0, done, keys: reducedQuery.matches ? [[0, on ? 0 : 1], [0.35, on ? 1 : 0]] : on ? [[0, 0], [0.1, 0.35], [0.17, 0.02], [0.4, 0.05], [0.46, 0.75], [0.54, 0.12], [0.75, 0.2], [0.85, 1], [1.0, 0.86], [1.15, 1]] : [[0, 1], [0.04, 0.3], [0.09, 0.8], [0.13, 0]] };
   });
@@ -122,6 +128,7 @@ export async function openLab() {
     get reduced() { return reducedQuery.matches; },
     place: () => place, go, setMains,
     robotHome: () => robot.drive(...spotFor('home')),
+    robotTo: (p) => robot.drive(...spotFor(p)),
     stepBack(on) { if (back !== on) { back = on; depart(); } }, mains: () => mains,
     say(text, mood = 'ok', seconds = 5) {
       bubble.textContent = text;
@@ -131,7 +138,8 @@ export async function openLab() {
       robot.talk(Math.min(2.2, text.length * 0.045));
       robot.hop();
     },
-    card(html) {
+    card(html, kind) {
+      cardEl.dataset.kind = kind;
       cardEl.innerHTML = `<button type="button" class="close" aria-label="Back to the bench">✕</button>${html}`;
       cardEl.hidden = false;
       cardEl.scrollTop = 0;
@@ -157,11 +165,44 @@ export async function openLab() {
     `RINK      HOCKEY   ${rinkScore()}`,
   ]);
   const HOME_LINES = ['Welcome. Touch everything except the plug.', 'He says that one’s “for science.”', 'I run on batteries. You’ll see why.', 'The board on the wall is real class data.', 'You can type on those screens, you know.'];
-  const ROBOT_SPOTS: Record<Place, [number, number]> = { home: [4.75, 1.5], burrow: [-1.75, 1.0], tandem: [3.0, 1.2], noted: [4.75, 1.5], termtrail: [4.75, 1.5], rink: [5.0, 0.7] };
+  const ROBOT_SPOTS: Record<Place, [number, number]> = { home: [4.75, 1.5], burrow: [-1.65, 0.25], tandem: [-2.6, 1.35], noted: [4.75, 1.5], termtrail: [4.75, 1.5], rink: [5.0, 0.7] };
   const spotFor = (p: Place): [number, number] => (tall() && p !== 'rink' && p !== 'burrow' ? [-1.9, 2.75] : ROBOT_SPOTS[p]);
   let homeLine = 0, idleAt = 0;
 
+  // Opening: the room is dark because the plug is out. Whoever visits puts it back, or the robot does.
+  let openTimer = 0;
+  function startOpening() {
+    document.body.classList.add('opening');
+    server.setPlugged(false);
+    robot.lantern = 9;
+    robot.group.position.set(...(tall() ? [-1.5, 0, 2.2] : [3.25, 0, 1.5]) as [number, number, number]);
+    setTimeout(() => { if (opening) app.say('Psst. Somebody unplugged the website.', 'worried', 20); }, 1100);
+    setTimeout(() => { if (opening) $('#wake').hidden = false; }, 1900);
+    openTimer = window.setTimeout(() => { if (opening) { app.say('Fine. I’ll get it.', 'ok', 3); setTimeout(plugIn, 1200); } }, 14000);
+  }
+  async function plugIn() {
+    if (!opening) return;
+    opening = false;
+    clearTimeout(openTimer);
+    try { sessionStorage.setItem('bench-awake', '1'); } catch { /* private mode */ }
+    $('#wake').hidden = true;
+    bubble.hidden = true;
+    canvas.style.cursor = '';
+    server.setPlugged(true);
+    await app.sleep(480);
+    sfx.plug();
+    await setMains(true);
+    robot.lantern = 20;
+    homeBoard();
+    depart();
+    robot.drive(...spotFor('home'));
+    document.body.classList.remove('opening');
+    app.say('And we’re live. Everything here works, so go break it.', 'happy', 6);
+  }
+  $('#plug-in').addEventListener('click', plugIn);
+
   function go(p: Place, push = true) {
+    if (opening && p !== 'home') { opening = false; clearTimeout(openTimer); $('#wake').hidden = true; server.setPlugged(true); mains = 1; robot.lantern = 20; document.body.classList.remove('opening'); }
     if (p === place || document.body.classList.contains('dark') && p !== 'burrow') return;
     const old = place;
     if (old !== 'home') stations[old].leave();
@@ -211,7 +252,7 @@ export async function openLab() {
   const ray = new THREE.Raycaster();
   const aim = (e: PointerEvent) => { mouse.set((e.clientX / w) * 2 - 1, 1 - (e.clientY / h) * 2); ray.setFromCamera(mouse, camera); };
   const find = () => {
-    const live = picks.filter((p) => p.at!.includes(place));
+    const live = picks.filter((p) => (opening ? p.id === 'plug' : p.at!.includes(place)));
     // cables win over whatever is behind them
     const hits = ray.intersectObjects(live.map((p) => p.object), false);
     const all = hits.map((x) => live.find((p) => p.object === x.object)!);
@@ -232,7 +273,7 @@ export async function openLab() {
     canvas.style.cursor = p || (place === 'rink' && icePoint()) ? 'pointer' : '';
     tip.hidden = !p || e.pointerType !== 'mouse' || place !== 'home' && p.id !== 'plug' && !p.id.startsWith('link');
     if (p && !tip.hidden) {
-      tip.textContent = p.id.startsWith('link') ? (crts.links[+p.id[4]].cut ? 'Plug back in' : 'Unplug') : p.tip;
+      tip.textContent = p.id.startsWith('link') ? (crts.links[+p.id[4]].cut ? 'Plug back in' : 'Unplug') : p.id === 'plug' && !server.plugged ? 'Plug it in' : p.tip;
       tip.style.transform = `translate(${Math.min(e.clientX + 16, w - 190)}px,${e.clientY + 18}px)`;
     }
   });
@@ -243,6 +284,7 @@ export async function openLab() {
     const p = find();
     if (!p) return;
     if (document.body.classList.contains('dark')) { if (p.id === 'plug') burrow.replug(); return; }
+    if (opening) { plugIn(); return; }
     e.preventDefault(); // keep focus where the station puts it
     tip.hidden = true;
     if (p.id === 'lamp') { sfx.click(); app.say(room.toggleLamp() ? 'Better.' : 'Moody.', 'ok', 3); }
@@ -281,7 +323,7 @@ export async function openLab() {
     // camera
     travel = Math.min(1, travel + dt / 1.35);
     const spot: Place = back ? 'home' : place;
-    const goal = views()[spot], [gx, gy] = shiftFor(spot), e = ease(travel);
+    const goal = opening ? openView() : views()[spot], [gx, gy] = shiftFor(spot), e = ease(travel);
     pos.lerpVectors(from.p, goal.p, e); tgt.lerpVectors(from.t, goal.t, e);
     fov = from.fov + (goal.fov - from.fov) * e;
     shiftX = from.x + (gx - from.x) * e; shiftY = from.y + (gy - from.y) * e;
@@ -308,8 +350,9 @@ export async function openLab() {
       if (now > bubbleUntil) { bubble.hidden = true; if (robot.mood !== 'shock') robot.mood = 'ok'; }
       v.copy(robot.headWorld); v.y += 0.75; v.project(camera);
       const x = (v.x * 0.5 + 0.5) * w, y = (0.5 - v.y * 0.5) * h;
-      const bw = bubble.offsetWidth, bx = clamp(x - 34, 10, w - bw - 10);
-      const visible = x > 20 && x < w - 20 && y > 50 && y < (w <= 820 && !cardEl.hidden && !back ? h * 0.48 : h - 40) && v.z < 1;
+      const edge = w > 820 && !cardEl.hidden && !back ? cardEl.offsetLeft : w; // stay clear of the panel
+      const bw = bubble.offsetWidth, bx = clamp(x - 34, 10, edge - bw - 10);
+      const visible = x > 20 && x < edge - 20 && y > 50 && y < (w <= 820 && !cardEl.hidden && !back ? h * 0.48 : h - 40) && v.z < 1;
       bubble.classList.toggle('radio', !visible);
       bubble.style.setProperty('--tail', `${clamp(x - bx - 10, 12, bw - 32)}px`);
       const by = visible ? Math.max(8, y - bubble.offsetHeight - 14) : w <= 820 ? 62 : h - bubble.offsetHeight - 108;
@@ -337,9 +380,10 @@ export async function openLab() {
   run();
   requestAnimationFrame(() => requestAnimationFrame(() => {
     canvas.classList.add('ready');
-    homeBoard();
+    if (opening) startOpening(); else homeBoard();
     document.body.classList.add('loaded');
+    if (opening) return;
     if (isStation(first)) { place = 'home'; go(first, false); } else idleAt = performance.now() + 2600;
   }));
-  if (import.meta.env.DEV || location.search.includes('debug')) Object.assign(window, { lab: { app, scene, camera, renderer, WIDE, TALL, composer, ao, bloom, get quality() { return quality; }, get mains() { return mains; } } });
+  if (import.meta.env.DEV || location.search.includes('debug')) Object.assign(window, { lab: { app, scene, camera, renderer, WIDE, TALL, composer, ao, bloom, get quality() { return quality; }, OPENING, get opening() { return opening; }, get mains() { return mains; } } });
 }

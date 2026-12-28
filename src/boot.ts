@@ -24,8 +24,9 @@ async function start() {
     await openLab();
   } catch (e) {
     console.error(e);
-    const p = document.querySelector('#hello p')!;
-    p.innerHTML = 'The 3D bench didn’t load on this device. The <a href="./quick/" style="pointer-events:auto">60-second version</a> has everything important.';
+    const p = document.querySelector<HTMLElement>('#trouble')!;
+    p.hidden = false;
+    p.innerHTML = 'The 3D bench didn’t load on this device. The <a href="./quick/">60-second version</a> has everything important.';
   }
 }
 void STATIONS;
