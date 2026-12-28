@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { N8AOPass } from 'n8ao';
 import { isStation, type Place, type Station } from '../routes.ts';
-import { setSound, sfx, soundOn } from '../sound.ts';
+import { setHum, setSound, sfx, soundOn } from '../sound.ts';
 import type { App, Pick, StationImpl } from './app.ts';
 import { buildBoard } from './board.ts';
 import { buildCrts } from './crts.ts';
@@ -174,6 +174,7 @@ export async function openLab() {
   function startOpening() {
     document.body.classList.add('opening');
     server.setPlugged(false);
+    setHum(false);
     robot.lantern = 9;
     robot.group.position.set(...(tall() ? [-1.5, 0, 2.2] : [3.25, 0, 1.5]) as [number, number, number]);
     setTimeout(() => { if (opening) app.say('Psst. Somebody unplugged the website.', 'worried', 20); }, 1100);
@@ -190,7 +191,7 @@ export async function openLab() {
     canvas.style.cursor = '';
     server.setPlugged(true);
     await app.sleep(480);
-    sfx.plug();
+    sfx.plug(); setHum(true);
     await setMains(true);
     robot.lantern = 20;
     homeBoard();
@@ -202,7 +203,7 @@ export async function openLab() {
   $('#plug-in').addEventListener('click', plugIn);
 
   function go(p: Place, push = true) {
-    if (opening && p !== 'home') { opening = false; clearTimeout(openTimer); $('#wake').hidden = true; server.setPlugged(true); mains = 1; robot.lantern = 20; document.body.classList.remove('opening'); }
+    if (opening && p !== 'home') { opening = false; clearTimeout(openTimer); $('#wake').hidden = true; server.setPlugged(true); mains = 1; setHum(true); robot.lantern = 20; document.body.classList.remove('opening'); }
     if (p === place || document.body.classList.contains('dark') && p !== 'burrow') return;
     const old = place;
     if (old !== 'home') stations[old].leave();

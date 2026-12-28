@@ -24,14 +24,22 @@ Then open http://localhost:4390/website/
 - All old addresses still work, including links like `#projects`.
 - Burrow, Tandem and Termtrail run code copied from their repos. The versions are frozen, so later fixes there need copying again.
 - The guestbook is saved only in the visitor's own browser. The disk and the power cut are simulated.
-- Termtrail and Tandem code was last synced on the night of December 27.
+- Termtrail and Tandem code was last synced early on December 27.
 - The Noted lecture is written for the demo, and labeled as a sample.
 - No resume link: the PDF shows a phone number.
 
+- The bookshelf opens `/attention/`, a corkboard where visitors take apart the small transformer from neural-net-from-scratch. Its weights are exported by `scripts/export-transformer.py`, and a test compares the browser version with NumPy.
+- `main` was merged in on the evening of December 27. Codex's newer project pages are kept, now under `public/`. Its changes to the old homepage are not.
+
+## Checked
+
+- 22 browser tests in Chromium, 6 unit tests. GitHub also runs the page tests in Firefox and WebKit on every pull request.
+- 60 frames per second at full quality on this Mac.
+
 ## Not checked
 
-- A real phone, Safari or Firefox. Phone and tablet sizes were only emulated in Chromium.
-- Frame rate on an idle machine. The Mac was busy all night.
+- A real phone, and the 3D bench in Safari or Firefox.
+- The deploy workflow.
 - The Devpost link refused an automated check (403), so click it once.
 
 ## Questions
