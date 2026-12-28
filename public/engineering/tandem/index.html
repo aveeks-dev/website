@@ -1,23 +1,52 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Tandem’s collaborative text engine and its reproducible convergence tests.">
-<title>Tandem — Engineering notes by Aveek Sarkar</title><link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../notes.css">
+<title>Tandem — Engineering notes by Aveek Sarkar</title><link rel="preload" href="../../fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../style.css?v=2"><link rel="stylesheet" href="../notes.css?v=3">
 <a class="skip" href="#content">Skip to notes</a>
 <header><a class="brand" href="../../"><i></i> AVEEK</a><nav aria-label="Main"><a href="../../#engineering">Engineering</a><a href="../../#projects">Projects</a></nav></header>
 <main class="note-page" id="content">
-<div class="note-hero"><p class="eyebrow">TYPESCRIPT · CRDT · NETWORK SIMULATION</p><h1>Tandem</h1><p class="intro">Three replicas can edit independently over a broken network. When messages arrive, every replica must produce the same document.</p><div class="note-actions"><a class="button" href="https://tandem-seven-gilt.vercel.app/">Open the network simulator ↗</a><a href="https://github.com/aveeks-dev/tandem">Source code ↗</a></div></div>
-<figure><img src="../media/tandem.png" width="1050" height="670" alt="Tandem’s network controls and three text replicas linked across a simulated network"><figcaption>The simulator lets you cut links, adjust packet delivery, and compare the replica text as messages arrive.</figcaption></figure>
+<div class="note-hero"><p class="eyebrow">TYPESCRIPT · CRDT · NETWORK SIMULATION</p><h1>Tandem</h1><p class="intro">Three people each delete the same letter offline. All six delivery orders can agree on a result that nobody intended.</p><div class="note-actions"><a class="button" href="https://tandem-seven-gilt.vercel.app/">Open the network simulator ↗</a><a href="https://github.com/aveeks-dev/tandem">Source code ↗</a></div></div>
+<section class="evidence" id="orders">
+<h2>Which letters disappear?</h2>
+<p>Everyone starts with <code>abcde</code>. Alice, Bob and Carol each delete <code>b</code> offline. If Alice’s edit arrives first and Bob’s second, Bob’s instruction to delete the second character now points at <code>c</code>.</p>
+<div id="controls" hidden>
+<p>In 20 of 1,331 cases, all six delivery orders agree by position. Pick a case and change the order. Look for a deletion that hits the wrong letter.</p>
+<div class="selectors">
+<label>Edits by Alice, Bob and Carol<select id="edits"></select></label>
+<label>Delivery order<select id="order"></select></label>
+</div>
+</div>
+<table id="deliveries">
+<caption>Document after each delivery</caption>
+<thead><tr><th>Delivered</th><th>By position</th><th>By ID</th></tr></thead>
+<tbody>
+<tr><th scope="row">Alice</th><td>acde</td><td>acde</td></tr>
+<tr><th scope="row">Bob</th><td>ade</td><td>acde</td></tr>
+<tr><th scope="row">Carol</th><td>ae</td><td>acde</td></tr>
+</tbody></table>
+<p id="explanation" role="status">The second position moves on to <code>c</code>, then <code>d</code>. Tandem keeps the ID of the deleted <code>b</code>, so repeated deletions leave the remaining letters alone.</p>
+<a id="replay" href="https://tandem-seven-gilt.vercel.app/#orders/custom/3/1-1-1">Replay this deletion ↗</a>
+<p id="provenance" hidden>Bookmark this page to save the case and delivery order. These snapshots come from <a href="https://github.com/aveeks-dev/website/blob/main/engineering/tandem/generate.mjs">running both editors</a> on every edit combination. The replay opens the same three edits in Tandem.</p>
+</section>
+<section><h2>What convergence misses</h2>
+<p>Each author can delete one of five letters or insert a new one at six boundaries. I ran all 1,331 combinations in six delivery orders each. Tandem produced one result per combination. The position-based editor had three distinct patterns.</p>
+<ul class="examples">
+<li><a href="https://tandem-seven-gilt.vercel.app/#orders/custom/3/0-0-1"><strong>1,311</strong> Order changed the text ↗</a></li>
+<li><a href="https://tandem-seven-gilt.vercel.app/#orders/custom/3/0-0-0"><strong>16</strong> Orders agreed but differed from Tandem ↗</a></li>
+<li><a href="https://tandem-seven-gilt.vercel.app/#orders/custom/3/3-3-4"><strong>4</strong> All orders matched Tandem ↗</a></li>
+</ul>
+<p>I also checked the result against the original five positions. Every surviving letter must stay in order, and every insertion must land in its chosen gap. These counts apply to this exercise. <a href="https://github.com/aveeks-dev/tandem/blob/main/test/orders.test.ts">See the exhaustive test</a>.</p>
+</section>
 <section>
 <h2>What if B arrives before A?</h2>
 <p>Alice types A and then B. Bob receives the second edit first. The position-based editor inserts B into the empty document and records that it has seen Alice’s second edit. When the first edit arrives, that editor treats it as old and discards it.</p>
 <p>Tandem keeps B in a buffer until its anchor, A, arrives. Bob ends up with AB. <a href="https://tandem-seven-gilt.vercel.app/?trace=dependency&amp;step=3#packet-replay">Open the trace at the missing packet</a> and press Next to see both outcomes.</p>
 </section>
 <section><h2>Make concurrent edits converge</h2><ol class="note-steps"><li><h3>Name characters</h3><p>Each insert refers to stable character IDs so the operation survives independent edits to nearby text.</p></li><li><h3>Buffer dependencies</h3><p>When an edit arrives before the one it depends on, the replica holds it until its dependency arrives.</p></li><li><h3>Exchange missing edits</h3><p>Replicas exchange version vectors and resend missing operations when communication resumes.</p></li></ol><p>In the demo, choose “Same spot, same time.” The CRDT keeps concurrent runs intact. Try the index-based mode to see positions drift as the replicas apply the edits in different orders.</p></section>
-<section><h2>Try every delivery order</h2>
-<p>Three authors insert a grocery item in the same gap. A fourth copy receives their edits in six possible orders. Inserting at the same numeric offset produces six different lists. Tandem resolves the tie by character ID, so every delivery order produces the same list.</p>
-<p><a href="https://tandem-seven-gilt.vercel.app/#orders">Compare all six orders</a>. Each author’s word travels as a single batch. The experiment isolates ordering between authors. It doesn’t cover every possible network failure.</p></section>
+<figure><img src="../media/tandem.png" width="1050" height="670" alt="Tandem’s network controls and three text replicas linked across a simulated network"><figcaption>The simulator lets you cut links, adjust packet delivery, and compare the replica text as messages arrive.</figcaption></figure>
 <section><h2>Test the network</h2><div class="comparison"><div><strong>2,000</strong><small>Random network scenarios</small></div><div><strong>40%</strong><small>Configured packet-loss ceiling</small></div></div><p>The convergence test exercises loss, duplication, reordering, and partitions, then checks agreement after recovery. These are simulated transport conditions.</p><p><a href="https://github.com/aveeks-dev/tandem/blob/main/test/doc.test.ts">Read the convergence tests ↗</a></p></section>
 <section><h2>Reproduce locally</h2><pre><code>npm ci
 npm test
-npm run dev</code></pre><p>The transport is simulated, and deleted characters remain in each replica as tombstones.</p></section>
-</main><footer>AVEEK <a href="../burrow/">Read the Burrow case study →</a></footer></html>
+npm run dev</code></pre><p>The main simulator models transport in one tab. To see the same document engine exchange real messages, <a href="https://tandem-seven-gilt.vercel.app/#tabs">open the tab experiment</a>. Disconnect one tab, edit both copies, reconnect and expand “Compare version counters.” Each row shows how many operations from one author reached each tab. Closing all copies discards the document.</p></section>
+</main><footer>AVEEK <a href="../burrow/">Read the Burrow case study →</a></footer><script type="module" src="explore.js"></script></html>

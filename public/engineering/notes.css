@@ -17,3 +17,69 @@
 .note-page pre{padding:14px;border:1px solid var(--line);border-radius:5px;background:var(--panel);white-space:pre-wrap;overflow-wrap:anywhere}
 .note-page code{font-family:'DM Mono',monospace}
 .note-page .comparison{max-width:560px}
+
+.note-page .intro{max-width:58ch}
+.note-page section p{line-height:1.65}
+.evidence table{border-collapse:collapse;width:100%;max-width:660px;background:var(--panel);margin:20px 0}
+.evidence caption{text-align:left;font-size:.89rem;color:var(--muted);padding-bottom:8px}
+.evidence th,.evidence td{padding:12px 16px;border:1px solid var(--line);text-align:left}
+.evidence th{font-weight:500}
+.evidence td{font:1.05rem 'DM Mono',monospace}
+.evidence td:last-child,.examples strong,.evidence>a{color:var(--accent)}
+.examples{padding:0;list-style:none;max-width:660px}
+.examples a{display:flex;align-items:center;padding:12px;text-decoration:none;border-bottom:1px solid var(--line);gap:14px}
+.examples a:hover{background:var(--panel)}
+.examples strong{font:1.2rem 'DM Mono',monospace;text-align:right;min-width:5ch}
+@media(max-width:520px){
+ .evidence th,.evidence td{font-size:.88rem;padding:9px 6px}
+ .note-page h1{margin-bottom:14px}
+ .note-page{padding-top:24px}
+ .note-page .intro{font-size:1rem}
+}
+
+.selectors {
+  max-width: 660px;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 12px;
+}
+.selectors label { min-width: 0; color: var(--muted); font-size: .9rem; }
+.selectors select {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  padding: 10px 6px;
+  font: 1rem 'Space Grotesk', sans-serif;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid #70828f;
+  border-radius: 6px;
+}
+.selectors select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#deliveries { table-layout: fixed; }
+#deliveries th, #deliveries td { vertical-align: top; }
+#deliveries small { display: block; font: .85rem/1.5 'Space Grotesk',sans-serif; color:var(--muted); }
+#deliveries .shifted { color: #ffbf88; font-weight: 650; }
+#deliveries tbody tr:last-child { background: #20302d; }
+#provenance { font-size: .86rem; }
+@media(max-width: 680px) {
+  .selectors { grid-template-columns: 1fr; }
+  #deliveries small { font-size: .8rem; }
+}
+
+#loan-trace { max-width: 740px; padding: clamp(14px, 3vw, 28px); margin: 22px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.trace-header,.trace-jumps { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.trace-header { justify-content:space-between; }
+#loan-number,#loan-strip { font:500 .85rem 'DM Mono',monospace; color:var(--accent); }
+#loan-strip { display:grid; grid-template-columns:repeat(28,1fr); gap:4px; margin:24px 0; }
+#loan-strip span { cursor:pointer; border-radius:3px; background:#303d48; text-align:center; line-height:36px; }
+#loan-strip .counted { background:#a1b6c8; color:var(--bg); }
+#loan-strip span:not(:empty) { background:var(--accent); color:var(--bg); }
+#loan-strip .active { outline:2px solid white; outline-offset:2px; }
+#loan-step { width:100%; height:44px; margin:0; accent-color:var(--accent); }
+.trace-jumps button { font-size:.91rem; background:transparent; color:inherit; min-height:44px; padding:6px 12px; border:1px solid #728595; border-radius:6px; }
+.trace-jumps button[aria-pressed=true],.trace-jumps button:hover { color:var(--accent); border-color:var(--accent); background:#233328; }
+#loan-result { display:grid; gap:6px; margin:20px 0 12px; }
+#loan-tally { color:var(--accent); font-size:1.2rem; }
+#loan-trace p { font-size:.88rem; margin:0; }
+@media(max-width:690px){#loan-strip {grid-template-columns:repeat(14,1fr); gap:6px} .trace-jumps button{flex:auto}}
