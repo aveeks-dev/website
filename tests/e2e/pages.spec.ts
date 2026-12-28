@@ -11,7 +11,7 @@ test('old pages load without broken files', async ({ page }) => {
   const bad: string[] = [];
   page.on('response', (r) => r.status() >= 400 && bad.push(r.url()));
   page.on('pageerror', (e) => bad.push(e.message));
-  for (const u of OLD.filter((x) => x.endsWith('/'))) await page.goto(u);
+  for (const u of OLD.filter((x) => x.endsWith('/'))) await page.goto(u, { waitUntil: 'networkidle' }); // leaving mid-request is an error in Firefox
   expect(bad).toEqual([]);
 });
 
@@ -19,7 +19,7 @@ test('old links into the one-page site land somewhere sensible', async ({ page }
   await page.goto('./#projects'); await expect(page).toHaveURL(/archive\/$/);
   await page.goto('about:blank'); await page.goto('./#shot-signal'); await expect(page).toHaveURL(/archive\/#shot-signal$/);
   await page.goto('about:blank'); await page.goto('./#engineering'); await expect(page).toHaveURL(/engineering\/burrow\/$/);
-  await page.goto('about:blank'); await page.goto('./#backpacker'); await expect(page).toHaveURL(/#termtrail$/);
+  await page.goto('about:blank'); await page.goto('./#backpacker'); await expect(page).toHaveURL(/#termtrail$|from=no-webgl$/); // no 3D on some test machines
 });
 
 for (const [w, h] of [[390, 844], [768, 1024], [1440, 900]])
