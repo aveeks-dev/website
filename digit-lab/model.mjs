@@ -17,3 +17,19 @@ export function classify(model, pixels) {
   const total = exponents.reduce((sum, value) => sum + value, 0);
   return { logits: values, activations, scores: exponents.map(value => value / total) };
 }
+
+// Exhaustively try the same toggle available in the editor. Keep ties stable.
+export function bestToggle(model, pixels, label) {
+  const before = classify(model, pixels).scores[label];
+  let best = null;
+  const candidate = [...pixels];
+  for (let i = 0; i < pixels.length; i++) {
+    candidate[i] = pixels[i] ? 0 : 16;
+    const scores = classify(model, candidate).scores;
+    if (scores[label] > (best?.after ?? before)) {
+      best = { index:i, before, after:scores[label], winner:scores.indexOf(Math.max(...scores)) };
+    }
+    candidate[i] = pixels[i];
+  }
+  return best;
+}

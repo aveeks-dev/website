@@ -12,17 +12,16 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("output", type=Path)
 args = parser.parse_args()
 sys.path.insert(0, str(Path.cwd()))
-from train_digits import train
+from train_digits import normalization, train
+from compare_runs import ORDER, SPLIT
 
 seed = 0
-model, _, _, x_test, y_test = train(seed=seed)
+model, _, _, x_test, y_test = train(seed=seed, split_seed=SPLIT, order_seed=ORDER)
 digits = load_digits()
 training, _ = train_test_split(
-    digits.data, test_size=0.2, random_state=seed, stratify=digits.target
+    digits.data, test_size=0.2, random_state=SPLIT, stratify=digits.target
 )
-mean = training.mean(axis=0)
-std = training.std(axis=0)
-scale = np.divide(1, std + 1e-8, out=np.zeros_like(std), where=std > 0)
+mean, scale = normalization(training)
 layers = model.layers[::2]
 fixture = np.tile([0, 0, 4, 12, 0, 0, 0, 0], 8)
 fixture_logits = model.forward(((fixture - mean) * scale).reshape(1, -1))[0]

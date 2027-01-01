@@ -1,11 +1,19 @@
 # Digit Lab
 
-An interactive forward pass through a model trained by [Neural Net from Scratch](https://github.com/aveeks-dev/neural-net-from-scratch). The browser loads the exported weights and training-set normalization statistics from `model.json`. The example digit is drawn in code and no dataset images are bundled.
+[Open image 899](https://aveeks-dev.github.io/website/digit-lab/#case=899&group=1) and compare the votes with the nearest-centroid prediction. The browser runs the seed 0 network locally. The other votes describe the original image only. The pixel experiment tries each of the 64 toggles independently and applies the one that most increases the labeled digit’s softmax score. This is a local sensitivity check, not a guarantee the digit will be recognized.
 
-To regenerate, check out the training repository, install its pinned requirements, and run the exporter from the training repository root:
+## Reproduce
+
+From the root of [Neural Net from Scratch](https://github.com/aveeks-dev/neural-net-from-scratch), install its requirements and set LAB to the absolute path of this directory.
 
 ```sh
-python /absolute/path/to/digit-lab/export_model.py /absolute/path/to/digit-lab/model.json
+python compare_runs.py "$LAB/cases.json"
+python "$LAB/export_model.py" "$LAB/model.json"
+cd "$LAB"
+node --test model.test.mjs
+python -m http.server 8080
 ```
 
-Preview over HTTP. To verify the browser-side forward pass against NumPy, run `node --test model.test.mjs` in this directory.
+The tests compare browser predictions with the Python export for all 360 held-out images. Both implementations ignore pixels with zero training variance.
+
+Images selected and converted to JSON from [Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49) by E. Alpaydin and C. Kaynak via scikit-learn, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

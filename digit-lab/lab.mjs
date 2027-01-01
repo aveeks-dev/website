@@ -1,4 +1,4 @@
-import { classify } from './model.mjs';
+import { classify, bestToggle } from './model.mjs';
 
 const el = id => document.getElementById(id);
 const pixels = Array(64).fill(0);
@@ -6,7 +6,7 @@ const sample = [
   '00111100','00100100','00100100','00111100',
   '00100100','00100100','00111100','00000000'
 ];
-let model;
+let model, original, selected;
 
 const cells = pixels.map((_, index) => {
   const button = document.createElement('button');
@@ -32,11 +32,27 @@ const cells = pixels.map((_, index) => {
 });
 el('pixels').append(...cells);
 function render() {
-  cells.forEach((cell,index) => cell.setAttribute('aria-pressed', String(pixels[index] > 0)));
+  el('effect').textContent = '';
+  el('probe').disabled = !original;
+  el('probe').textContent = original ? 'Find the best flip for digit ' + original.label : 'Find the best pixel to flip';
+  for (const cell of cells) cell.classList.remove('highlight');
+  cells.forEach((cell,index) => {
+    cell.setAttribute('aria-pressed', String(pixels[index] > 0));
+    cell.style.setProperty('--ink', pixels[index] * 6.25 + '%');
+  });
+  const changed = pixels.some((p,i) => p !== original?.pixels[i]);
+  el('mode').textContent = changed ? 'Seed 0 · Edited' : 'Seed 0 · Original';
+  el('reset').disabled = !changed;
   if (!model) return;
   const { scores, activations } = classify(model,pixels);
+  if (!pixels.some(Boolean)) {
+    el('scores').replaceChildren();
+    el('activations').replaceChildren();
+    el('prediction').textContent = 'Draw a digit to classify it.';
+    return;
+  }
   const winner = scores.indexOf(Math.max(...scores));
-  el('prediction').textContent = pixels.some(Boolean) ? `Top-scored digit: ${winner}` : 'Draw a digit to classify it.';
+  el('prediction').textContent = `Top-scored digit: ${winner}`;
   el('scores').replaceChildren(...scores.map((score,digit) => {
     const row = document.createElement('li');
     const label = document.createElement('span');
@@ -57,17 +73,111 @@ function render() {
     return item;
   }));
 }
-el('clear').addEventListener('click', () => { pixels.fill(0); render(); });
-el('sample').addEventListener('click', () => {
+el('probe').onclick = () => {
+  const result = bestToggle(model,pixels,original.label);
+  if (!result) {
+    el('effect').textContent = 'None of the 64 toggles raises this digit’s score.';
+    return;
+  }
+  const {index, before, after, winner} = result;
+  cells[index].click();
+  cells[index].classList.add('highlight');
+  const percent = value => (value*100).toFixed(2)+'%';
+  const change = percent(before) === percent(after) ? 'increased by less than 0.01 percentage points' : `went from ${percent(before)} to ${percent(after)}`;
+  el('effect').textContent = `Tried 64 toggles and applied the best one at row ${1+Math.floor(index/8)}, column ${1+index%8}. Score for ${original.label} ${change}. Top prediction: ${winner}.`;
+};
+el('clear').onclick = () => { pixels.fill(0); render(); };
+el('sample').onclick = () => {
   [...sample.join('')].forEach((value,index) => { pixels[index] = Number(value) * 16; });
   render();
-});
+};
+
+function tile(title, value, wrong=false, note='') {
+  const box = document.createElement('div');
+  box.className = wrong ? 'vote wrong' : 'vote';
+  const name = document.createElement('small');
+  name.textContent = title;
+  const number = document.createElement('b');
+  number.textContent = value;
+  box.append(name,number,note);
+  return box;
+}
+
+function explore({cases, seeds}) {
+  const groups = [
+    ['Split votes', cases.filter(c => new Set(c.votes).size > 1)],
+    ['All missed', cases.filter(c => !c.votes.includes(c.label))],
+    ['All correct', cases.filter(c => c.votes.every(v => v === c.label))],
+    ['All images', cases]
+  ];
+  el('split').textContent = groups[0][1].length;
+  el('miss').textContent = groups[1][1].length;
+  const controls = groups.map(([title, rows],i) => {
+    const button = document.createElement('button');
+    button.textContent = title + ' · ' + rows.length;
+    button.onclick = () => show(i,0);
+    return button;
+  });
+  document.querySelector('.filters').append(...controls);
+  const runs = [...seeds.map((_,i)=>cases.filter(c=>c.votes[i]===c.label).length),
+    cases.filter(c=>c.baseline===c.label).length];
+  const average = runs.slice(0,-1).reduce((a,b)=>a+b,0) / seeds.length;
+  el('runs').replaceChildren(...runs.map((n,i)=>tile(i===seeds.length?'Baseline':'Seed '+seeds[i],
+    (100*n/cases.length).toFixed(1)+'%',false,n+'/'+cases.length)));
+  el('benchmark').textContent = `The average training run classified ${(100*average/cases.length).toFixed(1)}% of held-out digits correctly. The baseline got ${runs.at(-1)} right. The two filters for split votes and all misses overlap when the networks disagree and none gets the label right.`;
+
+  function show(group,index) {
+    selected = group;
+    const rows = groups[group][1];
+    const i = (index + rows.length) % rows.length;
+    original = rows[i];
+    const {label,id,votes,baseline} = original;
+    controls.forEach((button,k)=>button.setAttribute('aria-pressed',String(k===group)));
+    el('case').textContent = `#${id} · ${i+1} of ${rows.length}`;
+    el('truth').textContent = 'True label · ' + label;
+    el('votes').replaceChildren(...votes.map((v,k)=>tile('Seed '+seeds[k],v,v!==label)),
+      tile('Base',baseline,baseline!==label));
+    const hits = votes.filter(v=>v===label).length;
+    el('caption').textContent = `${hits} of ${votes.length} networks got it right. The baseline ${baseline===label?'matched the label':'predicted '+baseline}.`;
+    history.replaceState(null,'',`#case=${id}&group=${group}`);
+    restore();
+  }
+  function restore() {
+    pixels.splice(0,64,...original.pixels);
+    render();
+  }
+  const move = delta => show(selected,groups[selected][1].indexOf(original)+delta);
+  el('prev').onclick = () => move(-1);
+  el('next').onclick = () => move(1);
+  el('reset').onclick = restore;
+
+  function fromHash() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const id = params.get('case');
+    let group = Number(params.get('group'));
+    if (!Number.isInteger(group) || !groups[group]) group = 0;
+    let index = groups[group][1].findIndex(c=>String(c.id)===id);
+    if (index < 0 && id !== null) {
+      index = cases.findIndex(c=>String(c.id)===id);
+      if (index >= 0) group = 3;
+    }
+    show(group,Math.max(index,0));
+  }
+  window.addEventListener('hashchange',fromHash);
+  fromHash();
+}
+
+async function get(file) {
+  const response = await fetch(file);
+  if (!response.ok) throw new Error(file);
+  return response.json();
+}
 try {
-  const response = await fetch('./model.json');
-  if (!response.ok) throw new Error('Model download failed.');
-  model = await response.json();
-  el('benchmark').textContent = `This training run classified ${(model.heldOutAccuracy*100).toFixed(1)}% of ${model.heldOutSize} held-out scikit-learn digits correctly. Browser input ignores pixels that were constant during training.`;
+  model = await get('./model.json');
   render();
+  explore(await get('./cases.json'));
 } catch {
-  el('prediction').textContent = 'The model could not load. Reload the page to try again.';
+  if (!model) el('prediction').textContent = 'The model could not load. Reload to try again.';
+  document.querySelector('.intro').textContent = 'Examples unavailable. Reload to try again.';
+  for (const id of ['prev','next','reset']) el(id).disabled = true;
 }
