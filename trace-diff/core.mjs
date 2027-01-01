@@ -10,18 +10,74 @@ export function parse(text){
   return {t,v}
  })
 }
-export function compare(a,b,tolerance,window){
- if(![tolerance,window].every(n=>Number.isFinite(n)&&n>=0))throw Error('Set nonnegative limits.')
- let i=0,j=0,rows=[]
- while(i<a.length||j<b.length){
-  let left=a[i],right=b[j]
-  if(!right||(left&&left.t<right.t-window)){rows.push({status:'missing',left});i++}
-  else if(!left||right.t<left.t-window){rows.push({status:'extra',right});j++}
-  else{
+// Keep the same inclusive time test in both directions. When the two
+// endpoints can pair, exchanging a later partner for the available one
+// preserves the maximum number of ordered pairs.
+function align(a,b,tolerance,window,step){
+ const forward=step===1
+ let i=forward?0:a.length-1, j=forward?0:b.length-1
+ const rows=[]
+ while(a[i]||b[j]){
+  const left=a[i],right=b[j]
+  if(!right||(left&&(forward?left.t<right.t-window:right.t<left.t-window))){
+   rows.push({status:'missing',left}); i+=step
+  }else if(!left||(forward?right.t<left.t-window:left.t<right.t-window)){
+   rows.push({status:'extra',right}); j+=step
+  }else{
    const delta=right.v-left.v
    rows.push({status:Math.abs(delta)>tolerance?'drift':'match',left,right,delta})
-   i++;j++
+   i+=step; j+=step
   }
  }
- return rows
+ return forward?rows:rows.reverse()
+}
+
+export function compare(a,b,tolerance,window){
+ if(![tolerance,window].every(n=>Number.isFinite(n)&&n>=0))throw Error('Set nonnegative limits.')
+ return align(a,b,tolerance,window,1)
+}
+
+// Count local candidates separately. Even a unique maximum alignment may
+// have overlapping windows, which remain a reason to flag an automated run.
+function candidates(left,right,window){
+ let j=0,count=0,first
+ for(const {t} of left){
+  while(j<right.length && right[j].t<t-window) j++
+  // Decimal timestamps can round differently when adding and subtracting
+  // the window. Preserve the original CLI warning at either boundary.
+  if(j+1<right.length && (right[j+1].t<=t+window || t>=right[j+1].t-window)){
+   count++
+   first ??= {time:t,partners:[right[j].t,right[j+1].t]}
+  }
+ }
+ return {count,first}
+}
+
+function totals(rows){
+ const counts={match:0,missing:0,extra:0,drift:0}
+ for(const row of rows)counts[row.status]++
+ return counts
+}
+
+export function inspect(a,b,tolerance,window){
+ const rows=compare(a,b,tolerance,window)
+ const counts=totals(rows)
+ const base=candidates(a,b,window),replay=candidates(b,a,window)
+ const ambiguousSamples=base.count+replay.count
+ const report={
+  pass:counts.match===rows.length&&ambiguousSamples===0,
+  counts,ambiguousSamples,firstDifference:rows.find(r=>r.status!=='match')??null
+ }
+ if(!ambiguousSamples)return {rows,report}
+ report.firstOverlap=base.first?{side:'baseline',...base.first}:{side:'replay',...replay.first}
+ const latest=align(a,b,tolerance,window,-1)
+ const paired=row=>row.left&&row.right
+ const earlyPairs=rows.filter(paired),latePairs=latest.filter(paired)
+ // Compare partners, not the relative order of unpaired rows. At every
+ // rank a maximum matching lies between these two extremal pairings.
+ const index=earlyPairs.findIndex((row,i)=>row.left!==latePairs[i].left||row.right!==latePairs[i].right)
+ report.alternative=index<0?null:{
+  pair:index+1,earliest:earlyPairs[index],latest:latePairs[index],counts:totals(latest)
+ }
+ return {rows,report,latest:index<0?undefined:latest}
 }

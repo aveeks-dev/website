@@ -17,3 +17,9 @@ test('ambiguity fails even with same values',()=>{
 })
 test('invalid limits count as configuration errors',()=>assert.equal(run(...sample,'-1','2').status,2))
 test('missing path is a configuration error',()=>assert.equal(run('absent.csv','run.csv','0','0').status,2))
+
+test('the CLI explains local ambiguity even when only one full pairing exists',()=>{
+ const {firstOverlap,alternative}=JSON.parse(run('reference.csv','reference.csv','0','10').stdout)
+ assert.deepEqual(firstOverlap,{side:'baseline',time:0,partners:[0,10]})
+ assert.equal(alternative,null)
+})

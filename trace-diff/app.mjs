@@ -1,0 +1,118 @@
+import {parse,inspect} from './core.mjs?v=2'
+const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d')
+let report, result, series, useLatest=false
+
+function plot(){
+ const [a,b]=series
+ canvas.width=Math.floor(canvas.clientWidth*2);canvas.height=400
+ const values=a.concat(b).map(p=>p.v),low=Math.min(...values),high=Math.max(...values)
+ const start=Math.min(a[0].t,b[0].t),end=Math.max(a.at(-1).t,b.at(-1).t)
+ const x=t=>24+(canvas.width-48)*(t-start)/(end-start||1)
+ const y=v=>high===low?185:328-288*(v-low)/(high-low)
+ ctx.fillStyle='#a7bdcf'
+ ctx.font='24px system-ui'
+ ctx.fillText(start+' ms',14,386)
+ if(end!==start){
+  ctx.textAlign='right'
+  ctx.fillText(end+' ms',canvas.width-14,386)
+ }
+ ctx.strokeStyle='#294053'
+ for(let i=40;i<=360;i+=80){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(canvas.width,i);ctx.stroke()}
+ const alternative=result.report.alternative
+ if(alternative){
+  const {left,right}=useLatest?alternative.latest:alternative.earliest
+  ctx.lineWidth=4
+  ctx.strokeStyle='#eef4ff'
+  ctx.beginPath();ctx.moveTo(x(left.t),y(left.v));ctx.lineTo(x(right.t),y(right.v));ctx.stroke()
+  for(const {t,v} of [left,right]){
+   ctx.beginPath();ctx.arc(x(t),y(v),16,0,Math.PI*2);ctx.stroke()
+  }
+ }
+ for(const [samples,color,size] of [[a,'#62e7cd',8],[b,'#ffbb77',5]]){
+  ctx.fillStyle=color
+  for(const {t,v} of samples){ctx.beginPath();ctx.arc(x(t),y(v),size,0,Math.PI*2);ctx.fill()}
+ }
+}
+
+function show(){
+ const {report:check,latest,rows}=result
+ const {alternative,firstOverlap,ambiguousSamples}=check
+ const view=useLatest?latest:rows
+ const counts=useLatest?alternative.counts:check.counts
+ $('#review').hidden=!ambiguousSamples
+ $('#choices').hidden=!alternative
+ if(firstOverlap){
+  const {side,time,partners}=firstOverlap
+  $('#overlap').textContent='The '+side+' window at '+time+' ms includes '+partners.join(' and ')+' ms.'
+  $('#reason').textContent=alternative
+   ? 'Both alignments form '+(counts.match+counts.drift)+(counts.match+counts.drift===1?' pair.':' pairs.')+' The chart highlights pair '+alternative.pair+', the first difference. Times and values run from baseline to replay.'
+   : 'Only one ordered alignment pairs the maximum number of readings. The timing overlap still needs review.'
+  if(alternative){
+   for(const key of ['earliest','latest']){
+    const {left,right,status}=alternative[key]
+    const button=$('#'+key)
+    button.setAttribute('aria-pressed',String(useLatest===(key==='latest')))
+    button.querySelector('span').textContent=left.t+' → '+right.t+' ms'
+    button.querySelector('b').textContent=left.v+' → '+right.v+' · '+status
+   }
+  }
+ }
+ $('#verdict').textContent=check.pass?'Pass':ambiguousSamples?'Review timing · '+ambiguousSamples+' ambiguous '+(ambiguousSamples===1?'sample':'samples'):'Review differences'
+ $('#verdict').classList.toggle('pass',check.pass)
+ $('#summary').textContent=counts.match+' matched · '+counts.missing+' missing · '+counts.extra+' extra · '+counts.drift+' drift'
+ $('#summary').classList.remove('error')
+ $('tbody').replaceChildren()
+ for(const row of view.filter(r=>r.status!=='match').slice(0,100)){
+  const tr=$('tbody').insertRow()
+  for(const value of [row.left?.t??'—',row.right?.t??'—',row.left?.v??'—',row.right?.v??'—',row.status])tr.insertCell().textContent=value
+ }
+ $('table').hidden=!$('tbody').children.length
+ plot()
+}
+
+function update(){
+ report=null
+ useLatest=false
+ $('#save').disabled=true
+ try{
+  const a=parse($('#a').value),b=parse($('#b').value)
+  const tolerance=$('#tol').valueAsNumber,windowMs=$('#win').valueAsNumber
+  result=inspect(a,b,tolerance,windowMs)
+  series=[a,b]
+  show()
+  report={tolerance,windowMs,...result}
+  $('#save').disabled=false
+ }catch(e){
+  $('#summary').textContent=e.message
+  $('#summary').classList.add('error')
+  $('#verdict').textContent='Check inputs'
+  $('#verdict').classList.remove('pass')
+  $('#review').hidden=$('table').hidden=true
+  ctx.clearRect(0,0,canvas.width,canvas.height)
+ }
+}
+for(const key of ['earliest','latest'])$('#'+key).onclick=()=>{
+ useLatest=key==='latest'
+ show()
+}
+function reset(){
+ const data=Array.from({length:80},(_,i)=>[i*10,Math.round(35+10*Math.sin(i/7)+3*Math.cos(i/3))])
+ $('#a').value=['ms,value',...data].join('\n')
+ const replay=data.map(([t,v],i)=>[t+1,v+(i>=43&&i<48?5:0)])
+ replay.splice(17,1);replay.splice(30,0,[306,24])
+ $('#b').value=['ms,value',...replay].join('\n');$('#tol').value=1;$('#win').value=2;update()
+}
+$('#save').onclick=()=>{if(!report)return;const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify({...report,displayed:useLatest?'latest':'earliest'},null,2)],{type:'application/json'}));link.download='trace-diff.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
+function timing(){
+ $('#a').value='ms,value\n0,10\n10,35\n20,70\n30,50'
+ $('#b').value='ms,value\n0,10\n15,35\n30,50'
+ $('#tol').value=1
+ $('#win').value=5
+ update()
+}
+$('#reset').onclick=reset
+$('#timing').onclick=timing
+document.addEventListener('input',update)
+window.addEventListener('resize',()=>{if(report)plot()})
+if(new URLSearchParams(location.search).get('case')==='timing')timing()
+else reset()

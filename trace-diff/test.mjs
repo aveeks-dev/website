@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {parse,compare} from './core.mjs'
+import {parse,compare,inspect} from './core.mjs'
 const a=parse('ms,value\n0,1\n10,2\n20,3')
 test('boundaries included',()=>assert.equal(compare(a,[{t:2,v:2}],1,2)[0].status,'match'))
 test('one sample cannot match twice',()=>assert.deepEqual(compare(a,a.slice(1),0,1).map(r=>r.status),['missing','match','match']))
@@ -8,3 +8,64 @@ test('recover after insertion',()=>assert.equal(compare(a.slice(1),a,0,1)[0].sta
 test('signed drift',()=>assert.equal(compare(a,[{t:0,v:-2}],1,0)[0].delta,-3))
 test('malformed and unsorted data',()=>{for(let s of ['0,','0,1\n0,2','-1,2','1,NaN','1,2,3'])assert.throws(()=>parse('ms,value\n'+s))})
 test('negative threshold',()=>assert.throws(()=>compare(a,a,-1,0)))
+
+test('local ambiguity can still have a unique maximum alignment',()=>{
+ const {report,latest}=inspect(a,a,0,10)
+ assert.equal(report.pass,false)
+ assert.equal(report.ambiguousSamples,6)
+ assert.deepEqual(report.firstOverlap,{side:'baseline',time:0,partners:[0,10]})
+ assert.equal(report.alternative,null)
+ assert.equal(latest,undefined)
+})
+
+test('two equally long alignments disagree on drift',()=>{
+ const {report,latest}=inspect(a,[{t:0,v:1},{t:15,v:2}],0,5)
+ assert.equal(report.alternative.pair,2)
+ assert.equal(report.alternative.earliest.left.t,10)
+ assert.equal(report.alternative.latest.left.t,20)
+ assert.equal(report.counts.drift,0)
+ assert.deepEqual(report.alternative.counts,{match:1,missing:1,extra:0,drift:1})
+ assert.equal(latest.at(-1).delta,-1)
+})
+
+test('both passes bound every maximum pairing on short traces',()=>{
+ const samples=Array.from({length:5},(_,t)=>({t,v:t}))
+ const subsets=Array.from({length:31},(_,i)=>samples.filter(({t})=>(i+1)&(1<<t)))
+ for(const left of subsets)for(const right of subsets)for(const window of [0,1,2,4]){
+  let longest=0,solutions=[]
+  function visit(i,j,pairs){
+   if(pairs.length>longest){longest=pairs.length;solutions=[]}
+   if(pairs.length===longest)solutions.push(pairs)
+   for(let l=i;l<left.length;l++)for(let r=j;r<right.length;r++){
+    if(Math.abs(left[l].t-right[r].t)<=window)visit(l+1,r+1,[...pairs,[left[l].t,right[r].t]])
+   }
+  }
+  visit(0,0,[])
+  const {rows,report,latest}=inspect(left,right,0,window)
+  const pairs=rs=>rs.filter(r=>r.left&&r.right).map(r=>[r.left.t,r.right.t])
+  const first=pairs(rows),last=pairs(latest??rows)
+  assert.equal(first.length,longest)
+  assert.equal(last.length,longest)
+  assert.equal(!!report.alternative,solutions.length>1)
+  for(const solution of solutions)solution.forEach((pair,k)=>pair.forEach((t,d)=>{
+   assert(first[k][d]<=t && last[k][d]>=t)
+  }))
+  const flagged=(x,y)=>x.filter(p=>y.filter(q=>Math.abs(p.t-q.t)<=window).length>1).length
+  assert.equal(report.ambiguousSamples,flagged(left,right)+flagged(right,left))
+ }
+})
+
+test('wide windows at the 10,000-row limit do not enumerate candidate pairs',()=>{
+ const full=Array.from({length:10000},(_,t)=>({t,v:t}))
+ const {report}=inspect(full,full.slice(1),0,10000)
+ assert.equal(report.ambiguousSamples,19999)
+ assert.equal(report.counts.drift,9999)
+ assert.equal(report.alternative.counts.drift,0)
+})
+
+test('rounding at a decimal clock boundary keeps the CLI warning',()=>{
+ const a=[{t:0.1,v:0},{t:0.30000000000000004,v:0}]
+ const {report}=inspect(a,a,0,0.2)
+ assert.equal(report.pass,false)
+ assert(report.ambiguousSamples>0)
+})
