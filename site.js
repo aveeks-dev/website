@@ -24,38 +24,107 @@ if (navigator.clipboard?.writeText) {
 const cards = [...document.querySelectorAll('article')];
 const filters = [...document.querySelectorAll('[data-filter]')];
 const search = document.querySelector('#project-search');
+const catalog = document.querySelector('#catalog');
+const demosOnly = document.querySelector('#demos-only');
+const reset = document.querySelector('#reset-projects');
+const share = document.querySelector('#share-projects');
+const sharedStatus = document.querySelector('#shared-status');
+const manual = document.querySelector('#manual-link');
+const normalize = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+const entries = cards.map(card => ({
+  card,
+  // Don't match link labels or strings that straddle adjacent elements.
+  words: normalize([card.dataset.alias, card.dataset.category, card.dataset.topic,
+    ...Array.from(card.querySelectorAll('p,h3'), el => el.textContent)].join(' ')),
+  demo: !!card.querySelector('a[data-demo]')
+}));
 let category = 'All';
+let selection = null;
+let revision = 0;
 
-function filterProjects() {
-  const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  filters.forEach(button => button.setAttribute('aria-pressed', button.dataset.filter === category));
-  cards.forEach(card => {
-    const inCategory = category === 'All' || category === card.dataset.category;
-    const text = [card.textContent, card.dataset.alias].join(" ").toLowerCase();
-    card.hidden = !inCategory || !terms.every(term => text.includes(term));
-  });
-  const visible = cards.filter(card => !card.hidden).length;
-  document.querySelector('#count').textContent = `${visible} of ${cards.length} projects`;
-  document.querySelector('#empty').hidden = visible !== 0;
+// Short technology names should match whole words. Otherwise a search
+// for AI includes Termtrail and a search for ML finds MLB.
+const expansions = new Map([['js','javascript'], ['ts','typescript'], ['ml','machine learning']]);
+function matchesTerm(words, term) {
+  const expanded = expansions.get(term);
+  if (expanded) return words.includes(expanded);
+  if (term === 'ai') return words.split(/[^a-z0-9]+/).includes(term);
+  return words.includes(term);
 }
 
+function filterProjects() {
+  revision++;
+  manual.hidden = true;
+  sharedStatus.textContent = '';
+  const terms = normalize(search.value).split(/\s+/).filter(Boolean);
+  filters.forEach(button => button.setAttribute('aria-pressed', !selection && button.dataset.filter === category));
+  for (const {card, words, demo} of entries) {
+    const matches = category === 'All' || [card.dataset.category, card.dataset.topic].includes(category);
+    card.hidden = selection ? !selection.has(card.id) :
+      !matches || (demosOnly.checked && !demo) || !terms.every(term => matchesTerm(words, term));
+  }
+  const visible = cards.filter(card => !card.hidden).length;
+  document.querySelector('#count').textContent = (selection ? 'Shared selection · ' : '') + visible + ' of ' + cards.length + ' projects';
+  document.querySelector('#empty').hidden = visible !== 0;
+  reset.hidden = !selection && !terms.length && category === 'All' && !demosOnly.checked;
+  share.hidden = visible === 0 || visible === cards.length;
+}
+
+function resetFilters() {
+  category = 'All';
+  search.value = '';
+  demosOnly.checked = false;
+}
+function applyFilters() {
+  if (selection) history.replaceState(history.state, '', '#projects');
+  selection = null;
+  filterProjects();
+}
 filters.forEach(button => button.addEventListener('click', () => {
   category = button.dataset.filter;
-  filterProjects();
+  applyFilters();
 }));
-search.addEventListener('input', filterProjects);
-filterProjects();
+search.addEventListener('input', applyFilters);
+demosOnly.addEventListener('change', applyFilters);
+reset.addEventListener('click', () => {
+  resetFilters();
+  applyFilters();
+  search.focus();
+});
 
-const catalog = document.querySelector('#catalog');
+// Share only a snapshot of known public project IDs. Search text, URL
+// parameters and the state of unrelated demos stay in the current tab.
+share.addEventListener('click', async () => {
+  const url = new URL(location.pathname, location.origin);
+  url.hash = 'projects=' + cards.filter(card => !card.hidden).map(card => card.id).join(',');
+  const request = ++revision;
+  try {
+    await navigator.clipboard.writeText(url.href);
+    if (request === revision) sharedStatus.textContent = 'Link copied. Only matching projects are included.';
+  } catch {
+    if (request !== revision) return;
+    manual.value = url.href;
+    manual.hidden = false;
+    manual.focus();
+    manual.select();
+    sharedStatus.textContent = 'Copy the selected link.';
+  }
+});
+
 function revealProject() {
   const target = cards.find(card => '#' + card.id === location.hash);
-  if (!target && location.hash !== '#projects') return;
-  catalog.open = true;
-  if (target?.hidden) {
-    category = 'All';
-    search.value = '';
-    filterProjects();
+  const shared = location.hash.startsWith('#projects=');
+  if (shared) {
+    resetFilters();
+    const ids = new Set(location.hash.slice('#projects='.length).split(','));
+    selection = cards.some(card => ids.has(card.id)) ? ids : null;
+  } else {
+    selection = null;
+    if (target?.hidden) resetFilters();
   }
+  filterProjects();
+  if (!target && !shared && location.hash !== '#projects') return;
+  catalog.open = true;
   (target || document.querySelector('#projects')).scrollIntoView();
 }
 addEventListener('hashchange', revealProject);

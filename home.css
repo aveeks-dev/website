@@ -180,3 +180,20 @@ footer{margin-top:0}
 .share-example{background:none;color:var(--muted);border:none;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#819095;padding:0;min-height:44px}
 .share-example:hover,.share-example:focus-visible,.share-feedback{color:var(--tint)}
 .share-feedback{display:block;min-height:1.55em;font-size:.85rem}
+
+/* Catalog results can be shared without including the search itself. */
+.catalog-tools,.catalog-results{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.catalog-tools{align-items:flex-end;margin:18px 0 10px}
+.catalog-tools .search-label{margin:0;flex:1 1 250px;min-width:0}
+.catalog-tools input[type=search]{width:100%;min-width:0;font-size:1rem}
+.demos-only{display:flex;gap:9px;align-items:center;min-height:44px;cursor:pointer}
+.demos-only input{accent-color:var(--accent);height:18px;width:18px;margin:0}
+.catalog-results{margin-bottom:16px}
+.catalog-results #count{margin:0}
+.catalog-results button{background:none;color:var(--accent);border:none;padding:8px 0;font-size:.95rem;text-decoration:underline;text-underline-offset:4px}
+#shared-status{font-size:.92rem;color:var(--muted)}
+#shared-status:empty{margin:0}
+#manual-link{width:100%;padding:10px;margin-bottom:18px;font-size:1rem}
+#catalog .links{flex-wrap:wrap;gap:8px 16px}
+#catalog .links a[data-demo]{color:var(--accent)}
+#catalog .filters button,.catalog-results button{min-height:44px}
