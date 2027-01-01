@@ -1,4 +1,4 @@
-import {teams, distance, solve, greedy} from './solver.mjs';
+import {teams, distance, greedy, slotRoutes} from './solver.mjs?v=2';
 
 const el = id => document.getElementById(id);
 const home = el('home');
@@ -10,6 +10,76 @@ const format = new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
 let comparison;
 
 home.replaceChildren(...teams.map(team => new Option(team.name,team.code)));
+
+const params = new URLSearchParams(location.search);
+const knownCodes = new Set(teams.map(team => team.code));
+if (knownCodes.has(params.get('start'))) home.value = params.get('start');
+if (params.has('stops')) {
+  state.clear();
+  params.get('stops').split(',').filter(code => knownCodes.has(code)).forEach(code => state.add(code));
+}
+el('return').checked = params.get('return') !== '0';
+
+const toMiles = km => km / 1.609344;
+let featured = params.get('arena') || 'MIA';
+let fixed = Number(params.get('visit')) || 0;
+
+function showSlots(cities, routes, best) {
+  const arena = cities.find(city => city.code === featured);
+  const extra = routes.map(route => Math.max(0,toMiles(route.cost-best.cost)));
+  const scale = Math.max(...extra,1);
+  const chart = el('slots');
+  chart.style.setProperty('--n',routes.length);
+  if (chart.children.length !== routes.length) {
+    chart.replaceChildren(...routes.map((_,i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.innerHTML = '<span></span><i></i><b></b>';
+      button.addEventListener('click', () => {
+        fixed = fixed === i+1 ? 0 : i+1;
+        update();
+      });
+      return button;
+    }));
+  }
+  extra.forEach((miles,i) => {
+    const button = chart.children[i];
+    const amount = miles < 1e-7 ? '0' : miles < 0.5 ? '<1' : format.format(miles);
+    button.firstElementChild.textContent = amount;
+    button.querySelector('i').style.height = (4+46*miles/scale)+'px';
+    button.lastElementChild.textContent = i+1;
+    button.setAttribute('aria-label',arena.name+' at stop '+(i+1)+', '+amount+' extra miles');
+    button.setAttribute('aria-pressed',fixed === i+1);
+    button.classList.toggle('free',miles < 1e-7);
+  });
+  const cheapest = extra.flatMap((miles,i) => miles < 1e-7 ? [i+1] : []);
+  el('penalty').textContent = fixed
+    ? arena.name+' at stop '+fixed+(extra[fixed-1]<1e-7 ? ' adds no miles.' :
+      ' adds '+chart.children[fixed-1].firstElementChild.textContent+' mi to the shortest trip.')+' Both routes use this stop.'
+    : 'No extra miles for '+arena.name+' at '+(cheapest.length===1?'stop ':'stops ')+cheapest.join(' or ')+'.';
+  el('release').disabled = !fixed;
+}
+
+el('arena').addEventListener('change', () => {
+  featured = el('arena').value;
+  update();
+});
+el('release').addEventListener('click', () => {
+  const previous = fixed;
+  fixed = 0;
+  update();
+  el('slots').children[previous-1]?.focus();
+});
+
+function saveTrip() {
+  const url = new URL(location.href);
+  url.searchParams.set('start', home.value);
+  url.searchParams.set('stops', teams.filter(team => state.has(team.code)).map(team => team.code).join(','));
+  url.searchParams.set('return', el('return').checked ? '1' : '0');
+  if (featured) url.searchParams.set('arena',featured); else url.searchParams.delete('arena');
+  if (fixed) url.searchParams.set('visit',fixed); else url.searchParams.delete('visit');
+  if (url.href !== location.href) history.replaceState(null, '', url);
+}
 
 function updateStops() {
   const controls = teams.filter(team => team.code !== home.value).map(team => {
@@ -42,6 +112,16 @@ function showLegs(id, result, cities, matrix) {
 function update() {
   const startingTeam = teams.find(team => team.code === home.value);
   const cities = [startingTeam,...teams.filter(team => team !== startingTeam && state.has(team.code))];
+  const choices = cities.slice(1);
+  if (!choices.some(city => city.code === featured)) {
+    featured = choices[0]?.code || '';
+    fixed = 0;
+  }
+  if (!Number.isInteger(fixed) || fixed < 1 || fixed > choices.length) fixed = 0;
+  el('scenario').hidden = !choices.length;
+  el('arena').replaceChildren(...choices.map(city => new Option(city.name,city.code)));
+  el('arena').value = featured;
+  saveTrip();
   if (cities.length < 2) {
     comparison = null;
     el('summary').textContent = 'Select at least one visiting arena.';
@@ -54,9 +134,12 @@ function update() {
   }
   const matrix = cities.map(a => cities.map(b => distance(a,b)));
   const roundTrip = el('return').checked;
-  const exact = solve(matrix,roundTrip);
-  const baseline = greedy(matrix,roundTrip);
-  const toMiles = km => km / 1.609344;
+  const arena = cities.findIndex(city => city.code === featured);
+  const routes = slotRoutes(matrix,roundTrip,arena);
+  const best = routes.reduce((a,b) => a.cost <= b.cost ? a : b);
+  const exact = fixed ? routes[fixed-1] : best;
+  const baseline = greedy(matrix,roundTrip,arena,fixed || undefined);
+  showSlots(cities,routes,best);
   const saved = Math.max(0,baseline.cost-exact.cost);
   comparison = {cities,exact,baseline};
   el('summary').innerHTML = [
@@ -115,6 +198,13 @@ function draw() {
   const boxes = [];
   locations.forEach(([x,y],index) => {
     ctx.beginPath();
+    if (fixed && cities[index].code === featured) {
+      ctx.arc(x,y,9,0,Math.PI*2);
+      ctx.strokeStyle = '#94380d';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.beginPath();
+    }
     ctx.arc(x,y,index ? 4 : 6,0,Math.PI*2);
     ctx.fillStyle = '#143b35';
     ctx.fill();
@@ -144,6 +234,8 @@ el('preset').addEventListener('click',() => {
   state.clear();
   defaultStops.forEach(code => state.add(code));
   home.value = 'DET';
+  featured = 'MIA';
+  fixed = 0;
   el('return').checked = true;
   el('route').value = 'both';
   updateStops();

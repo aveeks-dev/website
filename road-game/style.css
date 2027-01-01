@@ -1,2 +1,34 @@
-:root{color-scheme:light;--ink:#172421;--paper:#faf8f1;--green:#07544a;--light:#e8eee6;--rust:#94380d;--line:#c1cbc1}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 system-ui,sans-serif}header{display:flex;justify-content:space-between;position:relative;border-bottom:1px solid var(--line);padding:15px max(5vw,calc((100vw - 1160px)/2))}header strong,.eyebrow{letter-spacing:.14em;font-weight:800;font-size:.79rem;color:var(--green)}a{color:var(--green);text-underline-offset:4px}main{width:min(90%,1160px);margin:auto;padding-bottom:5rem}.hero{padding:clamp(2.5rem,7vw,5rem) 0 2rem}.hero h1{font:normal clamp(3.5rem,9vw,7.5rem)/.83 Georgia,serif;letter-spacing:-.07em;margin:.14em 0 .24em}.hero p:last-child{max-width:520px;font-size:1.1rem}.workspace{display:grid;grid-template-columns:minmax(235px,1fr) 2.6fr;gap:15px}.settings,.results,details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:clamp(13px,2.4vw,25px)}h2{font-size:1.38rem;margin:0 0 12px;letter-spacing:-.04em}h3{font-size:1rem;margin:0}fieldset{margin:16px 0 10px;border:1px solid var(--line);padding:9px}legend,label{font-weight:600;font-size:.9rem}.stops{display:grid;grid-template-columns:repeat(2,1fr);gap:3px}.stops label{display:flex;align-items:center;gap:4px;min-height:28px}input{accent-color:var(--green);margin:0}select,button{color:inherit;background:#fff;border:1px solid #839286;border-radius:4px;font:inherit;min-height:38px;padding:3px 8px}button{cursor:pointer;color:white;background:var(--green)}:focus-visible{outline:2px solid var(--rust);outline-offset:3px}#home{display:block;width:100%;margin-top:4px}.end{display:block;margin:12px 0}.map-toolbar{margin:12px 0 8px;display:flex;gap:8px;align-items:center}canvas{display:block;width:100%;height:clamp(270px,40vw,407px);background:var(--light);border-radius:5px}.summary,.sequences{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.summary div{border-top:2px solid var(--green);padding:6px;background:var(--light);font-size:.77rem}.summary strong{display:block;font-size:clamp(.9rem,2vw,1.35rem)}.sequences{grid-template-columns:1fr 1fr;margin-top:12px}.sequences p{font:600 .88rem/1.65 system-ui;margin:3px 0}.exact{color:var(--green)}.greedy{color:var(--rust)}details{margin:14px 0}summary{cursor:pointer;font-weight:700}@media(max-width:750px){.workspace{grid-template-columns:1fr}.stops{grid-template-columns:repeat(auto-fit,minmax(63px,1fr))}}
-.legs{margin:6px 0 0;padding:0;border:0;font-size:.82rem}.legs summary{color:var(--green)}.legs table{width:100%;border-collapse:collapse;margin-top:6px}.legs th,.legs td{text-align:left;padding:4px;border-bottom:1px solid var(--line)}.legs th:last-child,.legs td:last-child{text-align:right}
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Optimize an Eastern Conference basketball road trip and compare an exact route with a greedy baseline.">
+<title>Road Game — Basketball travel lab</title><link rel="stylesheet" href="style.css?v=2">
+<header><strong>ROAD GAME</strong><a href="https://aveeks-dev.github.io/website/">Portfolio ↗</a></header>
+<main>
+<section class="hero"><p class="eyebrow">BASKETBALL TRAVEL LAB</p><h1>Build a better<br>road trip.</h1><p>What if Miami has to be the first stop? Pick an arena and see what a fixed game costs in extra miles. <a href="#comparison">Compare stops ↓</a></p></section>
+<div class="workspace">
+<section class="settings" aria-labelledby="settings-title"><h2 id="settings-title">Trip setup</h2>
+<label for="home">Starting arena</label><select id="home"></select>
+<fieldset><legend>Visiting arenas</legend><div class="stops" id="stops"></div></fieldset>
+<label class="end"><input id="return" type="checkbox" checked> Return to start</label>
+<button id="preset" type="button">Restore example trip</button><p class="share-note">Share the URL to reopen this trip.</p>
+</section>
+<section id="comparison" class="results" aria-labelledby="results-title">
+<h2 id="results-title">Route comparison</h2>
+<div id="summary" class="summary" aria-live="polite"></div>
+<p class="rounding">Great-circle estimates. Totals and savings are rounded separately.</p>
+<section id="scenario" hidden aria-labelledby="slot-title">
+<div class="slot-head"><h3 id="slot-title">Extra miles by stop</h3>
+<select id="arena" aria-label="Featured visiting arena"></select></div>
+<p>Choose a stop number to lock the game into both routes.</p>
+<div id="slots" role="group" aria-label="Stop number and extra miles"></div>
+<div class="slot-note"><p id="penalty" role="status"></p><button id="release" type="button">Unlock</button></div>
+</section>
+<div class="map-toolbar"><label for="route">Map layer</label><select id="route"><option value="both">Both routes</option><option value="exact">Exact only</option><option value="greedy">Greedy only</option></select></div>
+<canvas id="map" role="img" aria-label="Schematic map of selected arena routes"></canvas>
+<div class="sequences"><div><h3>Exact route</h3><p id="exact" class="exact"></p><details class="legs"><summary>Exact legs</summary><table aria-label="Exact route legs"><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Miles</th></tr></thead><tbody id="exact-legs"></tbody></table></details></div><div><h3>Greedy route</h3><p id="greedy" class="greedy"></p><details class="legs"><summary>Greedy legs</summary><table aria-label="Greedy route legs"><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Miles</th></tr></thead><tbody id="greedy-legs"></tbody></table></details></div></div>
+</section>
+</div>
+<details><summary>How the routes are calculated</summary><p>The exact solver uses Held–Karp dynamic programming. It splits the trip at the featured arena and considers every subset of cities that could come before it. The shortest path back to the start and the shortest remaining trip are cached separately. For each stop number, the cheapest split gives the exact distance. Extra miles are measured against the shortest unrestricted route. The greedy route reserves the same stop and otherwise picks the nearest available arena.</p><p>Leg distances are great-circle estimates between approximate arena coordinates. The schematic uses an equirectangular projection. The model has no game dates, traffic, airport logistics, or rest constraints.</p></details>
+</main><script type="module" src="app.mjs?v=2"></script>
+
+.rounding{font-size:.78rem;margin:8px 0;color:#485c54}#comparison{scroll-margin-top:12px}

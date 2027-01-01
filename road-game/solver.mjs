@@ -59,7 +59,10 @@ export function solve(matrix, roundTrip) {
   return {path,cost:bestCost};
 }
 
-export function greedy(matrix, roundTrip) {
+export function greedy(matrix, roundTrip, arena, slot) {
+  if (slot !== undefined && (!Number.isInteger(slot) || slot < 1 || slot >= matrix.length ||
+      !Number.isInteger(arena) || arena < 1 || arena >= matrix.length))
+    throw new RangeError('Invalid fixed visit');
   const remaining = new Set(matrix.slice(1).map((_,index) => index+1));
   const path = [0];
   let cost = 0;
@@ -67,6 +70,7 @@ export function greedy(matrix, roundTrip) {
     const last = path.at(-1);
     let nearest = -1;
     for (const next of remaining) {
+      if (slot !== undefined && (path.length === slot) !== (next === arena)) continue;
       if (nearest < 0 || matrix[last][next] < matrix[last][nearest]) nearest = next;
     }
     cost += matrix[last][nearest];
@@ -78,4 +82,61 @@ export function greedy(matrix, roundTrip) {
     path.push(0);
   }
   return {path,cost};
+}
+
+// Split a trip at the featured arena. Walking the prefix backwards ends at
+// home. The suffix ends at home only for a round trip. Reuse subproblems
+// across all partitions instead of solving a new tour for every visit slot.
+export function slotRoutes(matrix, roundTrip, arena) {
+  const n = matrix.length - 1;
+  if (n < 1 || n > 13 || !Number.isInteger(arena) || arena < 1 || arena > n)
+    throw new RangeError('Choose one of 1–13 visiting arenas');
+  const others = Array.from({length:n}, (_,i) => i+1).filter(i => i !== arena);
+  const full = (1 << others.length) - 1;
+
+  function paths(backward, finishHome) {
+    const edge = (a,b) => backward ? matrix[b][a] : matrix[a][b];
+    const memo = new Float64Array((full+1)*(n+1)).fill(NaN);
+    const pick = new Int8Array(memo.length);
+    function cost(mask, here=arena) {
+      if (!mask) return finishHome ? edge(here,0) : 0;
+      const key = mask*(n+1)+here;
+      if (!Number.isNaN(memo[key])) return memo[key];
+      let best = Infinity;
+      for (let bits=mask; bits; bits &= bits-1) {
+        const bit = bits & -bits;
+        const next = others[31-Math.clz32(bit)];
+        const candidate = edge(here,next)+cost(mask^bit,next);
+        if (candidate < best) {
+          best = candidate;
+          pick[key] = next;
+        }
+      }
+      return memo[key] = best;
+    }
+    function route(mask) {
+      const path = [arena];
+      while (mask) {
+        const next = pick[mask*(n+1)+path.at(-1)];
+        path.push(next);
+        mask ^= 1 << others.indexOf(next);
+      }
+      if (finishHome) path.push(0);
+      return path;
+    }
+    return {cost,route};
+  }
+  const prefix = paths(true,true);
+  const suffix = paths(false,roundTrip);
+  const slots = Array.from({length:n}, () => ({cost:Infinity}));
+  const sizes = new Uint8Array(full+1);
+  for (let mask=0; mask<=full; mask++) {
+    sizes[mask] = sizes[mask>>1] + (mask&1);
+    const slot = slots[sizes[mask]];
+    const cost = prefix.cost(mask) + suffix.cost(full^mask);
+    if (cost < slot.cost) Object.assign(slot,{cost,mask});
+  }
+  return slots.map(({cost,mask}) => ({
+    cost, path:prefix.route(mask).reverse().concat(suffix.route(full^mask).slice(1))
+  }));
 }
