@@ -1,4 +1,4 @@
-import {frames,labels,record,decisions,nextPending,audit} from './model.mjs';
+import {frames,labels,record,decisions,nextPending,audit,previewImport} from './model.mjs?v=2';
 import {draw} from './render.mjs';
 const $=s=>document.querySelector(s);
 let index=0,history=[],overlay=true;
@@ -11,6 +11,7 @@ const buttons=frames.map((frame,i)=>{
 });
 function editing(open){
   editor.hidden=!open;
+  $('#resume').disabled=open;
   $('#approve').hidden=$('#correct').hidden=open;
   $('#correct').setAttribute('aria-expanded',String(open));
   if(open)selector.focus();
@@ -81,6 +82,7 @@ $('#export').onclick=()=>{
   $('#message').textContent='Exported '+decisions(history).size+' reviewed frames.';
 };
 document.addEventListener('keydown',e=>{
+  if(importer.open)return;
   if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
   if(e.key==='Escape'&&!editor.hidden){$('#cancel').click();return}
   if(!editor.hidden)return;
@@ -94,4 +96,105 @@ document.addEventListener('keydown',e=>{
   if(key==='c')$('#correct').click();
   if(key==='b')$('#overlay').click();
 });
+const importer=$('#importer');
+let pending, request=0;
+function clearPreview(message=''){
+  request++;
+  pending=null;
+  $('#preview').replaceChildren();
+  $('#notice').textContent=message;
+  $('#policy').hidden=true;
+  $('#apply').disabled=true;
+  $('#apply').textContent='Add decisions';
+}
+function describe(event){
+  if(!event)return 'Unreviewed';
+  return event.label+(event.reason?' · '+event.reason:'');
+}
+const outcomes={new:'Add frame',extend:'Add revision',same:'Already here',older:'Older copy',conflict:'Keep local'};
+function preview(input,title){
+  const {rows,additions}=previewImport(history,input);
+  const count=additions.length;
+  const conflicts=rows.filter(row=>row.status==='conflict').length;
+  $('#notice').textContent=title+' · '+(count?count+' new decision'+(count===1?'':'s'):'No new decisions')+
+    (conflicts?' · '+conflicts+' conflicting '+(conflicts===1?'frame':'frames'):'');
+  for(const {id,status,local,incoming} of rows){
+    const row=document.createElement('article');
+    row.className=status;
+    const heading=document.createElement('h3');
+    heading.textContent='#'+id+' · '+outcomes[status];
+    row.append(heading);
+    for(const [name,events] of [['This tab',local],['File',incoming]]){
+      const line=document.createElement('p');
+      const label=document.createElement('b');
+      label.textContent=name;
+      const value=document.createElement('span');
+      value.textContent=describe(events.at(-1));
+      line.append(label,value);
+      row.append(line);
+    }
+    if(status==='conflict' || incoming.length>1 || local.length>1){
+      const details=document.createElement('details');
+      const summary=document.createElement('summary');
+      summary.textContent='Compare revision history';
+      details.append(summary);
+      for(const [name,events] of [['This tab',local],['File',incoming]]){
+        for(const [i,event] of events.entries()){
+          const item=document.createElement('div');
+          const title=document.createElement('b');
+          title.textContent=name+' · '+(i+1)+' · '+event.time;
+          item.append(title,document.createElement('br'),document.createTextNode(describe(event)));
+          details.append(item);
+        }
+      }
+      row.append(details);
+    }
+    $('#preview').append(row);
+  }
+  $('#policy').hidden=!rows.length;
+  if(count){
+    pending=additions;
+    $('#apply').textContent='Add '+count+' decision'+(count===1?'':'s');
+    $('#apply').disabled=false;
+  }
+}
+$('#resume').onclick=()=>{
+  clearPreview();
+  importer.showModal();
+};
+$('#dismiss').onclick=()=>importer.close();
+importer.onclose=()=>clearPreview();
+$('#choose').onclick=()=>$('#file').click();
+$('#file').onchange=async event=>{
+  const file=event.target.files[0];
+  event.target.value='';
+  if(!file)return;
+  clearPreview('Reading file…');
+  const current=request;
+  try{
+    if(file.size>8*1024*1024)throw Error('Choose an audit of 8 MB or less.');
+    const text=await file.text();
+    if(current!==request||!importer.open)return;
+    preview(JSON.parse(text),file.name);
+  }catch(error){
+    if(current===request&&importer.open)
+      clearPreview(error instanceof SyntaxError?'Invalid JSON. Choose an exported review.':error.message);
+  }
+};
+$('#example').onclick=()=>{
+  clearPreview();
+  const first=record([],frames[0],'Surface patch','Straight edges and a flush surface.','2026-12-10T10:00:00.000Z');
+  const second=record(first,frames[1],frames[1].prediction,'','2026-12-10T10:01:00.000Z');
+  preview(audit(second),'Example audit');
+};
+$('#apply').onclick=()=>{
+  if(!pending)return;
+  const count=pending.length;
+  history=history.concat(pending);
+  const latest=decisions(history);
+  const next=frames.findIndex(frame=>!latest.has(frame.id));
+  index=next<0?frames.findIndex(frame=>frame.id===pending.at(-1).id):next;
+  importer.close();
+  render('Added '+count+' decision'+(count===1?'':'s')+'. Undo removes one at a time.');
+};
 render();

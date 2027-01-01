@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Road Inspection Dashboard · Aveek Sarkar</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header>
 <a href="../#projects">← Portfolio</a>
 <strong><svg viewBox="0 0 32 28" width="32" height="28" aria-hidden="true"><path fill="#ffb83e" d="M0 28L11 0H15L10 28ZM32 28L21 0H17L22 28ZM15 28H17V18H15ZM15 13H17V6H15Z"/></svg>Road Review</strong>
-<button id="export">↓ Export JSON</button>
+<div class="files"><button id="resume" aria-haspopup="dialog">Import review</button><button id="export">↓ Export JSON</button></div>
 </header>
 <main>
-<div class="headline"><div><div class="tag">SYNTHETIC DEMO</div><h1>Cedar Loop <span>/ Northbound</span></h1><p>Illustrated frames and simulated model scores. Review decisions stay in this tab until reload.</p></div>
+<div class="headline"><div><div class="tag">SYNTHETIC DEMO</div><h1>Cedar Loop <span>/ Northbound</span></h1><p>Illustrated frames and simulated model scores. Export your decisions before reloading. Import the JSON to resume in another tab.</p></div>
 <div class="progress"><b id="summary"></b><progress max="5" value="0" aria-label="Review progress"></progress></div></div>
 <div class="workspace">
 <section class="queue"><h2>Review queue</h2><p>Lowest confidence first</p><div id="items"></div></section>
@@ -40,5 +40,19 @@
 </div>
 <div class="bottom"><span><kbd>←</kbd> <kbd>→</kbd> Frame &nbsp; <kbd>B</kbd> Box &nbsp; <kbd>Esc</kbd> Cancel</span><span role="status" id="message"></span><button id="undo" disabled>↶ Undo last decision</button></div>
 </main>
-<script type="module" src="app.mjs"></script>
+<dialog id="importer" aria-labelledby="import-title">
+<div class="tag">CEDAR LOOP / LOCAL FILE</div>
+<h2 id="import-title">Resume a review</h2>
+<p>Compare an export with this tab before adding decisions. Files stay in your browser.</p>
+<div class="sources">
+<button id="choose">Choose JSON file</button>
+<input type="file" accept=".json,application/json" id="file" hidden>
+<button id="example">Try example audit</button>
+</div>
+<p id="notice" role="status"></p>
+<div id="preview"></div>
+<p id="policy" hidden>Only new frames and revisions that continue the same history can be added. This tab keeps its decisions if histories differ.</p>
+<div class="dialog-actions"><button id="dismiss">Cancel</button><button id="apply" class="save" disabled>Add decisions</button></div>
+</dialog>
+<script type="module" src="app.mjs?v=2"></script>
 </body></html>

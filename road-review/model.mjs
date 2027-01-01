@@ -33,3 +33,52 @@ export function audit(history){
     boxFormat:'left, top, width, height in pixels',confidenceUnit:'percent',
     reviewed:latest.size,frames:frames.map(({scene,...frame})=>({...frame,decision:latest.get(frame.id)??null})),history};
 }
+
+// Compare parsed JSON to the shape emitted by audit(). Walk only the expected
+// keys, so key order doesn't matter and unknown fields can't enter the log.
+function matches(expected, actual) {
+  if (expected === null || typeof expected !== 'object') return expected === actual;
+  if (!actual || typeof actual !== 'object' || Array.isArray(expected) !== Array.isArray(actual)) return false;
+  const keys = Object.keys(expected);
+  return keys.length === Object.keys(actual).length &&
+    keys.every(key => Object.hasOwn(actual,key) && matches(expected[key],actual[key]));
+}
+
+export function validateAudit(input) {
+  if (input?.schema !== 'road-review/1' || !Array.isArray(input.history))
+    throw Error('Choose a Road Review JSON export for Cedar Loop.');
+  const log = input.history.map((event,i) => {
+    const frame = frames.find(f=>f.id===event?.id);
+    if (!frame || !labels.includes(event.label) || typeof event.reason !== 'string' ||
+        event.reason.length>400 || typeof event.time !== 'string' ||
+        !Number.isFinite(Date.parse(event.time)) || new Date(event.time).toISOString()!==event.time)
+      throw Error('Invalid frame, label, note or time at decision '+(i+1)+'.');
+    // Re-derive the action and require evidence for a correction.
+    return record([],frame,event.label,event.reason,event.time)[0];
+  });
+  if (!matches(audit(log),input))
+    throw Error('The frame data or saved decisions do not match this route and its review history.');
+  return log;
+}
+
+// A clock alone cannot establish which offline reviewer had the newer copy.
+// Only append a per-frame suffix when its entire prefix agrees with this tab.
+export function previewImport(local, input) {
+  const incoming = validateAudit(input);
+  const append = new Set();
+  const rows = [];
+  for (const {id} of frames) {
+    const here = local.filter(event=>event.id===id);
+    const file = incoming.filter(event=>event.id===id);
+    if (!file.length) continue;
+    const shared = Math.min(here.length,file.length);
+    const diverged = file.slice(0,shared).some((event,i)=>!matches(here[i],event));
+    const status = diverged ? 'conflict' : here.length>file.length ? 'older' :
+      here.length===file.length ? 'same' : here.length ? 'extend' : 'new';
+    if (!diverged) for (const event of file.slice(shared)) append.add(event);
+    rows.push({id,status,local:here,incoming:file});
+  }
+  // Retain original interleaving between imported frames, including revisions.
+  const additions = incoming.filter(event=>append.has(event));
+  return {rows,additions};
+}

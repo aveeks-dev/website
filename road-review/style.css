@@ -41,3 +41,24 @@ label{font-size:14px;font-weight:600}select,textarea{width:100%;display:block;ma
 [hidden]{display:none!important}
 @media(max-width:1100px){.workspace{grid-template-columns:minmax(0,1fr) 285px}.queue{grid-column:1/-1;padding:12px}.queue h2,.queue p{display:inline;margin-right:8px}.queue h2{font-size:16px}#items{display:flex;overflow:auto;padding:5px}.row{min-width:155px;flex:1}.headline{margin:18px 0}.progress{min-width:130px}}
 @media(max-width:730px){.workspace{display:block}.queue,.image{margin-bottom:12px}.headline{display:block}.progress{margin-top:10px}header{flex-wrap:wrap}header strong{font-size:17px;gap:5px}header a{font-size:13px;margin:0}#export{padding:6px;font-size:12px}.inspector{padding:16px}.strip{padding:8px 12px}.headline p{font-size:13px}.bottom>span:first-child{display:none}.queue p{font-size:12px}}
+
+.files,.sources,.dialog-actions{display:flex;flex-wrap:wrap;gap:8px}
+#resume{background:transparent;color:white;border-color:#8c9c98}
+dialog{width:min(540px,94vw);max-height:90dvh;padding:clamp(15px,4vw,26px);color:#202929;border:none;border-radius:14px;overflow-wrap:anywhere}
+dialog::backdrop{background:#111e1dc4}
+dialog h2{font-size:26px;margin:4px 0}
+dialog .tag{color:#14614f}
+.sources{margin:16px 0}
+#choose{background:#172121;color:white}
+#notice{font-size:14px;font-weight:650;color:#273e39}
+#preview{max-height:34dvh;overflow:auto}
+#preview article{padding:10px 12px;border-left:4px solid #82918e;background:#f3f5f3;margin:10px 0;font-size:14px}
+#preview .new,#preview .extend{border-color:#18705f;background:#ecf6f0}
+#preview .conflict{border-color:#e7950a;background:#fff3dc}
+#preview p{display:grid;grid-template-columns:62px minmax(0,1fr);gap:6px;margin-top:4px}
+#policy{font-size:13px;margin-top:6px}
+.dialog-actions{justify-content:flex-end;border-top:1px solid #dfe5df;margin-top:16px;padding-top:14px}
+@media(max-width:730px){.files{width:100%}.files button,#export{flex:1;min-height:44px;padding:6px;font-size:13px}dialog button{font-size:13px;padding:9px;min-height:42px}}
+#preview summary{cursor:pointer;color:#155848;font-weight:650;padding:8px 0}
+#preview details div{font-size:13px;border-top:1px solid #17212133;padding-block:6px}
+#preview details b{font:600 11px/1.5 monospace}
