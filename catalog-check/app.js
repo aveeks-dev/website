@@ -1,7 +1,6 @@
 import {audit,disagreements,preview,draftFrom,dollarsText} from './engine.js?v=2'
 const $=id=>document.getElementById(id)
-const sample=await (await fetch('./sample.json')).json()
-let data=sample.slice(),picked=2,filter=false,result
+let sample,data,picked=2,filter=false,result
 const pretty=x=>JSON.stringify(x,null,2)
 function element(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
 const edits=[]
@@ -43,6 +42,7 @@ function markDraft(dirty){
  if($('download').disabled!==dirty){
   for(const button of document.querySelectorAll('#list button,#fields button,#held,#all,#download,#edit,#reset'))button.disabled=dirty
  }
+ $('back-row').disabled=dirty
  $('undo').disabled=dirty||!edits.length
  $('record-label').textContent=dirty?'Draft JSON · not applied':'Source JSON'
  $('discard').hidden=!dirty
@@ -101,7 +101,7 @@ function render(){
  const state=element('em',r.issues.length?'Held':'Valid')
  if(r.issues.length)state.className='bad'
  btn.append(main,state)
- btn.onclick=()=>{picked=r.row;render();if(matchMedia('(max-width:790px)').matches)$('panel').scrollIntoView()}
+ btn.onclick=()=>{picked=r.row;render();$('title').focus({preventScroll:true});$('panel').scrollIntoView({block:'start'})}
  $('list').append(btn)}
  $('panel').hidden=!active
  if(!active){$('list').textContent=filter?'No rows held.':'No records in this batch.';return}
@@ -141,4 +141,30 @@ $('edit').onclick=()=>{$('batch').value=pretty(data);$('message').textContent=''
 $('cancel').onclick=()=>$('dialog').close()
 $('run').onclick=()=>{try{const next=JSON.parse($('batch').value);audit(next);edits.length=0;data=next;filter=false;picked=1;render();$('dialog').close()}catch(e){$('message').textContent=e.message}}
 $('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pretty(result)],{type:'application/json'}));a.download='catalog-audit.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-render()
+
+$('back-row').onclick=()=>document.querySelector('#list [aria-pressed="true"]')?.focus()
+
+async function loadSample(){
+ const retrying=!$('retry').hidden
+ $('retry').disabled=true
+ $('load-status').textContent='Loading the sample feed…'
+ try{
+  const response=await fetch('./sample.json',{cache:'no-cache',signal:AbortSignal.timeout(12000)})
+  if(!response.ok)throw Error('Sample unavailable')
+  const rows=await response.json()
+  audit(rows)
+  sample=rows
+  data=sample.slice()
+ }catch{
+  $('load-status').textContent='The sample feed could not load. Check your connection and try again.'
+  $('retry').hidden=false
+  $('retry').disabled=false
+  return
+ }
+ render()
+ $('loading').hidden=true
+ $('workspace').hidden=false
+ if(retrying)$('all').focus()
+}
+$('retry').onclick=loadSample
+loadSample()

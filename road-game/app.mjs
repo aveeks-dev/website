@@ -36,7 +36,7 @@ function showSlots(cities, routes, best) {
     chart.replaceChildren(...routes.map((_,i) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.innerHTML = '<span></span><i></i><b></b>';
+      button.innerHTML = '<span></span><span class="context"></span><i></i><b></b>';
       button.addEventListener('click', () => {
         fixed = fixed === i+1 ? 0 : i+1;
         update();
@@ -50,7 +50,7 @@ function showSlots(cities, routes, best) {
     button.firstElementChild.textContent = amount;
     button.querySelector('i').style.height = (4+46*miles/scale)+'px';
     button.lastElementChild.textContent = i+1;
-    button.setAttribute('aria-label',arena.name+' at stop '+(i+1)+', '+amount+' extra miles');
+    button.querySelector('.context').textContent = ' extra miles for '+arena.name+' at stop ';
     button.setAttribute('aria-pressed',fixed === i+1);
     button.classList.toggle('free',miles < 1e-7);
   });

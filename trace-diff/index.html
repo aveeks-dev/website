@@ -22,7 +22,7 @@ caption{text-align:left;margin:10px 0;color:#a7bdcf}table{table-layout:fixed}td,
 #coverage b{color:#ffbb77}
 </style>
 <header><a href="../">← Aveek Sarkar</a><small>TEST TOOLS / 01</small></header>
-<h1>Compare test runs</h1><p>Find dropped samples and value drift in two CSV traces. Your data stays in this tab.</p>
+<main><h1>Compare test runs</h1><p>Find dropped samples and value drift in two CSV traces. Your data stays in this tab.</p>
 <section class="tools"><button id="reset">Load synthetic runs</button><button id="timing">Try overlapping timestamps</button><button id="outage">Try a shared gap</button></section>
 <section><label>Baseline · teal<textarea id="a" spellcheck="false"></textarea></label><label>Replay · orange<textarea id="b" spellcheck="false"></textarea></label></section>
 <section><label>Value tolerance<input type="number" min="0" step="any" id="tol" value="1"></label><label>Clock window (ms)<input type="number" min="0" step="any" id="win" value="2"></label><label>Max sample gap (ms)<input type="number" min="0" step="any" id="gap" placeholder="Optional"></label></section>
@@ -43,4 +43,4 @@ caption{text-align:left;margin:10px 0;color:#a7bdcf}table{table-layout:fixed}td,
 <button id="save" disabled>Export JSON report ↓</button>
 <p><a href="https://github.com/aveeks-dev/website/tree/main/trace-diff#reproduce-the-checks">Run this check in CI ↗</a> · Includes a test for ambiguous timing matches.</p><details><summary>How alignment works</summary><p>Pair readings once each in timestamp order. The earliest pass starts at the beginning and the latest starts at the end. Both find as many pairs as possible without using values to break ties. Other pairings can exist. Earlier unmatched samples count as missing or extra. This assumes synchronized clocks. A large window can pair the wrong samples. The chart shows individual readings from left to right in time, with larger values higher up. The table lists the first 100 exceptions. Export includes the earliest rows, the CLI verdict and the latest rows when different. The CLI always flags overlapping candidates.</p></details>
 <table hidden><caption>First 100 differences · times in ms</caption><thead><tr><th>Base t</th><th>Run t</th><th>Base</th><th>Replay</th><th>Issue</th></tr></thead><tbody></tbody></table>
-<script type="module" src="app.mjs?v=4"></script></html>
+</main><script type="module" src="app.mjs?v=4"></script></html>

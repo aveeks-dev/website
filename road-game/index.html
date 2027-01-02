@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Optimize an Eastern Conference basketball road trip and compare an exact route with a greedy baseline.">
-<title>Basketball Route Planner · Aveek Sarkar</title><link rel="stylesheet" href="style.css?v=3">
+<title>Basketball Route Planner · Aveek Sarkar</title><link rel="stylesheet" href="style.css?v=4">
 <header><strong>ROAD GAME</strong><a href="https://aveeks-dev.github.io/website/">Portfolio ↗</a></header>
 <main>
 <section class="hero"><p class="eyebrow">BASKETBALL TRAVEL LAB</p><h1>Build a better<br>road trip.</h1><p>What if Miami has to be the first stop? Pick an arena and see what a fixed game costs in extra miles. <a href="#comparison">Compare stops ↓</a></p></section>
@@ -36,4 +36,4 @@
 </section>
 </div>
 <details><summary>How the routes are calculated</summary><p>The exact solver uses Held–Karp dynamic programming. It splits the trip at the featured arena and considers every subset of cities that could come before it. The shortest path back to the start and the shortest remaining trip are cached separately. For each stop number, the cheapest split gives the exact distance. Extra miles are measured against the shortest unrestricted route. The greedy route reserves the same stop and otherwise picks the nearest available arena.</p><p>To minimize the longest leg, a second search tracks the largest distance on each path. The solver then removes longer legs and finds the shortest trip left. All routes respect your locked stop and return setting.</p><p>Leg distances are great-circle estimates between approximate arena coordinates. The schematic uses an equirectangular projection. The model has no game dates, traffic, airport logistics, or rest constraints.</p></details>
-</main><script type="module" src="app.mjs?v=3"></script>
+</main><script type="module" src="app.mjs?v=4"></script>

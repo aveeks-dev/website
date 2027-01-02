@@ -26,3 +26,5 @@
 @container(max-width:294px){#slots:has(button:nth-child(6)){grid-template-columns:repeat(var(--half),1fr)}#slots:has(button:nth-child(11)){grid-template-columns:repeat(5,1fr)}}
 .example{display:inline-block;font-size:.86rem;margin:4px;color:#493898}
 #balance{scroll-margin-top:12px}
+
+#slots .context{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
