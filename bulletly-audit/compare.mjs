@@ -15,7 +15,7 @@ for (const group of [
 }
 
 function labelAfter(tail) {
-  const label = tail.match(/^\s*([a-z]+)\b/i);
+  const label = tail.match(/^\s*(?:(?:robust|world-class)\s+)*([a-z]+)\b/i);
   const unit = label && (/^[kKmMgGtT]b$/.test(label[1]) ? label[1].toLowerCase()+'it' : aliases.get(label[1].toLowerCase()));
   if (!unit) return {unit:'', suffix:''};
   const rate = tail.slice(label[0].length).match(/^(?:\s*\/\s*|\s+per\s+)([a-z]+)\b/i);

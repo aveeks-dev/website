@@ -43,3 +43,9 @@ test('checks omitted labels while preserving literal fallback for unknown prose'
   assert.equal(revision[0].changedFrom,'3 weeks');
   assert.equal(revision[1].matched,true);
 });
+
+test('looks through filler removed by the offline editor', () => {
+  const {revision} = compare('4 robust services, 6 world-class teams', '4 services, 6 endpoints');
+  assert.equal(revision[0].matched,true);
+  assert.equal(revision[1].changedFrom,'6 world-class teams');
+});
