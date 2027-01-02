@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {teams,distance,solve,greedy,slotRoutes} from './solver.mjs';
+import {teams,distance,solve,greedy,slotRoutes,minimaxTrip} from './solver.mjs';
 
 function bruteForce(matrix, remaining, roundTrip, from=0) {
   if (!remaining.length) return roundTrip ? matrix[from][0] : 0;
@@ -81,4 +81,44 @@ test('all thirteen stops, a symmetric round trip and invalid pins', () => {
   routes.forEach((route,i)=>assert(Math.abs(route.cost-routes[12-i].cost)<1e-7));
   assert.throws(()=>slotRoutes(matrix,true,0),RangeError);
   assert.throws(()=>greedy(matrix,true,1,14),RangeError);
+});
+
+for (const roundTrip of [false,true]) {
+  test('minimizes peak then total for directed trips, return='+roundTrip, () => {
+    for (let n=1; n<=7; n++) {
+      const m = Array.from({length:n+1},(_,a)=>
+        Array.from({length:n+1},(_,b)=>a===b?0:1+(23*a+13*b+a*b)%11));
+      const expected = Array.from({length:n+1},()=>Array(n+1));
+      function visit(path,left) {
+        if (left.length) {
+          for (const v of left) visit([...path,v],left.filter(i=>i!==v));
+          return;
+        }
+        const trip = roundTrip ? [...path,0] : path;
+        const legs = trip.slice(1).map((v,i)=>m[trip[i]][v]);
+        const peak = Math.max(...legs), cost = legs.reduce((a,b)=>a+b,0);
+        for (const [i,v] of path.entries()) {
+          const prev = expected[v][i];
+          if (!prev || peak<prev.peak || (peak===prev.peak && cost<prev.cost)) expected[v][i]={peak,cost};
+        }
+      }
+      visit([0],m.slice(1).map((_,i)=>i+1));
+      for (let arena=1;arena<=n;arena++) for(let slot=0;slot<=n;slot++) {
+        const {peak,cost,path}=minimaxTrip(m,roundTrip,arena,slot);
+        assert.deepEqual({peak,cost},expected[slot?arena:0][slot]);
+        if (slot) assert.equal(path[slot],arena);
+        const legs=path.slice(1).map((v,i)=>m[path[i]][v]);
+        assert.equal(Math.max(...legs),peak);
+        assert.equal(legs.reduce((x,y)=>x+y,0),cost);
+        assert.equal(new Set(path).size,n+1);
+      }
+    }
+  });
+}
+test('minimax supports the full field and validates locked positions',()=>{
+  const m=teams.map(a=>teams.map(b=>distance(a,b)));
+  const result=minimaxTrip(m,true,5,10);
+  assert.equal(result.path[10],5);
+  assert.equal(result.path.length,15);
+  assert.throws(()=>minimaxTrip(m,false,5,14),RangeError);
 });

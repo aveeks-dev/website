@@ -1,4 +1,4 @@
-import {teams, distance, greedy, slotRoutes} from './solver.mjs?v=2';
+import {teams, distance, greedy, slotRoutes, minimaxTrip} from './solver.mjs?v=3';
 
 const el = id => document.getElementById(id);
 const home = el('home');
@@ -12,6 +12,7 @@ let comparison;
 home.replaceChildren(...teams.map(team => new Option(team.name,team.code)));
 
 const params = new URLSearchParams(location.search);
+if (params.get('map') === 'balanced') el('route').value = 'balanced';
 const knownCodes = new Set(teams.map(team => team.code));
 if (knownCodes.has(params.get('start'))) home.value = params.get('start');
 if (params.has('stops')) {
@@ -30,6 +31,7 @@ function showSlots(cities, routes, best) {
   const scale = Math.max(...extra,1);
   const chart = el('slots');
   chart.style.setProperty('--n',routes.length);
+  chart.style.setProperty('--half',Math.ceil(routes.length/2));
   if (chart.children.length !== routes.length) {
     chart.replaceChildren(...routes.map((_,i) => {
       const button = document.createElement('button');
@@ -55,7 +57,7 @@ function showSlots(cities, routes, best) {
   const cheapest = extra.flatMap((miles,i) => miles < 1e-7 ? [i+1] : []);
   el('penalty').textContent = fixed
     ? arena.name+' at stop '+fixed+(extra[fixed-1]<1e-7 ? ' adds no miles.' :
-      ' adds '+chart.children[fixed-1].firstElementChild.textContent+' mi to the shortest trip.')+' Both routes use this stop.'
+      ' adds '+chart.children[fixed-1].firstElementChild.textContent+' mi to the shortest trip.')+' All routes use this stop.'
     : 'No extra miles for '+arena.name+' at '+(cheapest.length===1?'stop ':'stops ')+cheapest.join(' or ')+'.';
   el('release').disabled = !fixed;
 }
@@ -78,6 +80,8 @@ function saveTrip() {
   url.searchParams.set('return', el('return').checked ? '1' : '0');
   if (featured) url.searchParams.set('arena',featured); else url.searchParams.delete('arena');
   if (fixed) url.searchParams.set('visit',fixed); else url.searchParams.delete('visit');
+  if (el('route').value === 'balanced') url.searchParams.set('map','balanced');
+  else url.searchParams.delete('map');
   if (url.href !== location.href) history.replaceState(null, '', url);
 }
 
@@ -118,6 +122,7 @@ function update() {
     fixed = 0;
   }
   if (!Number.isInteger(fixed) || fixed < 1 || fixed > choices.length) fixed = 0;
+  el('balance').hidden = !choices.length;
   el('scenario').hidden = !choices.length;
   el('arena').replaceChildren(...choices.map(city => new Option(city.name,city.code)));
   el('arena').value = featured;
@@ -141,13 +146,23 @@ function update() {
   const baseline = greedy(matrix,roundTrip,arena,fixed || undefined);
   showSlots(cities,routes,best);
   const saved = Math.max(0,baseline.cost-exact.cost);
-  comparison = {cities,exact,baseline};
+  const balanced = minimaxTrip(matrix,roundTrip,arena,fixed);
+  comparison = {cities,exact,baseline,balanced};
+  const peak = Math.max(...exact.path.slice(1).map((to,i) => matrix[exact.path[i]][to]));
+  const miles = km => format.format(toMiles(km));
+  const extra = toMiles(balanced.cost-exact.cost);
+  el('trade').textContent = peak === balanced.peak
+    ? 'The shortest trip already minimizes the longest leg at '+miles(peak)+' mi.'
+    : 'Longest leg: '+miles(peak)+' → '+miles(balanced.peak)+' mi. Total: '+miles(balanced.cost)+' mi ('+
+      (extra < 1e-7 ? 'no extra miles' : '+'+(extra < 0.5 ? '<1' : format.format(extra))+' mi')+').';
+  showLegs('balance-legs',balanced,cities,matrix);
   el('summary').innerHTML = [
     ['Exact route', toMiles(exact.cost)],
     ['Greedy route', toMiles(baseline.cost)],
     ['Miles saved', toMiles(saved)]
   ].map(([label,value]) => `<div><strong>${format.format(value)} mi</strong>${label}</div>`).join('');
   const sequence = result => result.path.map(index => cities[index].code).join(' → ');
+  el('balanced').textContent = sequence(balanced);
   el('exact').textContent = sequence(exact);
   el('greedy').textContent = sequence(baseline);
   showLegs('exact-legs',exact,cities,matrix);
@@ -174,7 +189,7 @@ function draw() {
     map.setAttribute('aria-label','Select visiting arenas to display the schematic map.');
     return;
   }
-  const {cities,exact,baseline} = comparison;
+  const {cities,exact,baseline,balanced} = comparison;
   const scale = Math.min((width-55)/25,(height-55)/21);
   const locations = cities.map(city => [
     width/2 + (city.lon+81.5)*scale*.94,
@@ -193,8 +208,13 @@ function draw() {
     ctx.setLineDash([]);
   }
   const mode = el('route').value;
-  if (mode !== 'exact') paint(baseline.path,'#94380d',[]);
-  if (mode !== 'greedy') paint(exact.path,'#07544a',mode === 'both' ? [6,4] : []);
+  const focused = mode === 'balanced';
+  el('preview').textContent = focused ? 'Show exact + greedy' : 'Map this route';
+  if (focused) paint(balanced.path,'#493898',[]);
+  else {
+    if (mode !== 'exact') paint(baseline.path,'#94380d',[]);
+    if (mode !== 'greedy') paint(exact.path,'#07544a',mode === 'both' ? [6,4] : []);
+  }
   const boxes = [];
   locations.forEach(([x,y],index) => {
     ctx.beginPath();
@@ -225,11 +245,17 @@ function draw() {
     ctx.fillStyle = '#172421';
     ctx.fillText(cities[index].code,x+dx,y+dy);
   });
-  map.setAttribute('aria-label',`Schematic map departing ${cities[0].name}. Green dashed line is the exact route in the comparison, and rust is the greedy route. Route sequences follow the map.`);
+  const description = {balanced:'Purple shows the trip with the shortest maximum leg.', both:'Green dashes show the shortest trip and rust shows the greedy route.', exact:'Green shows the shortest trip.', greedy:'Rust shows the greedy route.'};
+  map.setAttribute('aria-label', 'Schematic map departing '+cities[0].name+'. '+description[mode]);
 }
 home.addEventListener('change',() => {updateStops();update();});
 el('return').addEventListener('change',update);
-el('route').addEventListener('change',draw);
+el('route').addEventListener('change',() => {saveTrip();draw();});
+el('preview').addEventListener('click',() => {
+  el('route').value = el('route').value === 'balanced' ? 'both' : 'balanced';
+  saveTrip();
+  draw();
+});
 el('preset').addEventListener('click',() => {
   state.clear();
   defaultStops.forEach(code => state.add(code));

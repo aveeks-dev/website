@@ -88,6 +88,11 @@ export function greedy(matrix, roundTrip, arena, slot) {
 // home. The suffix ends at home only for a round trip. Reuse subproblems
 // across all partitions instead of solving a new tour for every visit slot.
 export function slotRoutes(matrix, roundTrip, arena) {
+  return searchSlots(matrix,roundTrip,arena,false);
+}
+
+function searchSlots(matrix, roundTrip, arena, minimizePeak) {
+  const combine = minimizePeak ? Math.max : (a,b) => a+b;
   const n = matrix.length - 1;
   if (n < 1 || n > 13 || !Number.isInteger(arena) || arena < 1 || arena > n)
     throw new RangeError('Choose one of 1–13 visiting arenas');
@@ -106,7 +111,7 @@ export function slotRoutes(matrix, roundTrip, arena) {
       for (let bits=mask; bits; bits &= bits-1) {
         const bit = bits & -bits;
         const next = others[31-Math.clz32(bit)];
-        const candidate = edge(here,next)+cost(mask^bit,next);
+        const candidate = combine(edge(here,next),cost(mask^bit,next));
         if (candidate < best) {
           best = candidate;
           pick[key] = next;
@@ -133,10 +138,23 @@ export function slotRoutes(matrix, roundTrip, arena) {
   for (let mask=0; mask<=full; mask++) {
     sizes[mask] = sizes[mask>>1] + (mask&1);
     const slot = slots[sizes[mask]];
-    const cost = prefix.cost(mask) + suffix.cost(full^mask);
+    const cost = combine(prefix.cost(mask),suffix.cost(full^mask));
     if (cost < slot.cost) Object.assign(slot,{cost,mask});
   }
-  return slots.map(({cost,mask}) => ({
+  return slots.map(({cost,mask}) => mask === undefined ? null : ({
     cost, path:prefix.route(mask).reverse().concat(suffix.route(full^mask).slice(1))
   }));
+}
+
+// First minimize the longest leg. Then minimize the total on the graph
+// of allowed edges. A prefix with a higher peak may still be shorter if
+// a mandatory leg later in the trip already sets the overall peak.
+export function minimaxTrip(matrix, roundTrip, arena, slot=0) {
+  if (!Number.isInteger(slot) || slot < 0 || slot >= matrix.length)
+    throw new RangeError('Invalid fixed visit');
+  const choose = routes => slot ? routes[slot-1] :
+    routes.reduce((best,r) => r && (!best || r.cost < best.cost) ? r : best,null);
+  const peak = choose(searchSlots(matrix,roundTrip,arena,true)).cost;
+  const capped = matrix.map(row => row.map(d => d <= peak ? d : Infinity));
+  return {...choose(slotRoutes(capped,roundTrip,arena)),peak};
 }

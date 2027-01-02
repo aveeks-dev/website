@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Optimize an Eastern Conference basketball road trip and compare an exact route with a greedy baseline.">
-<title>Basketball Route Planner · Aveek Sarkar</title><link rel="stylesheet" href="style.css?v=2">
+<title>Basketball Route Planner · Aveek Sarkar</title><link rel="stylesheet" href="style.css?v=3">
 <header><strong>ROAD GAME</strong><a href="https://aveeks-dev.github.io/website/">Portfolio ↗</a></header>
 <main>
 <section class="hero"><p class="eyebrow">BASKETBALL TRAVEL LAB</p><h1>Build a better<br>road trip.</h1><p>What if Miami has to be the first stop? Pick an arena and see what a fixed game costs in extra miles. <a href="#comparison">Compare stops ↓</a></p></section>
@@ -19,14 +19,21 @@
 <section id="scenario" hidden aria-labelledby="slot-title">
 <div class="slot-head"><h3 id="slot-title">Extra miles by stop</h3>
 <select id="arena" aria-label="Featured visiting arena"></select></div>
-<p>Choose a stop number to lock the game into both routes.</p>
+<p>Choose a stop number to lock the game into every route.</p>
 <div id="slots" role="group" aria-label="Stop number and extra miles"></div>
 <div class="slot-note"><p id="penalty" role="status"></p><button id="release" type="button">Unlock</button></div>
 </section>
-<div class="map-toolbar"><label for="route">Map layer</label><select id="route"><option value="both">Both routes</option><option value="exact">Exact only</option><option value="greedy">Greedy only</option></select></div>
+<section id="balance" hidden aria-labelledby="balance-title">
+<h3 id="balance-title">Can we shorten the longest leg?</h3>
+<div id="trade" aria-live="polite"></div>
+<p id="balanced"></p>
+<button id="preview" type="button">Map this route</button> <a class="example" href="?return=0&amp;arena=MIA&amp;visit=7&amp;map=balanced#balance">Try the Miami finale ↗</a>
+<details class="legs"><summary>View individual legs</summary><table aria-label="Shortest maximum leg route"><thead><tr><th>From</th><th>To</th><th>Miles</th></tr></thead><tbody id="balance-legs"></tbody></table></details>
+</section>
+<div class="map-toolbar"><label for="route">Map layer</label><select id="route"><option value="both">Exact + greedy</option><option value="exact">Exact only</option><option value="greedy">Greedy only</option><option value="balanced">Shortest max leg</option></select></div>
 <canvas id="map" role="img" aria-label="Schematic map of selected arena routes"></canvas>
 <div class="sequences"><div><h3>Exact route</h3><p id="exact" class="exact"></p><details class="legs"><summary>Exact legs</summary><table aria-label="Exact route legs"><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Miles</th></tr></thead><tbody id="exact-legs"></tbody></table></details></div><div><h3>Greedy route</h3><p id="greedy" class="greedy"></p><details class="legs"><summary>Greedy legs</summary><table aria-label="Greedy route legs"><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Miles</th></tr></thead><tbody id="greedy-legs"></tbody></table></details></div></div>
 </section>
 </div>
-<details><summary>How the routes are calculated</summary><p>The exact solver uses Held–Karp dynamic programming. It splits the trip at the featured arena and considers every subset of cities that could come before it. The shortest path back to the start and the shortest remaining trip are cached separately. For each stop number, the cheapest split gives the exact distance. Extra miles are measured against the shortest unrestricted route. The greedy route reserves the same stop and otherwise picks the nearest available arena.</p><p>Leg distances are great-circle estimates between approximate arena coordinates. The schematic uses an equirectangular projection. The model has no game dates, traffic, airport logistics, or rest constraints.</p></details>
-</main><script type="module" src="app.mjs?v=2"></script>
+<details><summary>How the routes are calculated</summary><p>The exact solver uses Held–Karp dynamic programming. It splits the trip at the featured arena and considers every subset of cities that could come before it. The shortest path back to the start and the shortest remaining trip are cached separately. For each stop number, the cheapest split gives the exact distance. Extra miles are measured against the shortest unrestricted route. The greedy route reserves the same stop and otherwise picks the nearest available arena.</p><p>To minimize the longest leg, a second search tracks the largest distance on each path. The solver then removes longer legs and finds the shortest trip left. All routes respect your locked stop and return setting.</p><p>Leg distances are great-circle estimates between approximate arena coordinates. The schematic uses an equirectangular projection. The model has no game dates, traffic, airport logistics, or rest constraints.</p></details>
+</main><script type="module" src="app.mjs?v=3"></script>
