@@ -33,3 +33,14 @@ export function bestToggle(model, pixels, label) {
   }
   return best;
 }
+
+// Pair predictions on the same original images. Keep the rows for inspection.
+export function pairedOutcomes(cases, seedIndex) {
+  const groups = [[], [], [], []];
+  for (const row of cases) {
+    const network = row.votes[seedIndex] === row.label;
+    const baseline = row.baseline === row.label;
+    groups[network ? (baseline ? 2 : 0) : (baseline ? 1 : 3)].push(row);
+  }
+  return groups;
+}

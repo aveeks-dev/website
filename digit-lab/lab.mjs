@@ -1,4 +1,4 @@
-import { classify, bestToggle } from './model.mjs';
+import { classify, bestToggle, pairedOutcomes } from './model.mjs';
 
 const el = id => document.getElementById(id);
 const pixels = Array(64).fill(0);
@@ -119,6 +119,39 @@ function explore({cases, seeds}) {
     return button;
   });
   document.querySelector('.filters').append(...controls);
+  const pairedStart = groups.length;
+  const outcomes = ['Network only', 'Baseline only', 'Both correct', 'Both missed'];
+  const selector = el('seed');
+  seeds.forEach(seed => selector.add(new Option('Seed '+seed, String(seed))));
+  const pairedControls = outcomes.map((title,i) => {
+    const button = document.createElement('button');
+    button.onclick = () => show(pairedStart+i,0);
+    return button;
+  });
+  controls.push(...pairedControls);
+  el('outcomes').append(...pairedControls);
+
+  function compareSeed(index) {
+    selector.selectedIndex = index;
+    const rows = pairedOutcomes(cases,index);
+    rows.forEach((subset,i) => {
+      groups[pairedStart+i] = [outcomes[i], subset];
+      const button = pairedControls[i];
+      button.disabled = !subset.length;
+      const count = document.createElement('b');
+      count.textContent = subset.length;
+      button.replaceChildren(count, ' '+outcomes[i]);
+    });
+    const delta = rows[0].length - rows[1].length;
+    el('delta').textContent = `Seed ${seeds[index]} got ${rows[0].length} images right that the baseline missed, but missed ${rows[1].length} the baseline got right. Net change: ${delta>0?'+':''}${delta} out of ${cases.length}.`;
+  }
+  selector.onchange = () => {
+    compareSeed(selector.selectedIndex);
+    // Keep the image and live pixel edits in place if the new seed changes its outcome.
+    const group = selected < pairedStart ? selected :
+      groups.findIndex(([,rows],i) => i >= pairedStart && rows.includes(original));
+    show(group,groups[group][1].indexOf(original),true);
+  };
   const runs = [...seeds.map((_,i)=>cases.filter(c=>c.votes[i]===c.label).length),
     cases.filter(c=>c.baseline===c.label).length];
   const average = runs.slice(0,-1).reduce((a,b)=>a+b,0) / seeds.length;
@@ -126,21 +159,27 @@ function explore({cases, seeds}) {
     (100*n/cases.length).toFixed(1)+'%',false,n+'/'+cases.length)));
   el('benchmark').textContent = `The average training run classified ${(100*average/cases.length).toFixed(1)}% of held-out digits correctly. The baseline got ${runs.at(-1)} right. The two filters for split votes and all misses overlap when the networks disagree and none gets the label right.`;
 
-  function show(group,index) {
+  function show(group,index,keepEdits=false) {
     selected = group;
     const rows = groups[group][1];
     const i = (index + rows.length) % rows.length;
     original = rows[i];
     const {label,id,votes,baseline} = original;
     controls.forEach((button,k)=>button.setAttribute('aria-pressed',String(k===group)));
+    const paired = group >= pairedStart;
     el('case').textContent = `#${id} · ${i+1} of ${rows.length}`;
     el('truth').textContent = 'True label · ' + label;
     el('votes').replaceChildren(...votes.map((v,k)=>tile('Seed '+seeds[k],v,v!==label)),
       tile('Base',baseline,baseline!==label));
     const hits = votes.filter(v=>v===label).length;
     el('caption').textContent = `${hits} of ${votes.length} networks got it right. The baseline ${baseline===label?'matched the label':'predicted '+baseline}.`;
-    history.replaceState(null,'',`#case=${id}&group=${group}`);
-    restore();
+    if (paired) {
+      const seed = selector.selectedIndex;
+      el('caption').textContent = `${groups[group][0]} · Seed ${seeds[seed]} predicted ${votes[seed]}. The baseline predicted ${baseline}. Pixel edits affect only seed 0.`;
+    }
+    const seedParam = selector.selectedIndex ? '&seed='+selector.value : '';
+    history.replaceState(null,'',`#case=${id}&group=${group}${seedParam}`);
+    if (!keepEdits) restore();
   }
   function restore() {
     pixels.splice(0,64,...original.pixels);
@@ -153,9 +192,10 @@ function explore({cases, seeds}) {
 
   function fromHash() {
     const params = new URLSearchParams(location.hash.slice(1));
+    compareSeed(Math.max(0,seeds.indexOf(Number(params.get('seed')))));
     const id = params.get('case');
     let group = Number(params.get('group'));
-    if (!Number.isInteger(group) || !groups[group]) group = 0;
+    if (!Number.isInteger(group) || !groups[group]?.[1].length) group = 0;
     let index = groups[group][1].findIndex(c=>String(c.id)===id);
     if (index < 0 && id !== null) {
       index = cases.findIndex(c=>String(c.id)===id);

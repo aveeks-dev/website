@@ -47,3 +47,20 @@ test('best toggle maximizes the true-label score without modifying the test case
   assert.equal(best.index,all.indexOf(best.after));
   assert.ok(best.before<best.after);
 });
+
+import { pairedOutcomes } from './model.mjs';
+
+test('paired comparisons account for every original image exactly once for each seed', () => {
+  const { cases, seeds } = JSON.parse(readFileSync(new URL('./cases.json',import.meta.url)));
+  for (const i of seeds.keys()) {
+    const groups = pairedOutcomes(cases,i);
+    const [wins,losses,both,neither] = groups;
+    assert.equal(new Set(groups.flat()).size,cases.length);
+    assert.equal(groups.flat().length,cases.length);
+    assert.equal(wins.length+both.length,cases.filter(c=>c.votes[i]===c.label).length);
+    assert.equal(losses.length+both.length,cases.filter(c=>c.baseline===c.label).length);
+    assert.ok(neither.every(c=>c.label!==c.baseline && c.label!==c.votes[i]));
+    assert.ok(losses.every(c=>c.label===c.baseline && c.label!==c.votes[i]));
+  }
+  assert.deepEqual(pairedOutcomes(cases,0).map(rows=>rows.length),[30,3,321,6]);
+});

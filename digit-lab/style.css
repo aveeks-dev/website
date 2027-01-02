@@ -55,3 +55,14 @@ meter::-moz-meter-bar{background:var(--accent)}
 #effect:empty{display:none}
 #pixels button.highlight{border:2px solid #fff;box-shadow:0 0 0 2px #151515,0 0 0 3px var(--right);z-index:1}
 button:disabled{opacity:.55;cursor:default}
+
+#pair{margin:0 0 16px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#pair label,#delta{font-size:14px;color:var(--muted)}
+#delta{margin:8px 0 12px}
+#seed{font:inherit;color:var(--fg);background:#101215;border:1px solid #687381;border-radius:6px;padding:6px}
+#outcomes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#outcomes button{font-size:14px;padding:8px 4px}
+#outcomes b{font:20px DM,monospace;vertical-align:middle;margin-right:3px}
+#outcomes button:not([aria-pressed=true]) b{color:var(--right)}
+#outcomes button:nth-child(2):not([aria-pressed=true]) b{color:var(--accent)}
+@media(max-width:740px){#outcomes{grid-template-columns:1fr 1fr}#pair{padding:12px}#outcomes b{display:block}}

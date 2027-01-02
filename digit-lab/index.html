@@ -12,6 +12,12 @@
 <h1>Where the models disagree</h1>
 <p class="intro">I trained the same network five times, changing only the starting weights. On 360 test images, the models disagreed on <strong id="split">…</strong> and all missed <strong id="miss">…</strong>.</p>
 <div class="filters" role="group" aria-label="Choose test images"></div>
+<section id="pair" aria-labelledby="pair-title">
+<div class="row"><h2 id="pair-title">Which mistakes did the network fix?</h2>
+<label>Compare <select id="seed"></select> with baseline</label></div>
+<p id="delta" aria-live="polite"></p>
+<div id="outcomes" role="group" aria-label="Inspect paired outcomes"></div>
+</section>
 <div class="workbench">
 <section class="panel input">
 <div class="row"><h2 id="case">Pixel input</h2><div class="arrows"><button id="prev" aria-label="Previous image">←</button><button id="next" aria-label="Next image">→</button></div></div>
