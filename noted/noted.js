@@ -54,7 +54,17 @@ function readRound(saved) {
   if (!Number.isInteger(cursor) || cursor < 0 || cursor >= order.length) return null;
   if (picks.length !== cursor && picks.length !== cursor + 1) return null;
   if (!picks.every((n,i) => Number.isInteger(n) && n >= 0 && n < prompts[order[i]].answers.length)) return null;
-  return { order, picks, cursor };
+  // Old history entries have no prior attempts. Never infer their missing scores.
+  const prior = saved.prior ?? all.map(() => null);
+  if (!Array.isArray(prior) || prior.length !== all.length) return null;
+  for (const id of all) {
+    const entry = prior[id];
+    if (entry === null) continue;
+    const choices = prompts[id].answers;
+    if (!entry || !Number.isSafeInteger(entry.count) || entry.count < 1 ||
+        ![entry.first,entry.latest].every(n => Number.isInteger(n) && n >= 0 && n < choices.length)) return null;
+  }
+  return { order, picks, cursor, prior };
 }
 let round = readRound(history.state?.exercise);
 function saveRound() {
@@ -194,17 +204,51 @@ function missed() {
   return round.order.filter((id, i) => round.picks[i] !== prompts[id].correct);
 }
 
+// Merge only on a retry boundary. Rendering or reloading never increments an attempt.
+function attempts() {
+  const records = round.prior.slice();
+  round.picks.forEach((choice,index) => {
+    const id = round.order[index];
+    const before = records[id];
+    records[id] = { first: before?.first ?? choice, latest: choice, count: (before?.count ?? 0) + 1 };
+  });
+  return records;
+}
+
 function summarize() {
   const wrong = missed();
-  results.replaceChildren(...round.order.map(id => {
+  const records = attempts();
+  const seen = all.filter(id => records[id]);
+  const score = key => seen.filter(id => records[id][key] === prompts[id].correct).length;
+  document.querySelector('#totals').textContent =
+    `First try: ${score('first')} of ${seen.length} · Latest: ${score('latest')} of ${seen.length}`;
+  results.replaceChildren(...seen.map(id => {
+    const { first, latest, count } = records[id];
+    const { answers, correct, why, text } = prompts[id];
+    const row = document.createElement('div');
     const button = document.createElement('button');
     const status = document.createElement('span');
     const time = document.createElement('time');
     time.textContent = buttons[id].querySelector('time').textContent;
-    status.textContent = wrong.includes(id) ? 'Missed' : 'Correct';
+    status.textContent = latest !== correct ? 'Missed' : first === correct ? 'Correct' : 'Corrected';
+    status.className = latest !== correct ? 'missed' : 'solved';
     button.append(time, ['First visit', 'New distance', 'Final distance'][id], status);
     button.addEventListener('click', () => showEvidence(id));
-    return button;
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = count === 1 ? 'Review answer' : `Compare answers · ${count} attempts`;
+    details.append(summary);
+    const lines = [text, 'First answer: ' + answers[first]];
+    if (count > 1) lines.push('Latest answer: ' + answers[latest]);
+    if (latest !== correct) lines.push('Correct answer: ' + answers[correct]);
+    lines.push(why);
+    for (const line of lines) {
+      const p = document.createElement('p');
+      p.textContent = line;
+      details.append(p);
+    }
+    row.append(button, details);
+    return row;
   }));
   retry.hidden = !wrong.length;
   retry.textContent = wrong.length === 1 ? 'Retry the missed question' : 'Retry ' + wrong.length + ' missed questions';
@@ -235,15 +279,15 @@ function grade() {
   if (last) summarize();
 }
 
-function openExercise(order) {
-  if (order || !round) round = { order: order || all, picks: [], cursor: 0 };
+function openExercise(order, prior = all.map(() => null)) {
+  if (order || !round) round = { order: order || all, picks: [], cursor: 0, prior };
   visit('#exercise');
   saveRound();
   const { cursor, picks } = round;
   const prompt = prompts[round.order[cursor]];
   recap.hidden = evidence.hidden = next.hidden = true;
   feedback.textContent = '';
-  const mode = round.order.length === all.length ? 'QUESTION ' : 'RETRY ';
+  const mode = round.prior.some(Boolean) || round.order.length < all.length ? 'RETRY ' : 'QUESTION ';
   document.querySelector('#progress').textContent = mode + (cursor + 1) + ' OF ' + round.order.length;
   question.textContent = prompt.text;
   options.replaceChildren();
@@ -280,7 +324,7 @@ next.addEventListener('click', () => {
     openExercise();
   }
 });
-retry.addEventListener('click', () => openExercise(missed()));
+retry.addEventListener('click', () => openExercise(missed(), attempts()));
 evidence.addEventListener('click', () => showEvidence(round.order[round.cursor]));
 restoreMoment();
 

@@ -102,3 +102,16 @@ time{display:block;margin:0}
   #terms{padding:8px}
   #lookup .search-box button{padding:8px 12px}
 }
+
+#totals{color:var(--accent);margin:0 0 12px;font-weight:600}
+#results .solved{color:var(--accent)}
+#results .missed{color:#ffbe99}
+#results details{padding:0 10px 6px}
+#results summary{cursor:pointer;color:var(--muted);font-size:.92rem;padding:9px 0}
+#results summary:focus-visible{outline:2px solid var(--accent)}
+#results details p{margin:0 0 8px;line-height:1.55;font-size:.95rem}
+#results details p:first-of-type{color:var(--text,white);font-weight:600}
+@media(max-width:480px){
+  #results button{flex-wrap:wrap;gap:4px 7px}
+  #results details{padding-inline:3px}
+}
