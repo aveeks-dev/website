@@ -205,3 +205,11 @@ footer{margin-top:0}
 .editor-demo button:focus-visible,#edit-time:focus-visible{outline:2px solid white;outline-offset:2px}
 @media(max-width:480px){.editor-demo .delivery button,.editor-demo .sync button{font-size:.71rem}}
 #delivery-label{display:block;margin-bottom:6px}
+
+.cross-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.demo .cross-controls button{min-height:44px;padding:4px;font-size:clamp(.79rem,1.6vw,.94rem)}
+#page-map{display:grid;grid-template-columns:repeat(31,1fr);gap:2px;margin:12px 0 8px}
+#page-map i{height:clamp(5px,.54vw,8px);border-radius:1px;background:#354351}
+#page-map .read{background:var(--tint)}
+#page-map .extra{background:#ffd269;outline:1px solid #fff4bb;transform:scale(1.2)}
+#footprint{margin:0;font-size:.85rem;line-height:1.45;color:#c4d3df}
