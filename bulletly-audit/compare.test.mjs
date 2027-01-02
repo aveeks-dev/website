@@ -18,3 +18,28 @@ test('handles empty text and measures offsets used by the highlighter', () => {
   const {revision:[token]}=compare('25 rows', 'Revised 25 rows');
   assert.equal(token.start,8);
 });
+
+test('finds unchanged numbers assigned to different units and counts', () => {
+  const {revision} = compare('12ms, 8 users, 3 tasks', '12 seconds, 3 users, 8 tasks');
+  assert.deepEqual(revision.map(t=>t.changedFrom), ['12ms','3 tasks','8 users']);
+  assert.ok(revision.every(t=>!t.matched));
+});
+
+test('reserves exact contexts even when a changed duplicate appears first', () => {
+  const {revision} = compare('4 users, 4 services', '4 pages, 4 users, 4 requests');
+  assert.equal(revision[0].changedFrom,'4 services');
+  assert.equal(revision[1].matched,true);
+  assert.equal(revision[2].changedFrom,undefined);
+});
+
+test('handles spelling variants, rates, and bits versus bytes', () => {
+  const {revision} = compare('6 ms, 40 requests/s, 4 MB, 5 queries per minute',
+    '6 milliseconds, 40 requests per second, 4 Mb, 5 queries/hour');
+  assert.deepEqual(revision.map(t=>t.matched),[true,true,false,false]);
+});
+
+test('checks omitted labels while preserving literal fallback for unknown prose', () => {
+  const {revision} = compare('3 weeks, 15 widgets', '3, 15 gadgets');
+  assert.equal(revision[0].changedFrom,'3 weeks');
+  assert.equal(revision[1].matched,true);
+});
