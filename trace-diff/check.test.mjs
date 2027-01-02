@@ -31,3 +31,18 @@ test('optional spacing limit returns a review verdict even if all values match',
  assert.equal(JSON.parse(failed.stdout).coverage.replay.gaps.length,3)
  assert.equal(run(...args,'0').status,2)
 })
+
+test('CLI treats tenths as inclusive at the time, value and sampling limits',async t=>{
+ const {mkdtempSync,writeFileSync,rmSync}=await import('node:fs')
+ const {tmpdir}=await import('node:os')
+ const {join}=await import('node:path')
+ const folder=mkdtempSync(join(tmpdir(),'trace-decimals-'))
+ t.after(()=>rmSync(folder,{recursive:true}))
+ const paths=['base','run'].map(name=>join(folder,name+'.csv'))
+ writeFileSync(paths[0],'ms,value\n0.3,-0.3\n0.6,0.4')
+ writeFileSync(paths[1],'ms,value\n0.4,-0.4\n0.7,0.3')
+ const result=run(...paths,'0.1','0.1','0.3')
+ assert.equal(result.status,0)
+ assert.equal(JSON.parse(result.stdout).counts.match,2)
+ assert.equal(run(...paths,'0.099','0.1','0.3').status,1)
+})

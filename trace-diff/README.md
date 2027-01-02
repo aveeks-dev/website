@@ -33,3 +33,9 @@ Both scans and the local overlap check use linear time and space. Tests enumerat
 [Try a shared gap](https://aveeks-dev.github.io/website/trace-diff/?case=gap). All six readings agree, but neither file contains a reading between 20 and 100 ms. A 10 ms sampling limit flags the 80 ms interval on each side. Clear the limit to check only alignment and values.
 
 The optional fifth CLI argument sets the maximum allowed time between consecutive readings in each trace, in milliseconds. For example, run `node check.mjs reference.csv run.csv 1 1 10`. The limit must be positive. Equal intervals pass. A single reading gives insufficient evidence and triggers review. The JSON field `coverage` lists the longest interval and every gap above the limit per trace. This cannot detect a missing beginning or end without known recording boundaries.
+
+### Decimal boundaries
+
+With a 0.1 ms window, 0.3 and 0.4 ms can pair in either direction. The same inclusive rule applies to value differences and sampling gaps. Comparisons use the decimal representation of each parsed JavaScript number, with integer scaling before subtraction. CSV digits beyond the precision of the initial number conversion cannot be recovered. JSON deltas are rounded to JavaScript numbers after the decision.
+
+If binary rounding alone would introduce a second candidate, the automated check still requests review. The browser explains the warning and the first such overlap carries `roundingOnly: true` when it is the first reported overlap. The extra candidate is excluded from both alignments.

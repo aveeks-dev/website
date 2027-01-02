@@ -19,13 +19,13 @@ function align(a,b,tolerance,window,step){
  const rows=[]
  while(a[i]||b[j]){
   const left=a[i],right=b[j]
-  if(!right||(left&&(forward?left.t<right.t-window:right.t<left.t-window))){
+  if(!right||(left&&(forward?before(left.t,right.t,window):before(right.t,left.t,window)))){
    rows.push({status:'missing',left}); i+=step
-  }else if(!left||(forward?right.t<left.t-window:left.t<right.t-window)){
+  }else if(!left||(forward?before(right.t,left.t,window):before(left.t,right.t,window))){
    rows.push({status:'extra',right}); j+=step
   }else{
-   const delta=right.v-left.v
-   rows.push({status:Math.abs(delta)>tolerance?'drift':'match',left,right,delta})
+   const {value:delta,exceeds}=difference(right.v,left.v,tolerance)
+   rows.push({status:exceeds?'drift':'match',left,right,delta})
    i+=step; j+=step
   }
  }
@@ -42,12 +42,15 @@ export function compare(a,b,tolerance,window){
 function candidates(left,right,window){
  let j=0,count=0,first
  for(const {t} of left){
-  while(j<right.length && right[j].t<t-window) j++
+  while(j<right.length && before(right[j].t,t,window)) j++
   // Decimal timestamps can round differently when adding and subtracting
   // the window. Preserve the original CLI warning at either boundary.
-  if(j+1<right.length && (right[j+1].t<=t+window || t>=right[j+1].t-window)){
+  if(j+1>=right.length)continue
+  const second=right[j+1].t
+  const roundingOnly=before(t,second,window)
+  if(!roundingOnly || second<=t+window || t>=second-window){
    count++
-   first ??= {time:t,partners:[right[j].t,right[j+1].t]}
+   first ??= {time:t,partners:[right[j].t,second],...(roundingOnly?{roundingOnly:true}:{})}
   }
  }
  return {count,first}
@@ -67,19 +70,32 @@ function decimal(value){
  return {units:BigInt(whole+fraction),power:Number(power)-fraction.length}
 }
 
+// Compare before converting the result back to a Number for JSON. A
+// difference slightly above a limit can round to the limit itself.
+function difference(a,b,limit){
+ if(Number.isSafeInteger(a)&&Number.isSafeInteger(b)){
+  const value=a-b
+  return {value,exceeds:Math.abs(value)>limit}
+ }
+ const x=decimal(a),y=decimal(b),bound=decimal(limit)
+ const power=Math.min(x.power,y.power,bound.power)
+ const scale=n=>n.units*10n**BigInt(n.power-power)
+ const units=scale(x)-scale(y)
+ return {value:Number(units+'e'+power),exceeds:(units<0n?-units:units)>scale(bound)}
+}
+
+function before(a,b,window){
+ return a<b && difference(b,a,window).exceeds
+}
+
 function coverage(samples,limit){
  const gaps=[]
  let longest=null
- let previous=decimal(samples[0].t)
  for(let i=1;i<samples.length;i++){
-  const current=decimal(samples[i].t)
-  const power=Math.min(previous.power,current.power)
-  const scale=n=>n.units*10n**BigInt(n.power-power)
-  const duration=Number((scale(current)-scale(previous))+'e'+power)
+  const {value:duration,exceeds}=difference(samples[i].t,samples[i-1].t,limit)
   const interval={from:samples[i-1].t,to:samples[i].t,duration}
   if(!longest||duration>longest.duration)longest=interval
-  if(duration>limit)gaps.push(interval)
-  previous=current
+  if(exceeds)gaps.push(interval)
  }
  return {samples:samples.length,longest,gaps,pass:!!longest&&!gaps.length}
 }

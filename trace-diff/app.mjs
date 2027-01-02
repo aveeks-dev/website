@@ -1,4 +1,4 @@
-import {parse,inspect} from './core.mjs?v=3'
+import {parse,inspect} from './core.mjs?v=4'
 const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d')
 let report, result, series, useLatest=false
 
@@ -51,9 +51,13 @@ function show(){
  $('#choices').hidden=!alternative
  if(firstOverlap){
   const {side,time,partners}=firstOverlap
-  $('#overlap').textContent='The '+side+' window at '+time+' ms includes '+partners.join(' and ')+' ms.'
+  $('#overlap').textContent=firstOverlap.roundingOnly
+   ? 'Rounding can make '+partners[1]+' ms appear inside the '+side+' window at '+time+' ms.'
+   : 'The '+side+' window at '+time+' ms includes '+partners.join(' and ')+' ms.'
   $('#reason').textContent=alternative
    ? 'Both alignments form '+(counts.match+counts.drift)+(counts.match+counts.drift===1?' pair.':' pairs.')+' The chart highlights pair '+alternative.pair+', the first difference. Times and values run from baseline to replay.'
+   : firstOverlap.roundingOnly
+   ? 'The decimal comparison excludes that partner. Check the timestamp precision before accepting the run.'
    : 'Only one ordered alignment pairs the maximum number of readings. The timing overlap still needs review.'
   if(alternative){
    for(const key of ['earliest','latest']){

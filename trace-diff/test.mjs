@@ -103,3 +103,50 @@ test('large reports retain every over-limit interval',()=>{
  const {coverage}=inspect(full,full,0,0,0.5).report
  assert.equal(coverage.replay.gaps.length,9999)
 })
+
+test('inclusive decimal clock and signed value thresholds are symmetric',()=>{
+ for(const [x,y,limit] of [[0.3,0.4,0.1],[1e-7,3e-7,2e-7],[99999999.99,100000000,0.01]]){
+  for(const sign of [-1,1])for(const [left,right] of [[x,y],[y,x]]){
+   const {rows,report}=inspect([{t:left,v:sign*left}],[{t:right,v:sign*right}],limit,limit)
+   assert.equal(report.pass,true)
+   assert.equal(rows[0].delta,sign*(right>left?limit:-limit))
+  }
+ }
+})
+
+test('no epsilon hides deviations on either side of zero',()=>{
+ const a=[{t:0,v:-1e-20}],b=[{t:0,v:0.1}]
+ assert.equal(inspect(a,b,0.1,0).report.counts.drift,1)
+ assert.equal(inspect(b,a,0.1,0).report.counts.drift,1)
+ const outside=inspect([{t:0.3,v:0}],[{t:0.4000000000000001,v:0}],0,0.1)
+ assert.equal(outside.report.counts.missing,1)
+})
+
+test('two decimal endpoints are valid partners in opposite passes',()=>{
+ const {report,rows,latest}=inspect([{t:0.3,v:0.3},{t:0.5,v:0.5}],[{t:0.4,v:0.4}],0.1,0.1)
+ assert.equal(report.ambiguousSamples,1)
+ assert.equal(rows[0].delta,0.1)
+ assert.equal(latest[1].delta,-0.1)
+ assert.equal(report.alternative.counts.match,1)
+})
+
+test('a binary-only overlap is labeled separately from an actual pairing',()=>{
+ const data=[{t:0.1,v:0},{t:0.30000000000000004,v:0}]
+ const {report}=inspect(data,data,0,0.2)
+ assert.equal(report.firstOverlap.roundingOnly,true)
+ assert.equal(report.alternative,null)
+})
+
+test('decimal alignments reproduce integer tick decisions on all short traces',()=>{
+ const samples=Array.from({length:5},(_,i)=>({t:i+2,v:i-3}))
+ const subsets=Array.from({length:31},(_,i)=>samples.filter((_,k)=>(i+1)&(1<<k)))
+ const scaled=rows=>rows.map(({t,v})=>({t:t/10,v:v/10}))
+ for(const a of subsets)for(const b of subsets)for(const window of [0,1,2,4]){
+  const ticks=inspect(a,b,1,window)
+  const seconds=inspect(scaled(a),scaled(b),0.1,window/10)
+  const signature=(rows,m)=>rows.map(r=>[r.status,r.left?r.left.t*m:null,r.right?r.right.t*m:null])
+  for(const key of ['rows','latest']){
+   assert.deepEqual(signature(seconds[key]??[],10),signature(ticks[key]??[],1))
+  }
+ }
+})
