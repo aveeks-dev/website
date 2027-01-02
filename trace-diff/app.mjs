@@ -1,4 +1,4 @@
-import {parse,inspect} from './core.mjs?v=2'
+import {parse,inspect} from './core.mjs?v=3'
 const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d')
 let report, result, series, useLatest=false
 
@@ -18,6 +18,14 @@ function plot(){
  }
  ctx.strokeStyle='#294053'
  for(let i=40;i<=360;i+=80){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(canvas.width,i);ctx.stroke()}
+ if(result.report.coverage){
+  for(const [side,y,color] of [['baseline',32,'#62e7cd33'],['replay',188,'#ffbb7733']]){
+   ctx.fillStyle=color
+   for(const gap of result.report.coverage[side].gaps){
+    ctx.fillRect(x(gap.from),y,Math.max(1,x(gap.to)-x(gap.from)),148)
+   }
+  }
+ }
  const alternative=result.report.alternative
  if(alternative){
   const {left,right}=useLatest?alternative.latest:alternative.earliest
@@ -58,6 +66,21 @@ function show(){
   }
  }
  $('#verdict').textContent=check.pass?'Pass':ambiguousSamples?'Review timing · '+ambiguousSamples+' ambiguous '+(ambiguousSamples===1?'sample':'samples'):'Review differences'
+ $('#coverage').hidden=!check.coverage
+ if(check.coverage){
+  let failed=false
+  for(const side of ['baseline','replay']){
+   const {pass,longest,gaps}=check.coverage[side]
+   failed ||= !pass
+   const title=document.createElement('b')
+   title.textContent=side==='baseline'?'Baseline':'Replay'
+   if(pass)title.className='pass'
+   const status=!longest?'Need two samples to check spacing.':
+    (pass?'Within limit':gaps.length+' over limit')+' · Longest interval '+longest.duration+' ms ('+longest.from+' → '+longest.to+' ms)'
+   $('#'+side).replaceChildren(title,' · '+status)
+  }
+  if(failed)$('#verdict').textContent='Review sampling gaps'+(ambiguousSamples?' and timing':'')
+ }
  $('#verdict').classList.toggle('pass',check.pass)
  $('#summary').textContent=counts.match+' matched · '+counts.missing+' missing · '+counts.extra+' extra · '+counts.drift+' drift'
  $('#summary').classList.remove('error')
@@ -77,7 +100,8 @@ function update(){
  try{
   const a=parse($('#a').value),b=parse($('#b').value)
   const tolerance=$('#tol').valueAsNumber,windowMs=$('#win').valueAsNumber
-  result=inspect(a,b,tolerance,windowMs)
+  const gap=$('#gap')
+  result=inspect(a,b,tolerance,windowMs,gap.value===''&&!gap.validity.badInput?undefined:gap.valueAsNumber)
   series=[a,b]
   show()
   report={tolerance,windowMs,...result}
@@ -87,7 +111,7 @@ function update(){
   $('#summary').classList.add('error')
   $('#verdict').textContent='Check inputs'
   $('#verdict').classList.remove('pass')
-  $('#review').hidden=$('table').hidden=true
+  $('#coverage').hidden=$('#review').hidden=$('table').hidden=true
   ctx.clearRect(0,0,canvas.width,canvas.height)
  }
 }
@@ -96,6 +120,7 @@ for(const key of ['earliest','latest'])$('#'+key).onclick=()=>{
  show()
 }
 function reset(){
+ $('#gap').value=''
  const data=Array.from({length:80},(_,i)=>[i*10,Math.round(35+10*Math.sin(i/7)+3*Math.cos(i/3))])
  $('#a').value=['ms,value',...data].join('\n')
  const replay=data.map(([t,v],i)=>[t+1,v+(i>=43&&i<48?5:0)])
@@ -104,15 +129,26 @@ function reset(){
 }
 $('#save').onclick=()=>{if(!report)return;const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify({...report,displayed:useLatest?'latest':'earliest'},null,2)],{type:'application/json'}));link.download='trace-diff.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
 function timing(){
+ $('#gap').value=''
  $('#a').value='ms,value\n0,10\n10,35\n20,70\n30,50'
  $('#b').value='ms,value\n0,10\n15,35\n30,50'
  $('#tol').value=1
  $('#win').value=5
  update()
 }
+function outage(){
+ $('#a').value=$('#b').value='ms,value\n0,12\n10,18\n20,16\n100,15\n110,19\n120,17'
+ $('#tol').value=0
+ $('#win').value=0
+ $('#gap').value=10
+ update()
+}
+$('#outage').onclick=outage
 $('#reset').onclick=reset
 $('#timing').onclick=timing
 document.addEventListener('input',update)
 window.addEventListener('resize',()=>{if(report)plot()})
-if(new URLSearchParams(location.search).get('case')==='timing')timing()
+const example=new URLSearchParams(location.search).get('case')
+if(example==='gap')outage()
+else if(example==='timing')timing()
 else reset()

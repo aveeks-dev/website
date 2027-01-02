@@ -59,7 +59,32 @@ function totals(rows){
  return counts
 }
 
-export function inspect(a,b,tolerance,window){
+// Subtract the decimal timestamps as written by JS. In particular, a
+// 0.3 to 0.4 ms interval must pass an inclusive 0.1 ms limit.
+function decimal(value){
+ const [digits,power='0']=String(value).split('e')
+ const [whole,fraction='']=digits.split('.')
+ return {units:BigInt(whole+fraction),power:Number(power)-fraction.length}
+}
+
+function coverage(samples,limit){
+ const gaps=[]
+ let longest=null
+ let previous=decimal(samples[0].t)
+ for(let i=1;i<samples.length;i++){
+  const current=decimal(samples[i].t)
+  const power=Math.min(previous.power,current.power)
+  const scale=n=>n.units*10n**BigInt(n.power-power)
+  const duration=Number((scale(current)-scale(previous))+'e'+power)
+  const interval={from:samples[i-1].t,to:samples[i].t,duration}
+  if(!longest||duration>longest.duration)longest=interval
+  if(duration>limit)gaps.push(interval)
+  previous=current
+ }
+ return {samples:samples.length,longest,gaps,pass:!!longest&&!gaps.length}
+}
+
+export function inspect(a,b,tolerance,window,maxGapMs){
  const rows=compare(a,b,tolerance,window)
  const counts=totals(rows)
  const base=candidates(a,b,window),replay=candidates(b,a,window)
@@ -67,6 +92,12 @@ export function inspect(a,b,tolerance,window){
  const report={
   pass:counts.match===rows.length&&ambiguousSamples===0,
   counts,ambiguousSamples,firstDifference:rows.find(r=>r.status!=='match')??null
+ }
+ if(maxGapMs!==undefined){
+  if(!Number.isFinite(maxGapMs)||maxGapMs<=0)throw Error('Use a positive sample gap in milliseconds or leave it blank.')
+  const baseline=coverage(a,maxGapMs),replay=coverage(b,maxGapMs)
+  report.coverage={maxGapMs,baseline,replay}
+  report.pass=report.pass&&baseline.pass&&replay.pass
  }
  if(!ambiguousSamples)return {rows,report}
  report.firstOverlap=base.first?{side:'baseline',...base.first}:{side:'replay',...replay.first}

@@ -69,3 +69,37 @@ test('rounding at a decimal clock boundary keeps the CLI warning',()=>{
  assert.equal(report.pass,false)
  assert(report.ambiguousSamples>0)
 })
+
+test('identical traces can still share an 80 ms gap',()=>{
+ const sparse=parse('ms,value\n0,1\n10,2\n90,3\n100,4')
+ assert.equal(inspect(sparse,sparse,0,0).report.pass,true)
+ const {report}=inspect(sparse,sparse,0,0,10)
+ assert.equal(report.pass,false)
+ assert.equal(report.counts.match,4)
+ for(const side of ['baseline','replay'])assert.deepEqual(report.coverage[side].gaps,[{from:10,to:90,duration:80}])
+})
+
+test('coverage is independent of pairing and needs two readings per trace',()=>{
+ const one=a.slice(0,1)
+ assert.equal(inspect(one,one,0,0,10).report.pass,false)
+ const {report}=inspect(a,[a[0],a[2]],0,0,10)
+ assert.equal(report.coverage.baseline.pass,true)
+ assert.equal(report.coverage.replay.pass,false)
+ assert.equal(report.counts.missing,1)
+ assert.equal(inspect(a,a,0,10,10).report.pass,false)
+ for(const limit of [NaN,0,-1,Infinity])assert.throws(()=>inspect(a,a,0,0,limit))
+})
+
+test('inclusive interval checks work with decimal and scientific timestamps',()=>{
+ for(const [start,end,limit] of [[0.3,0.4,0.1],[1e-7,3e-7,2e-7],[9999999999.99,1e10,0.01]]){
+  const trace=[{t:start,v:2},{t:end,v:3}]
+  assert.equal(inspect(trace,trace,0,0,limit).report.pass,true)
+  assert.equal(inspect(trace,trace,0,0,limit/2).report.pass,false)
+ }
+})
+
+test('large reports retain every over-limit interval',()=>{
+ const full=Array.from({length:10000},(_,t)=>({t,v:0}))
+ const {coverage}=inspect(full,full,0,0,0.5).report
+ assert.equal(coverage.replay.gaps.length,9999)
+})

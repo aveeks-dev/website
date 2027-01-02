@@ -23,3 +23,11 @@ test('the CLI explains local ambiguity even when only one full pairing exists',(
  assert.deepEqual(firstOverlap,{side:'baseline',time:0,partners:[0,10]})
  assert.equal(alternative,null)
 })
+test('optional spacing limit returns a review verdict even if all values match',()=>{
+ const args=[...sample,'1','1']
+ assert.equal(run(...args,'10').status,0)
+ const failed=run(...args,'9')
+ assert.equal(failed.status,1)
+ assert.equal(JSON.parse(failed.stdout).coverage.replay.gaps.length,3)
+ assert.equal(run(...args,'0').status,2)
+})

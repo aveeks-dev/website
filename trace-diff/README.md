@@ -27,3 +27,9 @@ Use a shared time origin, one numeric signal per CSV, and increasing timestamps 
 The first pass pairs the earliest available readings within the window. Choosing a later partner cannot leave more room for subsequent pairs. A second pass from the end gives the latest possible pairs. For each pair number in a maximum-length alignment, both timestamps lie between the two passes. If the passes agree at every position, the maximum alignment is unique even if individual readings have multiple candidates. These passes bound timestamps, not the number of value changes.
 
 Both scans and the local overlap check use linear time and space. Tests enumerate all ordered alignments for 3,844 small cases and exercise 10,000 readings with a wide window. The CLI keeps the earliest counts, flags overlapping candidates and reports the first differing pair under `alternative`. Browser exports include `rows` for the earliest pass, `latest` when it differs, the active view in `displayed`, and the CLI verdict in `report`. No input data goes into the URL.
+
+### Check for gaps in both recordings
+
+[Try a shared gap](https://aveeks-dev.github.io/website/trace-diff/?case=gap). All six readings agree, but neither file contains a reading between 20 and 100 ms. A 10 ms sampling limit flags the 80 ms interval on each side. Clear the limit to check only alignment and values.
+
+The optional fifth CLI argument sets the maximum allowed time between consecutive readings in each trace, in milliseconds. For example, run `node check.mjs reference.csv run.csv 1 1 10`. The limit must be positive. Equal intervals pass. A single reading gives insufficient evidence and triggers review. The JSON field `coverage` lists the longest interval and every gap above the limit per trace. This cannot detect a missing beginning or end without known recording boundaries.

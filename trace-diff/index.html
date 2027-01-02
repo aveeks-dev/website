@@ -15,12 +15,17 @@ h2{font-size:clamp(18px,3vw,25px);margin:0;letter-spacing:-.03em;overflow-wrap:a
 #choices b{color:#ffbb77;font-size:14px}#summary.error{color:#ffbb77}
 caption{text-align:left;margin:10px 0;color:#a7bdcf}table{table-layout:fixed}td,th{overflow-wrap:anywhere}
 @media(max-width:550px){section{gap:0}#choices button{padding:8px}table{font-size:12px}canvas{height:148px}#summary{font-size:15px}}
+#gap::placeholder{color:#a7bdcf}
+#coverage{border:1px solid #344c62;border-radius:10px;padding:16px;margin-top:12px;background:#111e2d;overflow-wrap:anywhere}
+#coverage h2{font-size:17px;margin:0}
+#coverage p{margin:8px 0 0;font-size:14px}
+#coverage b{color:#ffbb77}
 </style>
 <header><a href="../">← Aveek Sarkar</a><small>TEST TOOLS / 01</small></header>
 <h1>Compare test runs</h1><p>Find dropped samples and value drift in two CSV traces. Your data stays in this tab.</p>
-<section class="tools"><button id="reset">Load synthetic runs</button><button id="timing">Try overlapping timestamps</button></section>
+<section class="tools"><button id="reset">Load synthetic runs</button><button id="timing">Try overlapping timestamps</button><button id="outage">Try a shared gap</button></section>
 <section><label>Baseline · teal<textarea id="a" spellcheck="false"></textarea></label><label>Replay · orange<textarea id="b" spellcheck="false"></textarea></label></section>
-<section><label>Value tolerance<input type="number" min="0" step="0.1" id="tol" value="1"></label><label>Clock window (ms)<input type="number" min="0" step="any" id="win" value="2"></label></section>
+<section><label>Value tolerance<input type="number" min="0" step="0.1" id="tol" value="1"></label><label>Clock window (ms)<input type="number" min="0" step="any" id="win" value="2"></label><label>Max sample gap (ms)<input type="number" min="0" step="any" id="gap" placeholder="Optional"></label></section>
 <div id="verdict"></div>
 <div id="review" hidden>
 <h2 id="overlap"></h2><p id="reason"></p>
@@ -29,8 +34,13 @@ caption{text-align:left;margin:10px 0;color:#a7bdcf}table{table-layout:fixed}td,
 <button id="latest">Latest pairs<span></span><b></b></button>
 </div></div>
 <canvas role="img" aria-label="Baseline and replay samples over elapsed milliseconds. Differences are listed below."></canvas>
+<div id="coverage" hidden>
+<h2>Sampling gaps</h2>
+<p id="baseline"></p><p id="replay"></p>
+<p>Shaded bands show intervals over the limit, with baseline above and replay below. Only gaps between recorded samples can be checked.</p>
+</div>
 <div id="summary" role="status"></div>
 <button id="save" disabled>Export JSON report ↓</button>
 <p><a href="https://github.com/aveeks-dev/website/tree/main/trace-diff#reproduce-the-checks">Run this check in CI ↗</a> · Includes a test for ambiguous timing matches.</p><details><summary>How alignment works</summary><p>Pair readings once each in timestamp order. The earliest pass starts at the beginning and the latest starts at the end. Both find as many pairs as possible without using values to break ties. Other pairings can exist. Earlier unmatched samples count as missing or extra. This assumes synchronized clocks. A large window can pair the wrong samples. The chart shows individual readings from left to right in time, with larger values higher up. The table lists the first 100 exceptions. Export includes the earliest rows, the CLI verdict and the latest rows when different. The CLI always flags overlapping candidates.</p></details>
 <table hidden><caption>First 100 differences · times in ms</caption><thead><tr><th>Base t</th><th>Run t</th><th>Base</th><th>Replay</th><th>Issue</th></tr></thead><tbody></tbody></table>
-<script type="module" src="app.mjs?v=2"></script></html>
+<script type="module" src="app.mjs?v=3"></script></html>
