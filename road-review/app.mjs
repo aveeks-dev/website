@@ -1,17 +1,19 @@
-import {frames,labels,record,decisions,nextPending,audit,previewImport} from './model.mjs?v=2';
+import {frames,labels,record,decisions,nextPending,audit,previewImport,validateAudit} from './model.mjs?v=2';
 import {draw} from './render.mjs';
 const $=s=>document.querySelector(s);
 let index=0,history=[],overlay=true;
 const editor=$('form'),reason=$('textarea'),selector=$('select');
 const buttons=frames.map((frame,i)=>{
   const button=document.createElement('button');
-  button.onclick=()=>{index=i;render()};
+  button.onclick=()=>{index=i;render();persist()};
   $('#items').append(button);
   return button;
 });
 function editing(open){
   editor.hidden=!open;
   $('#resume').disabled=open;
+  $('#undo').disabled=open||!history.length;
+  for(const button of buttons)button.disabled=open;
   $('#approve').hidden=$('#correct').hidden=open;
   $('#correct').setAttribute('aria-expanded',String(open));
   if(open)selector.focus();
@@ -48,13 +50,15 @@ function save(label,note){
   const frame=frames[index];
   history=record(history,frame,label,note);
   index=nextPending(history,index);
-  render(decisions(history).size===frames.length?'All frames reviewed. Export your audit.':'Saved frame '+frame.id);
+  render(decisions(history).size===frames.length?'All frames reviewed. Export your audit.':'Reviewed frame '+frame.id);
+  persist();
   $('#approve').focus({preventScroll:true});
 }
 $('#approve').onclick=()=>save(frames[index].prediction,'');
-$('#correct').onclick=()=>editing(true);
-$('#cancel').onclick=()=>{editing(false);$('#correct').focus()};
-reason.oninput=()=>reason.setCustomValidity('');
+$('#correct').onclick=()=>{editing(true);persist()};
+$('#cancel').onclick=()=>{render();persist();$('#correct').focus()};
+reason.oninput=()=>{reason.setCustomValidity('');persist()};
+selector.onchange=persist;
 editor.onsubmit=e=>{
   e.preventDefault();
   if(!reason.value.trim()){
@@ -67,6 +71,7 @@ $('#undo').onclick=()=>{
   const last=history.pop();
   index=frames.findIndex(f=>f.id===last.id);
   render('Reverted frame '+last.id);
+  persist();
 };
 $('#overlay').onclick=e=>{
   overlay=!overlay;
@@ -90,7 +95,7 @@ document.addEventListener('keydown',e=>{
   if(key==='arrowleft'||key==='arrowright'){
     e.preventDefault();
     index=(index+(key==='arrowleft'?-1:1)+frames.length)%frames.length;
-    render();buttons[index].focus({preventScroll:true});
+    render();persist();buttons[index].focus({preventScroll:true});
   }
   if(key==='a')$('#approve').click();
   if(key==='c')$('#correct').click();
@@ -196,5 +201,66 @@ $('#apply').onclick=()=>{
   index=next<0?frames.findIndex(frame=>frame.id===pending.at(-1).id):next;
   importer.close();
   render('Added '+count+' decision'+(count===1?'':'s')+'. Undo removes one at a time.');
+  persist();
 };
-render();
+
+const remember=$('#remember'),storage=$('#storage');
+const storageKey='road-review:cedar-loop:1';
+const off=storage.textContent;
+function storageStatus(message,warning=false){
+  if(storage.textContent!==message)storage.textContent=message;
+  storage.classList.toggle('warning',warning);
+}
+function persist(){
+  if(!remember.checked)return;
+  const draft=editor.hidden?null:{label:selector.value,reason:reason.value};
+  try{
+    sessionStorage.setItem(storageKey,JSON.stringify({report:audit(history),index,draft}));
+    storageStatus('Saved in this tab, including drafts. Turn off to clear the saved copy.');
+  }catch{
+    storageStatus('Latest changes could not be saved. Reloading may restore an older copy. Export decisions and copy any draft before leaving.',true);
+  }
+}
+remember.onchange=()=>{
+  if(remember.checked){persist();return}
+  try{
+    sessionStorage.removeItem(storageKey);
+    storageStatus(off);
+  }catch{
+    storageStatus('Saving stopped. The previous copy could not be cleared and may return on reload.',true);
+  }
+};
+function start(){
+  remember.checked=false;
+  let raw;
+  try{raw=sessionStorage.getItem(storageKey)}
+  catch{
+    remember.disabled=true;
+    storageStatus('Tab storage unavailable. Export decisions and copy any draft before leaving.',true);
+  }
+  if(raw===null||raw===undefined){render();return}
+  let restored;
+  try{
+    const {report,index:position,draft}=JSON.parse(raw);
+    const log=validateAudit(report);
+    if(!Number.isInteger(position)||!frames[position])throw Error();
+    if(draft!==null&&(!labels.includes(draft.label)||draft.label===frames[position].prediction||
+        typeof draft.reason!=='string'||draft.reason.length>400))throw Error();
+    restored={log,position,draft};
+  }catch{
+    remember.disabled=true;
+    storageStatus('Saved review failed validation. The original copy is untouched. Import a valid audit or start in a new tab.',true);
+    render();return;
+  }
+  history=restored.log;
+  index=restored.position;
+  remember.checked=true;
+  render('Review restored.');
+  if(restored.draft){
+    selector.value=restored.draft.label;
+    reason.value=restored.draft.reason;
+    editing(true);
+  }
+  storageStatus('Restored in this tab. Saving decisions and drafts. Turn off to clear the saved copy.');
+}
+start();

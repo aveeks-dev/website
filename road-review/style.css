@@ -62,3 +62,10 @@ dialog .tag{color:#14614f}
 #preview summary{cursor:pointer;color:#155848;font-weight:650;padding:8px 0}
 #preview details div{font-size:13px;border-top:1px solid #17212133;padding-block:6px}
 #preview details b{font:600 11px/1.5 monospace}
+
+.recovery{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;background:#fff;border:1px solid #c6d0ca;border-radius:10px;padding:9px 16px;margin:-8px 0 18px}
+.recovery label{display:flex;gap:8px;align-items:center;min-height:36px;font-weight:650;cursor:pointer}
+.recovery input{accent-color:#176249;width:18px;height:18px;margin:0}
+.recovery p,#editor p{font-size:.9rem;flex:1 1 290px}
+.recovery .warning{color:#853400;font-weight:600}
+#items button:disabled{cursor:default;opacity:.7}

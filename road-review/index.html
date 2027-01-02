@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Road Inspection Dashboard · Aveek Sarkar</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header>
@@ -12,8 +12,12 @@
 <div class="files"><button id="resume" aria-haspopup="dialog">Import review</button><button id="export">↓ Export JSON</button></div>
 </header>
 <main>
-<div class="headline"><div><div class="tag">SYNTHETIC DEMO</div><h1>Cedar Loop <span>/ Northbound</span></h1><p>Illustrated frames and simulated model scores. Export your decisions before reloading. Import the JSON to resume in another tab.</p></div>
+<div class="headline"><div><div class="tag">SYNTHETIC DEMO</div><h1>Cedar Loop <span>/ Northbound</span></h1><p>Illustrated frames and simulated model scores. Export JSON to move completed decisions to another tab.</p></div>
 <div class="progress"><b id="summary"></b><progress max="5" value="0" aria-label="Review progress"></progress></div></div>
+<div class="recovery">
+<label><input id="remember" type="checkbox" autocomplete="off"> Resume after reload</label>
+<p id="storage" aria-live="polite">Off. Turn on to save decisions and drafts in this tab. Turning off clears the saved copy.</p>
+</div>
 <div class="workspace">
 <section class="queue"><h2>Review queue</h2><p>Lowest confidence first</p><div id="items"></div></section>
 <section class="image" aria-label="Inspection frame">
@@ -31,6 +35,7 @@
 <button id="approve">Approve prediction <kbd>A</kbd></button>
 <button id="correct" aria-expanded="false" aria-controls="editor">Correct label <kbd>C</kbd></button>
 <form id="editor" hidden>
+<p>Save or cancel before switching frames. Drafts stay out of exports.</p>
 <label>Replacement label<select id="replacement"></select></label>
 <label>Evidence<textarea maxlength="400" required placeholder="What did you see?" rows="2"></textarea></label>
 <div><button id="cancel" type="button">Cancel</button><button class="save">Save correction</button></div>
@@ -54,5 +59,5 @@
 <p id="policy" hidden>Only new frames and revisions that continue the same history can be added. This tab keeps its decisions if histories differ.</p>
 <div class="dialog-actions"><button id="dismiss">Cancel</button><button id="apply" class="save" disabled>Add decisions</button></div>
 </dialog>
-<script type="module" src="app.mjs?v=2"></script>
+<script type="module" src="app.mjs?v=3"></script>
 </body></html>
