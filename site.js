@@ -209,20 +209,32 @@ const timeline = document.querySelector('#edit-time');
 const syncButton = document.querySelector('.sync button');
 const methods = document.querySelectorAll('.editor-demo .controls button');
 let positions = false;
+let aliceFirst = true;
+const deliveries = [document.querySelector('#to-bob'),document.querySelector('#to-alice')];
+deliveries.forEach((button,i) => button.addEventListener('click', () => {
+  aliceFirst = i === 0;
+  timeline.valueAsNumber = 3;
+  renderMeeting();
+}));
 function renderMeeting() {
   methods.forEach((button,i) => button.setAttribute('aria-pressed', String(i === Number(positions))));
   const step = timeline.valueAsNumber;
   const end = step === 4;
   const divergent = end && positions;
-  const state = ['Same starting text', 'Alice types', 'Two offline edits', 'Bob gets Alice’s edit',
+  const reverse = !aliceFirst && step === 3;
+  deliveries.forEach((button,i) => button.setAttribute('aria-pressed',String(i === Number(!aliceFirst))));
+  const state = ['Same starting text', 'Alice types', 'Two offline edits', reverse ? 'Alice gets Bob’s edit' : 'Bob gets Alice’s edit',
     divergent ? 'Copies disagree' : 'Both copies match'][step];
   const note = [
     'Both editors start with the same invitation.',
     'Alice adds “outside”. Bob is offline and still sees the original sentence.',
     positions
-      ? 'Both edits target position 11. Reconnect to see how each editor handles the tie.'
-      : 'Both phrases attach to the same “t” in “today”. Reconnect to see whose words come first.',
-    positions
+      ? 'Both edits target position 11. Choose which message arrives first.'
+      : 'Both phrases attach to the “t” in “today”. Choose which message arrives first.',
+    reverse
+      ? (positions ? 'Alice puts Bob’s words first at position 11. Bob still needs her edit.'
+        : 'Alice sorts by author ID and keeps her words first. Bob still needs her edit.')
+      : positions
       ? 'Bob puts Alice’s words first at position 11. What happens when her copy gets his edit?'
       : 'Bob sorts by author ID and puts Alice’s words first. Her copy still needs his edit.',
     positions
@@ -230,7 +242,9 @@ function renderMeeting() {
       : 'Both phrases point to “today”. Author IDs break the tie. Try positions to see the order change.'
   ][step];
   document.querySelectorAll('.docs > div > div').forEach((node, i) => {
-    const middle = divergent && i === 0 ? 'at noon outside' : meeting[step][i];
+    const middle = reverse
+      ? (i === 1 ? 'at noon' : positions ? 'at noon outside' : 'outside at noon')
+      : divergent && i === 0 ? 'at noon outside' : meeting[step][i];
     node.replaceChildren('Let’s meet ');
     for (const phrase of middle.match(/outside|at noon/g) || []) {
       const mark = document.createElement('mark');
@@ -245,12 +259,12 @@ function renderMeeting() {
   document.querySelector('#edit-step').textContent = label;
   document.querySelector('#edit-note').textContent = note;
   document.querySelector('.sync span').textContent = state;
-  syncButton.textContent = end ? 'Reset ↺' : step < 2 ? 'Next →' : step === 2 ? 'Reconnect ↗' : 'Deliver →';
+  syncButton.textContent = end ? 'Reset ↺' : step < 2 ? 'Next →' : step === 2 ? 'Deliver first →' : 'Deliver last →';
   const replay = document.querySelector('#run-merge');
   const url = new URL(replay.href);
-  url.searchParams.set('step', step);
+  url.searchParams.set('step', reverse ? 4 : step);
   replay.href = url.href;
-  replay.textContent = end ? 'Compare both results in Tandem ↗' : 'Inspect this step in Tandem ↗';
+  replay.textContent = end || reverse ? 'Compare both results in Tandem ↗' : 'Inspect this step in Tandem ↗';
 }
 methods.forEach((button, i) => button.addEventListener('click', () => {
   positions = i === 1;
@@ -259,7 +273,7 @@ methods.forEach((button, i) => button.addEventListener('click', () => {
 timeline.addEventListener('input', renderMeeting);
 syncButton.addEventListener('click', () => {
   const step = timeline.valueAsNumber;
-  timeline.valueAsNumber = step === 4 ? 2 : step === 2 ? 4 : step + 1;
+  timeline.valueAsNumber = step === 4 ? 2 : step + 1;
   renderMeeting();
 });
 renderMeeting();
@@ -291,7 +305,7 @@ updateCost();
 // a shared link. A private catalog search never travels with the example.
 const examples = {
   lecture: { key: 'second', read: () => String(moment), label: 'timestamp' },
-  editor: { key: 'edit', read: () => (positions ? 'positions-' : 'ids-') + timeline.value, label: 'edit' },
+  editor: { key: 'edit', read: () => (positions ? 'positions-' : 'ids-') + timeline.value + (aliceFirst ? '' : '-bob'), label: 'edit' },
   database: { key: 'members', read: () => String(samples[members.valueAsNumber][0]), label: 'range' }
 };
 
@@ -299,7 +313,8 @@ function restoreExamples() {
   const params = new URLSearchParams(location.search);
   const stamp = seconds.findIndex(value => String(value) === params.get('second'));
   selectMoment(stamp < 0 ? 1 : stamp);
-  const edit = /^(ids|positions)-([0-4])$/.exec(params.get('edit'));
+  const edit = /^(ids|positions)-([0-4])(-bob)?$/.exec(params.get('edit'));
+  aliceFirst = !edit?.[3];
   positions = edit?.[1] === 'positions';
   timeline.value = edit?.[2] ?? '2';
   renderMeeting();
